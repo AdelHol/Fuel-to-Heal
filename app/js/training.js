@@ -23,14 +23,18 @@ $('wxf').onsubmit = async (ev) => {
     d = day,
     msg = (m) => ($('weather').textContent = m);
   if (!place) return;
-  if (!sample || !(await sample.limits().catch(() => ({}))).webSearch) return msg('Hledání počasí tu není dostupné.');
+  const local = window.claude?.local;
+  if (!local && (!sample || !(await sample.limits().catch(() => ({}))).webSearch))
+    return msg('Hledání počasí tu není dostupné.');
   $('wxb').disabled = true;
   msg('Hledám předpověď…');
   try {
-    const r = await sample.json(
-      `Najdi na webu předpověď počasí pro místo ${JSON.stringify(place)} na den ${d}. Vrať pouze JSON {"min":number,"max":number,"text":string}: nejnižší a nejvyšší teplota ve °C a česky pár slov o obloze, srážkách a větru. Když předpověď pro tento den nenajdeš, vrať {"text":""}. Nic neodhaduj.`,
-      { webSearch: true, cache: false },
-    );
+    const r = local
+      ? await local.weather(place, d)
+      : await sample.json(
+          `Najdi na webu předpověď počasí pro místo ${JSON.stringify(place)} na den ${d}. Vrať pouze JSON {"min":number,"max":number,"text":string}: nejnižší a nejvyšší teplota ve °C a česky pár slov o obloze, srážkách a větru. Když předpověď pro tento den nenajdeš, vrať {"text":""}. Nic neodhaduj.`,
+          { webSearch: true, cache: false },
+        );
     const a = parseFloat(r?.min),
       b = parseFloat(r?.max);
     if (!r?.text || !isFinite(a) || !isFinite(b) || a < -45 || b > 50 || a > b)
@@ -38,7 +42,7 @@ $('wxf').onsubmit = async (ev) => {
     else
       await put('weather', d, {
         date: d,
-        place,
+        place: r.place || place,
         min: a,
         max: b,
         text: String(r.text)

@@ -55,7 +55,9 @@ async function est(input, opts, src) {
     say(
       e?.code === 'rate_limited'
         ? 'Teď je moc požadavků, zkus to za chvíli.'
-        : 'Odhad se nepovedl. Zkus to znovu nebo potravinu najdi v seznamu.',
+        : e?.code === 'claude_login'
+          ? 'Claude Code v tomto počítači není přihlášený. Spusť v Terminálu claude a přihlas se.'
+          : 'Odhad se nepovedl. Zkus to znovu nebo potravinu najdi v seznamu.',
     );
   }
   busy = false;

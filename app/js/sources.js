@@ -1,6 +1,16 @@
 // Uložená data uživatelky z databáze aplikace.
 (async () => {
   sample = await claude.use('sample');
+  if (!claude.local) return;
+  // Vlastní verze má počasí z Open-Meteo a Clauda z tohoto počítače.
+  $('wxsrc').innerHTML =
+    'Předpověď na 16 dní z <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, bez účtu.';
+  $('wxsrc')
+    .closest('li')
+    .insertAdjacentHTML(
+      'afterend',
+      `<li><span><b>Claude</b><small>${sample ? 'Nalezen v tomto počítači. Čte fotky, popis jídla a jídelníček z Kalorických tabulek.' : 'V tomto počítači není Claude Code, takže fotky a jídelníček z Kalorických tabulek nejde přečíst.'}</small></span></li>`,
+    );
 })().catch(() => {});
 (async () => {
   const [d, u] = await Promise.all([claude.use('db'), claude.use('user')]);

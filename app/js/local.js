@@ -78,8 +78,35 @@ window.claude = (() => {
       if (o?.refetchInterval) setInterval(run, o.refetchInterval);
     },
   };
+  // Fotky a texty čte Claude Code přihlášený na tomto počítači.
+  const b64 = (f) =>
+    new Promise((ok, no) => {
+      const r = new FileReader();
+      r.onload = () => ok(r.result.split(',')[1]);
+      r.onerror = no;
+      r.readAsDataURL(f);
+    });
+  const ask = async (text, o) => ({
+    text: (await api('POST', '/api/claude', { text, images: await Promise.all((o?.images || []).map(b64)) })).text,
+  });
+  ask.json = async (text, o) => {
+    const t = (await ask(text, o)).text,
+      i = t.search(/[[{]/);
+    if (i < 0) throw { code: 'claude_failed' };
+    return JSON.parse(t.slice(i, Math.max(t.lastIndexOf(']'), t.lastIndexOf('}')) + 1));
+  };
+  ask.limits = async () => ({ images: true, webSearch: false });
+  const hasClaude = api('GET', '/api/claude').then(
+    (r) => r.ok,
+    () => false,
+  );
   return {
-    local: { garmin: (method, body) => api(method, '/api/garmin', body) },
-    use: async (n) => ({ db, mcp, user: { id: async () => 'local' } })[n] || null,
+    local: {
+      garmin: (method, body) => api(method, '/api/garmin', body),
+      weather: async (place, date) => (await api('GET', '/api/weather?' + new URLSearchParams({ place, date }))).day,
+      hasClaude,
+    },
+    use: async (n) =>
+      n === 'sample' ? ((await hasClaude) ? ask : null) : { db, mcp, user: { id: async () => 'local' } }[n] || null,
   };
 })();

@@ -2,7 +2,9 @@
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
-  garmin = require('./garmin');
+  garmin = require('./garmin'),
+  claude = require('./claude'),
+  weather = require('./weather');
 
 const PORT = Number(process.env.PORT) || 4321,
   APP = path.join(__dirname, '../app'),
@@ -44,12 +46,12 @@ async function sync() {
   return r;
 }
 
-const body = (q) =>
+const body = (q, max = 2e6) =>
   new Promise((ok, no) => {
     let s = '';
-    q.on('data', (d) => {
+    q.setEncoding('utf8').on('data', (d) => {
       s += d;
-      if (s.length > 2e6) no(Object.assign(new Error('too large'), { status: 413 }));
+      if (s.length > max) no(Object.assign(new Error('too large'), { status: 413 }));
     });
     q.on('end', () => {
       try {
@@ -88,6 +90,17 @@ async function api(q, url) {
     return { saved: false };
   }
   if (route === 'POST /api/garmin/sync') return (syncing ??= sync().finally(() => (syncing = null)));
+  if (route === 'GET /api/claude') return { ok: !!claude.find() };
+  if (route === 'POST /api/claude') {
+    const { text, images = [] } = await body(q, 4e7);
+    if (typeof text !== 'string' || !text || !Array.isArray(images) || images.length > 6)
+      throw Object.assign(new Error('input'), { status: 400 });
+    return { text: await claude.ask(text, images.map(String)) };
+  }
+  if (route === 'GET /api/weather') {
+    const place = (url.searchParams.get('place') || '').trim().slice(0, 60);
+    return { day: place ? await weather.forecast(place, url.searchParams.get('date')) : null };
+  }
   throw Object.assign(new Error('not found'), { status: 404 });
 }
 
@@ -116,7 +129,7 @@ const server = http.createServer(async (q, r) => {
     const v = await api(q, url);
     r.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }).end(JSON.stringify(v));
   } catch (e) {
-    const code = e instanceof garmin.GarminError ? e.code : 'error';
+    const code = e instanceof garmin.GarminError || e instanceof claude.ClaudeError ? e.code : 'error';
     if (code === 'error' && !e.status) console.error(e);
     if (!r.headersSent) r.writeHead(e.status || 502, { 'content-type': 'application/json' });
     r.end(JSON.stringify({ code }));

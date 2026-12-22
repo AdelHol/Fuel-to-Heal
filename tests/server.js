@@ -46,14 +46,51 @@ const fake = http.createServer((q, r) => {
   // HRV schválně chybí, aplikace to má přiznat.
   v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
 });
+const meteo = http.createServer((q, r) => {
+  if (q.url.includes('/v1/search'))
+    return r.end(
+      JSON.stringify(q.url.includes('Nikde') ? {} : { results: [{ name: 'Praha', latitude: 50, longitude: 14 }] }),
+    );
+  const daily = {
+    time: [day(0)],
+    temperature_2m_min: [-4.2],
+    temperature_2m_max: [1.3],
+    weather_code: [73],
+    precipitation_sum: [2.4],
+    wind_speed_10m_max: [18.4],
+  };
+  r.end(JSON.stringify({ daily }));
+});
+// Napodobený Claude Code: ověří zadání a vrátí jídelníček, u fotky jednu potravinu.
+const FAKE_CLAUDE = `#!${process.execPath}
+let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
+const c=JSON.parse(s).message.content,a=process.argv,t=c.at(-1).text;
+const out=(o)=>console.log(JSON.stringify({type:'result',...o}));
+if(a[a.indexOf('--tools')+1]!=='')return out({is_error:true,result:'tools'});
+if(t.includes('ODHLASENO'))return out({is_error:true,result:"Authentication error"});
+const m=(name,kcal)=>({name,g:100,kcal,c:10,p:10,f:5,ca:1,fe:1,mg:1,zn:1,d:0,b12:0});
+const img=c.filter(x=>x.type==='image'&&x.source.data.length>100).length;
+out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací miska',150),id:null}]:{total:500,items:[m('Tvaroh z KT',300),m('Chléb z KT',200)]})+' \`\`\`'})})`;
 (async () => {
+  await new Promise((ok) => meteo.listen(0, '127.0.0.1', ok));
   await new Promise((ok) => fake.listen(0, '127.0.0.1', ok));
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fuel-')),
     port = 4399,
-    root = `http://localhost:${port}`;
+    root = `http://localhost:${port}`,
+    bin = path.join(dir, 'claude'),
+    wxBase = 'http://127.0.0.1:' + meteo.address().port;
+  fs.writeFileSync(bin, FAKE_CLAUDE, { mode: 0o755 });
   const start = async () => {
     const p = spawn(process.execPath, [path.join(__dirname, '../server/server.js')], {
-      env: { ...process.env, PORT: port, DATA_DIR: dir, GARMIN_BASE: 'http://127.0.0.1:' + fake.address().port },
+      env: {
+        ...process.env,
+        GEO_BASE: wxBase,
+        METEO_BASE: wxBase,
+        CLAUDE_BIN: bin,
+        PORT: port,
+        DATA_DIR: dir,
+        GARMIN_BASE: 'http://127.0.0.1:' + fake.address().port,
+      },
       stdio: ['ignore', 'pipe', 'inherit'],
     });
     await new Promise((ok) => p.stdout.once('data', ok));
@@ -97,6 +134,30 @@ const fake = http.createServer((q, r) => {
     await p.click('#pf .main');
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
 
+    const logged = (re) =>
+      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#logged').textContent), re);
+    await p.fill('#kttext', 'Tvaroh 300 kcal, Chléb 200 kcal');
+    await p.click('#ktadd');
+    await logged('Tvaroh z KT.*Chléb z KT|Chléb z KT.*Tvaroh z KT');
+    assert.match(await p.textContent('body'), /Převzato 500 kcal, součet s Kalorickými tabulkami sedí/);
+    await p.setInputFiles('#photo', path.join(os.tmpdir(), 'server-links.png'));
+    await logged('Testovací miska');
+    await p.fill('#food', 'ODHLASENO');
+    await p.click('#addtext');
+    await p.waitForFunction(() => /není přihlášený/.test(document.body.textContent));
+    await p.click('.tabs [data-t=trenink]');
+    await p.press('#city', 'Enter');
+    const wxText = (re) =>
+      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#weather').textContent), re);
+    await wxText('Počasí Praha: -4 až 1 °C, sněžení, srážky 2,4 mm, vítr do 18 km/h');
+    await p.click('#openlinks');
+    assert.match(await p.textContent('#links'), /Open-Meteo.*Nalezen v tomto počítači/s);
+    await p.screenshot({ path: path.join(os.tmpdir(), 'server-links2.png') });
+    await p.click('#links [data-x]');
+    await p.fill('#city', 'Nikde');
+    await p.press('#city', 'Enter');
+    await wxText('nenašla');
+
     assert.equal((await fetch(root + '/api/docs')).status, 403, 'bez hlavičky aplikace');
     assert.equal((await fetch(root + '/..%2fpackage.json')).status, 404, 'soubory mimo aplikaci');
     const evil = await new Promise((ok) =>
@@ -123,6 +184,7 @@ const fake = http.createServer((q, r) => {
     await b.close();
     srv.kill();
     fake.close();
+    meteo.close();
     fs.rmSync(dir, { recursive: true });
   }
 })().catch((e) => {

@@ -36,12 +36,18 @@ npm start
 
 Otevři http://localhost:4321. V Propojení vlož klíč z [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) a klepni na Připojit Garmin. Data i klíč zůstanou ve složce `data/`, která se do gitu neukládá. Server je dostupný jen z tohoto počítače. Klíč je v souboru `data/keys.json` nezašifrovaný, čitelný jen pro tvůj účet v počítači.
 
-Fotky jídla, popis větou, převzetí z Kalorických tabulek a počasí čte Claude, takže zatím fungují jen ve verzi na claude.ai.
+Fotky jídla, popis větou a jídelníček z Kalorických tabulek čte [Claude Code](https://code.claude.com/docs) nainstalovaný a přihlášený na stejném počítači. Fotky a texty se mu posílají a čerpá to limit předplatného. Když ho aplikace nenajde, nastav cestu proměnnou `CLAUDE_BIN`.
+
+Počasí dává [Open-Meteo](https://open-meteo.com) (data CC BY 4.0), posílá se mu jen název místa.
+
+Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kaloricketabulky.cz/smluvni-podminky) to zakazují (§ 10).
 
 **Na claude.ai** jako artifact: uložená data (`db`), Garmin přes konektor Running Workout (`mcp`) a Claude (`sample`) poskytuje claude.ai přes `claude.use(...)`. Ve vlastní verzi stejné rozhraní nabízí `app/js/local.js`.
 
 - `server/server.js`: stránka, ukládání dat a klíče
 - `server/garmin.js`: Garmin Personal API
+- `server/claude.js`: čtení fotek a textů přes Claude Code
+- `server/weather.js`: předpověď z Open-Meteo
 
 ## Test
 

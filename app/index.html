@@ -63,9 +63,9 @@
 
 <dialog id="links"><h2>Propojení</h2><ul>
 <li><span><b>Garmin</b><small class="gstat">Načítám Garmin…</small><small class="gsrc">Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.</small></span><button data-garmin>Připojit Garmin</button></li>
-<li><span><b>Strava</b><small>Zatím nepřipojená. Tréninky z hodinek chodí z Garminu, Strava by doplnila jen aktivity nahrané jinak.</small></span></li>
-<li><span><b>Kalorické tabulky</b><small>Automatické propojení nenabízejí. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
-<li><span><b>Počasí</b><small>Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
+<li><span><b>Strava</b><small>Není potřeba, tréninky z hodinek chodí z Garminu. Pro vlastní propojení chce Strava placené předplatné.</small></span></li>
+<li><span><b>Kalorické tabulky</b><small>Automatické stahování jejich podmínky zakazují. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
+<li><span><b>Počasí</b><small id="wxsrc">Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
 </ul><div class="row"><button type="button" data-x>Zavřít</button></div></dialog>
 <dialog id="setd"><form id="setf" method="dialog"><h2>Nastavení</h2><div class="form">
 <label>Váha, kg<input id="s_w" type="number" min="30" max="200" step="any" required></label><label>Výška, cm<input id="s_h" type="number" min="120" max="220" required></label><label>Věk<input id="s_a" type="number" min="14" max="100" required></label>
