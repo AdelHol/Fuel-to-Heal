@@ -1,0 +1,1 @@
+{"name":"fuel-to-heal","private":true,"version":"0.1.0","scripts":{"test":"node tests/flow.js"},"devDependencies":{"@zxing/library":"0.21.3","playwright-core":"1.55.0"}}
