@@ -27,8 +27,9 @@ const mock = (saved) => {
   const mcp = {
     watchTool: (s, t, i, h) => setTimeout(() => h({ type: 'error', error: { code: 'approval_required' } }), 30),
     callTool: async (s, t) => ({
-      payload:
-        t === 'list_activities'
+      payload: window.EMPTY
+        ? 'Total: 0 activities found.'
+        : t === 'list_activities'
           ? `${k} 07:33 — SKATE_SKIING_WS — "Běžky – bruslení" — 42:20 min — 9.3 km — D+ 137 m — 315 kcal — summaryId: 1`
           : `| ${k} | 8h12 | 1h02 | 1h52 | 0h46 | 80 (good) | 24 | 42 | 53 bpm | 24 / 85 | +36 / −26 | 6055 |`,
     }),
@@ -65,6 +66,12 @@ const mock = (saved) => {
         assert.match(await p.textContent('#acts'), /Běh, 30 min/);
       }
       await p.screenshot({ path: `/tmp/links${saved}.png` });
+      await p.evaluate(() => (window.EMPTY = true));
+      await p.click('#links [data-garmin]');
+      await p.waitForTimeout(200);
+      assert.match(await stat(), /neposlal žádný trénink/);
+      if (saved) assert.match(await p.textContent('#acts'), /Běh, 30 min/);
+      await p.evaluate(() => (window.EMPTY = false));
       await p.click('#links [data-garmin]');
       await p.waitForTimeout(200);
       assert.match(await stat(), /^Připojeno/);

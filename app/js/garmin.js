@@ -43,6 +43,7 @@ const GARMIN_ERR = {
   blocked_by_policy:
     'Čtení Garminu tu není dostupné. Zkontroluj v nastavení konektorů, že má Running Workout povolené nástroje.',
   server_unavailable: 'Garmin teď neodpovídá, zkus to za chvíli.',
+  empty: 'Garmin odpověděl, ale za posledních 30 dní neposlal žádný trénink.',
   unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
 };
 function drawGarmin() {
@@ -70,9 +71,15 @@ function garminFail(code) {
   drawGarmin();
 }
 function garminOk(kind, result) {
-  const s = txt(result);
-  if (kind === 'acts') acts = pActs(s);
-  else well = pWell(s);
+  const s = txt(result),
+    v = kind === 'acts' ? pActs(s) : pWell(s);
+  // Prázdná nebo nečitelná odpověď nesmí přepsat uložená data.
+  if (!Object.keys(v).length) {
+    if (kind === 'acts') garminFail('empty');
+    return;
+  }
+  if (kind === 'acts') acts = v;
+  else well = v;
   if (kind === 'acts') {
     live = true;
     garminErr = '';
