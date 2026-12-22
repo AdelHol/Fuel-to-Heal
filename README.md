@@ -26,9 +26,22 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 
 ## Jak aplikace běží
 
-Stránka je artifact na claude.ai. Uložená data (`db`), Garmin přes konektor Running Workout (`mcp`) a čtení textu a fotek (`sample`) jí poskytuje claude.ai přes `claude.use(...)`. Mimo claude.ai se stránka zobrazí, ale tyto tři věci nefungují. Samostatná mobilní aplikace pro ně bude potřebovat vlastní server.
+Obě verze používají stejné soubory v `app/`.
 
-Osobní údaje do repozitáře nepatří. Jsou jen v databázi aplikace.
+**Na tvém počítači** (potřebuje [Node.js](https://nodejs.org) 20 nebo novější):
+
+```
+npm start
+```
+
+Otevři http://localhost:4321. V Propojení vlož klíč z [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) a klepni na Připojit Garmin. Data i klíč zůstanou ve složce `data/`, která se do gitu neukládá. Server je dostupný jen z tohoto počítače. Klíč je v souboru `data/keys.json` nezašifrovaný, čitelný jen pro tvůj účet v počítači.
+
+Fotky jídla, popis větou, převzetí z Kalorických tabulek a počasí čte Claude, takže zatím fungují jen ve verzi na claude.ai.
+
+**Na claude.ai** jako artifact: uložená data (`db`), Garmin přes konektor Running Workout (`mcp`) a Claude (`sample`) poskytuje claude.ai přes `claude.use(...)`. Ve vlastní verzi stejné rozhraní nabízí `app/js/local.js`.
+
+- `server/server.js`: stránka, ukládání dat a klíče
+- `server/garmin.js`: Garmin Personal API
 
 ## Test
 

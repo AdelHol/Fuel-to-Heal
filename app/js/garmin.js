@@ -34,6 +34,7 @@ let mcp = null,
   garminAt = 0,
   garminErr = '',
   garminBusy = false,
+  garminMissing = [],
   savedKey = '';
 const GARMIN_ERR = {
   needs_reauth: 'Přihlášení ke Garminu vypršelo. Na claude.ai v Nastavení, Konektory znovu připoj Running Workout.',
@@ -43,6 +44,10 @@ const GARMIN_ERR = {
   blocked_by_policy:
     'Čtení Garminu tu není dostupné. Zkontroluj v nastavení konektorů, že má Running Workout povolené nástroje.',
   server_unavailable: 'Garmin teď neodpovídá, zkus to za chvíli.',
+  key_missing: 'Vlož klíč z Garmin Connect a klepni na Připojit Garmin.',
+  key_invalid: 'Garmin tenhle klíč nepřijal. Zkontroluj, že je celý a neskončila mu platnost.',
+  rate_limited: 'Garmin teď omezuje počet dotazů, zkus to za chvíli.',
+  offline: 'Aplikace na tomto počítači neběží. Spusť ji znovu.',
   empty: 'Garmin odpověděl, ale za posledních 30 dní neposlal žádný trénink.',
   unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
 };
@@ -58,7 +63,7 @@ function drawGarmin() {
     text = garminBusy
       ? 'Načítám Garmin…'
       : live
-        ? `Připojeno, načteno ${when}.`
+        ? `Připojeno, načteno ${when}.${garminMissing.length ? ` Garmin neposlal: ${garminMissing.join(', ')}.` : ''}`
         : (when ? `Data uložená ${when}. ` : '') + (garminErr || 'Načítám Garmin…');
   document.querySelectorAll('.gstat').forEach((x) => (x.textContent = text));
   document.querySelectorAll('[data-garmin]').forEach((b) => {
@@ -72,7 +77,14 @@ function garminFail(code) {
 }
 function garminOk(kind, result) {
   const s = txt(result),
-    v = kind === 'acts' ? pActs(s) : pWell(s);
+    v = result?.data
+      ? kind === 'acts'
+        ? result.data.map((a) => ({ ...a, g: grp(a.type) }))
+        : result.data
+      : kind === 'acts'
+        ? pActs(s)
+        : pWell(s);
+  if (result?.missing) garminMissing = result.missing;
   // Prázdná nebo nečitelná odpověď nesmí přepsat uložená data.
   if (!Object.keys(v).length) {
     if (kind === 'acts') garminFail('empty');
@@ -114,6 +126,7 @@ async function garminConnect() {
   garminBusy = true;
   drawGarmin();
   try {
+    await garminSaveKey?.();
     const a = await mcp.callTool(GARMIN, 'list_activities', garminInput());
     garminBusy = false;
     garminOk('acts', a);
@@ -127,6 +140,43 @@ async function garminConnect() {
 document.addEventListener('click', (ev) => {
   if (ev.target.closest('[data-garmin]')) garminConnect();
 });
+// Pole na klíč má jen vlastní verze, na claude.ai se Garmin připojuje přes Running Workout.
+function garminKeyBox() {
+  document.querySelector('.gsrc').textContent = 'Tréninky, kalorie, spánek, HRV, klidový tep a cyklus.';
+  document
+    .querySelector('.gsrc')
+    .closest('li')
+    .insertAdjacentHTML(
+      'beforeend',
+      `<div id="gkeybox"><label>Klíč z Garmin Connect<input id="gkey" type="password" autocomplete="off" spellcheck="false" placeholder="Vlož klíč"></label><p class="note"><a href="https://connect.garmin.com/app/settings/personalApiToken" target="_blank" rel="noopener">Vytvořit klíč v Garmin Connect</a>. Uloží se jen v tomto počítači.</p><button type="button" id="gforget" hidden>Odpojit a smazat klíč</button></div>`,
+    );
+  const saved = (yes) => {
+    $('gkey').placeholder = yes ? 'Klíč je uložený, nový ho nahradí' : 'Vlož klíč';
+    $('gforget').hidden = !yes;
+  };
+  claude.local.garmin('GET').then(
+    (x) => saved(x.saved),
+    () => {},
+  );
+  $('gforget').onclick = async () => {
+    try {
+      await claude.local.garmin('DELETE');
+      live = false;
+      saved(false);
+      garminFail('key_missing');
+    } catch (e) {
+      garminFail(e?.code);
+    }
+  };
+  return async () => {
+    const key = $('gkey').value.trim();
+    if (!key) return;
+    await claude.local.garmin('PUT', { key });
+    $('gkey').value = '';
+    saved(true);
+  };
+}
+const garminSaveKey = window.claude?.local ? garminKeyBox() : null;
 (async () => {
   mcp = await claude.use('mcp');
   if (!mcp) throw { code: 'unsupported' };

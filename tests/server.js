@@ -1,0 +1,131 @@
+// Vlastní server s napodobeným Garminem: vložení klíče, načtení dat, ochrana dat a uložení po restartu.
+const { chromium } = require('playwright-core'),
+  assert = require('assert'),
+  fs = require('fs'),
+  os = require('os'),
+  path = require('path'),
+  http = require('http'),
+  { spawn } = require('child_process');
+const KEY = 'testovaci-klic-1234567890',
+  day = (n) => {
+    const d = new Date(Date.now() - n * 864e5);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  };
+const fake = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x'),
+    a = q.headers.authorization;
+  if (u.pathname.endsWith('/token')) return a === 'ApiKey ' + KEY ? r.end('jwt') : r.writeHead(401).end();
+  if (a !== 'Bearer jwt') return r.writeHead(401).end();
+  const v = {
+    '/activitylist-service/activities/search/activities': [
+      {
+        startTimeLocal: day(0) + ' 07:33:00',
+        activityType: { typeKey: 'indoor_cycling' },
+        duration: 4827,
+        calories: 662,
+      },
+      {
+        startTimeLocal: day(1) + ' 10:48:00',
+        activityType: { typeKey: 'skate_skiing_ws' },
+        duration: 2540,
+        calories: 315,
+      },
+    ],
+    '/sleep-service/sleep/dailySleepSummariesByDate': [{ calendarDate: day(0), sleepTimeSeconds: 29520 }],
+    '/usersummary-service/v2/dailysummaries': {
+      data: [{ calendarDate: day(0), heartRate: { restingHeartRate: 53 }, calories: { totalKilocalories: 2450 } }],
+    },
+    [`/periodichealth-service/menstrualcycle/summary/${day(0)}`]: {
+      cycles: [
+        { startDate: day(40), periodLength: 5 },
+        { startDate: day(11), periodLength: 5 },
+        { startDate: day(-18), periodLength: 5, predictedCycle: true },
+      ],
+    },
+  }[u.pathname];
+  // HRV schválně chybí, aplikace to má přiznat.
+  v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
+});
+(async () => {
+  await new Promise((ok) => fake.listen(0, '127.0.0.1', ok));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fuel-')),
+    port = 4399,
+    root = `http://localhost:${port}`;
+  const start = async () => {
+    const p = spawn(process.execPath, [path.join(__dirname, '../server/server.js')], {
+      env: { ...process.env, PORT: port, DATA_DIR: dir, GARMIN_BASE: 'http://127.0.0.1:' + fake.address().port },
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    await new Promise((ok) => p.stdout.once('data', ok));
+    return p;
+  };
+  let srv = await start();
+  const b = await chromium.launch({
+    executablePath: process.env.CHROME || '/usr/bin/google-chrome',
+    args: ['--no-sandbox'],
+  });
+  try {
+    const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+    p.on('pageerror', (e) => assert.fail(e));
+    p.setDefaultTimeout(5000);
+    await p.goto(root, { waitUntil: 'domcontentloaded' });
+    await p.click('#openset');
+    for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30, bf: 20 })) await p.fill('#s_' + k, String(v));
+    await p.selectOption('#s_s', 'f');
+    await p.click('#setf .main');
+    await p.click('#openlinks');
+    const stat = (re) =>
+      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#links .gstat').textContent), re);
+    await stat('Vlož klíč');
+    await p.fill('#gkey', 'spatny-klic-1234567890');
+    await p.click('#links [data-garmin]');
+    await stat('nepřijal');
+    await p.fill('#gkey', KEY);
+    await p.click('#links [data-garmin]');
+    await stat('^Připojeno.*Garmin neposlal: HRV');
+    assert.equal(await p.inputValue('#gkey'), '');
+    await p.screenshot({ path: path.join(os.tmpdir(), 'server-links.png') });
+    assert.match(await p.textContent('#acts'), /Kolo, 80 min/);
+    assert.match(await p.textContent('#rec'), /8 h 12 min.*53/);
+    assert.match(await p.textContent('#calc'), /Garmin naměřil celkem zatím2.450 kcal/);
+    assert.match(await p.textContent('#ring'), /12\.den cyklu/);
+    assert.equal(await p.locator('#cyl li').count(), 2);
+    await p.click('#links [data-x]');
+    await p.click('.tabs [data-t=jidlo]');
+    await p.fill('#q', 'rohlik');
+    await p.click('[data-h]');
+    await p.click('#pf .main');
+    await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
+
+    assert.equal((await fetch(root + '/api/docs')).status, 403, 'bez hlavičky aplikace');
+    assert.equal((await fetch(root + '/..%2fpackage.json')).status, 404, 'soubory mimo aplikaci');
+    const evil = await new Promise((ok) =>
+      http.get({ port, host: '127.0.0.1', path: '/api/docs', headers: { host: 'evil.test', 'x-app': '1' } }, (r) =>
+        ok(r.statusCode),
+      ),
+    );
+    assert.equal(evil, 403, 'cizí doména');
+    assert(!(await (await fetch(root + '/api/garmin', { headers: { 'x-app': '1' } })).text()).includes(KEY));
+    assert.equal(fs.statSync(path.join(dir, 'keys.json')).mode & 0o777, 0o600);
+
+    srv.kill();
+    await new Promise((ok) => srv.once('exit', ok));
+    srv = await start();
+    await p.goto(root, { waitUntil: 'domcontentloaded' });
+    await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#meals').textContent));
+    await p.click('#openlinks');
+    await stat('^Připojeno');
+    await p.click('#gforget');
+    await stat('Vlož klíč');
+    assert(!fs.readFileSync(path.join(dir, 'keys.json'), 'utf8').includes(KEY));
+    console.log('Server OK');
+  } finally {
+    await b.close();
+    srv.kill();
+    fake.close();
+    fs.rmSync(dir, { recursive: true });
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

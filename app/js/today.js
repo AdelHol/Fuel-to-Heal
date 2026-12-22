@@ -45,6 +45,9 @@ function drawToday() {
       ]
         .map((r) => `<tr><td>${r[0]}</td><td>${nf(r[1])} kcal</td></tr>`)
         .join('') +
+      (well[day]?.total
+        ? `<tr><td>Garmin naměřil celkem${day === now() ? ' zatím' : ''}</td><td>${nf(well[day].total)} kcal</td></tr>`
+        : '') +
       (t.ea ? `<tr><td>Energetická dostupnost, když ho pokryješ</td><td>${nf(t.ea)} kcal/kg</td></tr>` : '')
     : '<tr><td>Doplň údaje v nastavení.</td><td></td></tr>';
 }

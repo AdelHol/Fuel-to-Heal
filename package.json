@@ -3,7 +3,8 @@
   "private": true,
   "version": "0.1.0",
   "scripts": {
-    "test": "node tests/flow.js && node tests/garmin.js"
+    "start": "node server/server.js",
+    "test": "node tests/flow.js && node tests/garmin.js && node tests/server.js"
   },
   "devDependencies": {
     "@zxing/library": "0.21.3",

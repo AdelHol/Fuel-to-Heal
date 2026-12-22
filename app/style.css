@@ -491,3 +491,12 @@ td:last-child {
 .next {
   margin-top: 30px;
 }
+#gkeybox {
+  flex: 1 1 100%;
+}
+#gkeybox a {
+  color: var(--teal);
+}
+#gkeybox .note {
+  margin: 8px 0;
+}
