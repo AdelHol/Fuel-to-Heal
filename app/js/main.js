@@ -50,6 +50,7 @@ function openSet() {
   if (set) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
   $('setd').showModal();
 }
+$('openlinks').onclick = () => $('links').showModal();
 $('openset').onclick = $('firstset').onclick = openSet;
 $('setf').onsubmit = async (ev) => {
   ev.preventDefault();
@@ -79,7 +80,10 @@ document.addEventListener('click', async (ev) => {
   const b = ev.target.closest('button');
   if (!b) return;
   const D = b.dataset;
-  if (D.t) show(D.t);
+  if (D.t) {
+    b.closest('dialog')?.close();
+    show(D.t);
+  }
   if (D.n) {
     nt = +D.n;
     draw();

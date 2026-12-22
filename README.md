@@ -6,7 +6,7 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 
 - `app/index.html`: obrazovky, `app/style.css`: vzhled
 - `app/js/`: logika podle oblastí, soubory se načítají v pořadí z `index.html` a sdílejí proměnné
-  - `core.js` pomocné funkce, stav a ukládání, `main.js` záložky, dny a nastavení, `sources.js` načtení databáze a Garminu
+  - `core.js` pomocné funkce, stav a ukládání, `main.js` záložky, dny a nastavení, `sources.js` načtení databáze, `garmin.js` propojení s Garminem
   - `target.js` výpočet denního cíle, `foods.js` seznamy potravin
   - `hero.js` hora, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj
 - `app/foods.json`: výrobky prodávané v Česku s čárovými kódy

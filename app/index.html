@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="style.css">
 </head><body>
 <section class="band hero" id="hero"><svg id="plate" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" role="img"></svg><div class="in">
- <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openset">Nastavení</button></div></div>
+ <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Nastavení</button></div></div>
  <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Trénink</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
@@ -37,7 +37,7 @@
  <div class="card"><h2>Zapsáno</h2><p id="left" style="font-size:20px"></p><p class="note" id="foodmsg" role="status"></p><ul id="logged"></ul></div>
 </div></section>
 <section class="band" id="trenink" hidden><div class="in two">
- <div class="card"><h2>Trénink a výdej</h2><p class="note" id="garmin" role="status">Načítám Garmin…</p><ul id="acts"></ul>
+ <div class="card"><h2>Trénink a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px"><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
   <p style="margin-top:16px"><b>Co ještě plánuješ?</b> Započítá se hned, abys mohla jíst dopředu.</p>
   <div class="form"><label>Aktivita<select id="ptype"></select></label><label>Minuty<input id="pmin" type="number" min="5" max="600" inputmode="numeric" placeholder="60"></label><button id="addplan">Přidat</button></div></div>
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
@@ -61,6 +61,12 @@
 <p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
 <p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v nastavení a aplikace se jím bude řídit.</p></details></div></div></section>
 
+<dialog id="links"><h2>Propojení</h2><ul>
+<li><span><b>Garmin</b><small class="gstat">Načítám Garmin…</small><small>Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.</small></span><button data-garmin>Připojit Garmin</button></li>
+<li><span><b>Strava</b><small>Zatím nepřipojená. Tréninky z hodinek chodí z Garminu, Strava by doplnila jen aktivity nahrané jinak.</small></span></li>
+<li><span><b>Kalorické tabulky</b><small>Automatické propojení nenabízejí. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
+<li><span><b>Počasí</b><small>Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
+</ul><div class="row"><button type="button" data-x>Zavřít</button></div></dialog>
 <dialog id="setd"><form id="setf" method="dialog"><h2>Nastavení</h2><div class="form">
 <label>Váha, kg<input id="s_w" type="number" min="30" max="200" step="any" required></label><label>Výška, cm<input id="s_h" type="number" min="120" max="220" required></label><label>Věk<input id="s_a" type="number" min="14" max="100" required></label>
 <label>Pohlaví pro výpočet<select id="s_s" required><option value="">Vyber</option><option value="f">Žena</option><option value="m">Muž</option></select></label>
@@ -87,6 +93,7 @@
 <script src="js/training.js"></script>
 <script src="js/body.js"></script>
 <script src="js/trend.js"></script>
+<script src="js/garmin.js"></script>
 <script src="js/main.js"></script>
 <script src="js/sources.js"></script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

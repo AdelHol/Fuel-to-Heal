@@ -13,7 +13,7 @@ function drawBody() {
       ]
         .filter(Boolean)
         .join('<br>')
-    : live
+    : live || garminAt
       ? 'Pro tento den Garmin nic neposlal.'
       : 'Čekám na Garmin.';
   const pn = pains.find((p) => p.date === day);

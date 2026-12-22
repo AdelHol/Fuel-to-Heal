@@ -1,0 +1,132 @@
+// Garmin přes konektor Running Workout: čtení, stav propojení a poslední uložená data.
+const txt = (r) =>
+  typeof r?.payload === 'string' ? r.payload : (r?.content || []).map((c) => c.text || '').join('\n');
+function pActs(s) {
+  const o = [];
+  for (const l of s.split('\n')) {
+    const m = l.match(/^(\d{4}-\d\d-\d\d) (\d\d:\d\d) — (\S+) — .*?(\d+):(\d\d) min\b(.*)$/);
+    if (m)
+      o.push({
+        date: m[1],
+        time: m[2],
+        g: grp(m[3]),
+        min: Math.max(1, Math.round(+m[4] + m[5] / 60)),
+        kcal: +(m[6].match(/(\d+) kcal/)?.[1] || 0),
+      });
+  }
+  return o;
+}
+function pWell(s) {
+  const o = {};
+  for (const l of s.split('\n')) {
+    const c = l.split('|').map((x) => x.trim());
+    if (/^\d{4}-/.test(c[1] || ''))
+      o[c[1]] = {
+        sleep: c[2].replace(/(\d+)h(\d+)/, '$1 h $2 min'),
+        hrv: parseInt(c[7]) || 0,
+        rhr: parseInt(c[9]) || 0,
+      };
+  }
+  return o;
+}
+const GARMIN = 'Running Workout';
+let mcp = null,
+  garminAt = 0,
+  garminErr = '',
+  garminBusy = false,
+  savedKey = '';
+const GARMIN_ERR = {
+  needs_reauth: 'Přihlášení ke Garminu vypršelo. Na claude.ai v Nastavení, Konektory znovu připoj Running Workout.',
+  server_not_connected: 'Na claude.ai v Nastavení, Konektory připoj Running Workout a pak to zkus znovu.',
+  approval_required: 'Aplikace potřebuje tvoje povolení. Klepni na Připojit Garmin a potvrď ho.',
+  not_in_manifest: 'Čtení Garminu je pro tuhle stránku vypnuté. Obnov ji a povol Running Workout, až se zeptá.',
+  blocked_by_policy:
+    'Čtení Garminu tu není dostupné. Zkontroluj v nastavení konektorů, že má Running Workout povolené nástroje.',
+  server_unavailable: 'Garmin teď neodpovídá, zkus to za chvíli.',
+  unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
+};
+function drawGarmin() {
+  const when = garminAt
+      ? new Date(garminAt).toLocaleString('cs-CZ', {
+          day: 'numeric',
+          month: 'numeric',
+          hour: 'numeric',
+          minute: '2-digit',
+        })
+      : '',
+    text = garminBusy
+      ? 'Načítám Garmin…'
+      : live
+        ? `Připojeno, načteno ${when}.`
+        : (when ? `Data uložená ${when}. ` : '') + (garminErr || 'Načítám Garmin…');
+  document.querySelectorAll('.gstat').forEach((x) => (x.textContent = text));
+  document.querySelectorAll('[data-garmin]').forEach((b) => {
+    b.textContent = live ? 'Načíst znovu' : 'Připojit Garmin';
+    b.disabled = garminBusy;
+  });
+}
+function garminFail(code) {
+  garminErr = GARMIN_ERR[code] || 'Garmin se nepodařilo načíst, zkus to znovu.';
+  drawGarmin();
+}
+function garminOk(kind, result) {
+  const s = txt(result);
+  if (kind === 'acts') acts = pActs(s);
+  else well = pWell(s);
+  if (kind === 'acts') {
+    live = true;
+    garminErr = '';
+    garminAt = result?.cache?.storedAt || Date.now();
+  }
+  drawGarmin();
+  draw();
+  garminSave();
+}
+// Poslední načtená data zůstanou v databázi, aby byla vidět i bez spojení.
+function garminSave() {
+  const k = JSON.stringify([acts, well]);
+  if (!db || !live || k === savedKey || !Object.keys(well).length) return;
+  savedKey = k;
+  db.doc(col('garmin') + '/last')
+    .set({ acts, well, at: Number(new Date(garminAt)) })
+    .catch(() => (savedKey = ''));
+}
+function garminSaved(d) {
+  if (live) return;
+  acts = (d.acts || []).filter((a) => T[a.g]);
+  if (!Object.keys(well).length) well = d.well || {};
+  garminAt = d.at || 0;
+  drawGarmin();
+  draw();
+}
+const garminInput = () => ({ startDate: shift(now(), -30), limit: 100 });
+// Tlačítko: na rozdíl od sledování na pozadí si volání umí říct o povolení.
+async function garminConnect() {
+  if (garminBusy) return;
+  if (!mcp) return garminFail('unsupported');
+  garminBusy = true;
+  drawGarmin();
+  try {
+    const a = await mcp.callTool(GARMIN, 'list_activities', garminInput());
+    garminBusy = false;
+    garminOk('acts', a);
+    garminOk('well', await mcp.callTool(GARMIN, 'get_wellness_summary', { days: 30 }));
+  } catch (e) {
+    garminBusy = false;
+    if (live) drawGarmin();
+    else garminFail(e?.code);
+  }
+}
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[data-garmin]')) garminConnect();
+});
+(async () => {
+  mcp = await claude.use('mcp');
+  if (!mcp) throw { code: 'unsupported' };
+  const on = (kind) => (e) => {
+    if (e.type === 'data') garminOk(kind, e.result);
+    else if (kind === 'acts' && !live) garminFail(e.error?.code || e.code);
+  };
+  mcp.watchTool(GARMIN, 'list_activities', garminInput(), on('acts'), { refetchInterval: 9e5 });
+  mcp.watchTool(GARMIN, 'get_wellness_summary', { days: 30 }, on('well'));
+})().catch((e) => garminFail(e?.code || 'unsupported'));
