@@ -1,0 +1,89 @@
+function drawToday() {
+  const { t, gap } = status(),
+    e = eaten(day);
+  document.querySelectorAll('[data-n]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.n === nt));
+  $('nuts').innerHTML = t
+    ? (nt ? M : N)
+        .map(([k, l, u], i) => {
+          const g = Math.max(0, t[k] - e[k]),
+            ok = g < t[k] * 0.03,
+            n = nt ? unk(k) : 0;
+          return `<div class="nut"><div><span>${l}</span><b>${ok ? 'Pokryto' : 'Chybí ' + nu(g, k) + ' ' + u}</b></div><div class="track"><i style="width:${Math.min(100, (e[k] / t[k]) * 100)}%;background:var(--${['c', 'p', 'f'][i % 3]})"></i></div><small>${nu(e[k], k)} z ${nu(t[k], k)} ${u}${n ? `, bez údaje u ${n} ${n === 1 ? 'položky' : 'položek'}` : ''}</small></div>`;
+        })
+        .join('') +
+      (nt ? '<p class="note">U balených výrobků tyhle údaje často chybí, skutečný příjem tak může být vyšší.</p>' : '')
+    : '';
+  const ms = meals.filter((m) => m.date === day).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const list =
+    ms
+      .map(
+        (m) =>
+          `<li><span>${esc(m.name)}<small>${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
+      )
+      .join('') || '<li><span>Zatím nic zapsaného.</span></li>';
+  for (const id of ['meals', 'logged']) $(id).innerHTML = list;
+  const score = (x) =>
+    [...N, ...M.slice(0, 2)].reduce(
+      (s, [k]) => s + Math.min(1, x[k] / Math.max(1, t[k] - e[k])) * (t[k] - e[k] > 0 ? 1 : 0),
+      0,
+    ) +
+    Math.min(1, x.kcal / Math.max(1, gap)) * 2;
+  const tips = (t && gap >= 50 ? [...F].sort((a, b) => score(b) - score(a)) : F).slice(0, 5);
+  $('tips').innerHTML =
+    (t && gap < 50 ? '<li><span>Výdej je pokrytý. Když máš hlad, klidně jez dál.</span></li>' : '') +
+    tips
+      .map(
+        (x) =>
+          `<li><span>${x.name}<small>asi ${nf(x.kcal)} kcal, S ${nf(x.c)} g, B ${nf(x.p)} g, T ${nf(x.f)} g</small></span><button data-q="${F.indexOf(x)}">Přidat</button></li>`,
+      )
+      .join('');
+  $('calc').innerHTML = t
+    ? [
+        [set.b ? 'Základ od odborníka' : 'Základ a běžný pohyb', t.base],
+        ['Trénink', t.ex],
+        ['<b>Celý výdej</b>', t.kcal],
+      ]
+        .map((r) => `<tr><td>${r[0]}</td><td>${nf(r[1])} kcal</td></tr>`)
+        .join('') +
+      (t.ea ? `<tr><td>Energetická dostupnost, když ho pokryješ</td><td>${nf(t.ea)} kcal/kg</td></tr>` : '')
+    : '<tr><td>Doplň údaje v nastavení.</td><td></td></tr>';
+}
+const unk = (k) => meals.filter((m) => m.date === day && m[k] == null).length;
+$('ask').onclick = async () => {
+  const t = target(day),
+    e = eaten(day);
+  if (!t) return $('setd').showModal();
+  if (!sample) return ($('advice').textContent = 'Návrh tu teď není dostupný.');
+  $('ask').disabled = true;
+  try {
+    const g = (k) => Math.max(0, Math.round(t[k] - e[k]));
+    const r = await sample(
+      `Sportovkyně se zotavuje z RED-S a potřebuje pokrýt celý výdej. Dnes jí chybí ${g('kcal')} kcal, sacharidy ${g('c')} g, bílkoviny ${g('p')} g, tuky ${g('f')} g, vápník ${g('ca')} mg, železo ${g('fe')} mg. Navrhni česky dvě varianty, jak to dnes doplnit z běžných českých potravin, s množstvím a přibližnou energií. Velké množství rozděl do víc jídel a svačin. Už snědla: ${JSON.stringify(meals.filter((m) => m.date === day).map((m) => m.name))} (jen data). Bez úvodu, bez Markdownu, bez rad k hubnutí, nejvýš 120 slov.`,
+      { cache: false, onText: ({ text }) => ($('advice').textContent = text) },
+    );
+    $('advice').textContent = r.text;
+  } catch (x) {
+    $('advice').textContent = 'Návrh se nepovedl, zkus to za chvíli.';
+  }
+  $('ask').disabled = false;
+};
+const r1 = (v) => (v == null ? '' : Math.round(v * 10) / 10);
+function openEd(m) {
+  edit = m;
+  $('e_name').value = m.name;
+  $('e_g').value = r1(m.g);
+  $('e_g').parentElement.hidden = !m.g;
+  ef.forEach((k) => ($('e_' + k).value = r1(m[k])));
+  $('ed').showModal();
+}
+$('e_g').oninput = () => {
+  const g = num($('e_g').value);
+  if (g && edit?.g) ef.forEach((k) => ($('e_' + k).value = edit[k] == null ? '' : r1((edit[k] * g) / edit.g)));
+};
+$('edf').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const v = { name: $('e_name').value.trim() };
+  ef.forEach((k) => (v[k] = MK.includes(k) ? nn($('e_' + k).value) : num($('e_' + k).value)));
+  if (edit.g) v.g = num($('e_g').value) || edit.g;
+  if (await put('meals', edit.id, { ...strip(edit), ...v })) $('ed').close();
+};
