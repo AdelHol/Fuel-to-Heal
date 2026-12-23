@@ -14,6 +14,21 @@ for (const f of ['manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'
 fs.rmSync(path.join(dist, 'vendor'), { recursive: true });
 fs.mkdirSync(path.join(dist, 'vendor'));
 fs.copyFileSync(at('node_modules/@zxing/library/umd/index.min.js'), path.join(dist, 'vendor/zxing.js'));
+// Čtení InBody v telefonu: PDF a rozpoznávání písma. Stáhne se, až když je potřeba.
+for (const f of ['pdf.min.js', 'pdf.worker.min.js', 'pdfjs-LICENSE.txt'])
+  fs.copyFileSync(at('app/vendor', f), path.join(dist, 'vendor', f));
+fs.mkdirSync(path.join(dist, 'vendor/ocr'));
+for (const f of [
+  'tesseract.js/dist/tesseract.min.js',
+  'tesseract.js/dist/worker.min.js',
+  'tesseract.js-core/tesseract-core-lstm.wasm.js',
+  'tesseract.js-core/tesseract-core-simd-lstm.wasm.js',
+  'tesseract.js-core/tesseract-core-relaxedsimd-lstm.wasm.js',
+  '@tesseract.js-data/ces/4.0.0_best_int/ces.traineddata.gz',
+  '@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz',
+])
+  fs.copyFileSync(at('node_modules', f), path.join(dist, 'vendor/ocr', path.basename(f)));
+fs.copyFileSync(at('node_modules/tesseract.js/LICENSE.md'), path.join(dist, 'vendor/ocr/LICENSE.md'));
 let fonts = '';
 for (const [set, range] of [
   ['latin-ext', 'U+0100-02BA,U+1E00-1E9F,U+20A0-20C0'],
@@ -95,6 +110,6 @@ fs.writeFileSync(
   fs
     .readFileSync(at('cloud/sw.js'), 'utf8')
     .replace('__VERSION__', hash.digest('hex').slice(0, 12))
-    .replace('__FILES__', JSON.stringify(['./', ...files])),
+    .replace('__FILES__', JSON.stringify(['./', ...files.filter((f) => !/^vendor\/(ocr|pdf)/.test(f))])),
 );
 console.log('dist: ' + files.length + ' souborů');

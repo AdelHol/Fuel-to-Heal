@@ -6,14 +6,18 @@
     "start": "node server/server.js",
     "test": "node tests/flow.js && node tests/garmin.js && node tests/server.js",
     "build:cloud": "node scripts/build_cloud.js",
-    "test:cloud": "node tests/cloud.js"
+    "test:cloud": "node tests/cloud.js",
+    "test:inbody": "node tests/inbody.js"
   },
   "devDependencies": {
     "@fontsource/courier-prime": "^5.3.1",
+    "@tesseract.js-data/ces": "1.0.0",
+    "@tesseract.js-data/eng": "1.0.0",
     "@zxing/library": "0.21.3",
     "esbuild": "^0.28.2",
     "firebase": "^13.5.1",
     "playwright-core": "1.55.0",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "tesseract.js": "7.0.0"
   }
 }

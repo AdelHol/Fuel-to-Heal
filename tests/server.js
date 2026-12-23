@@ -592,7 +592,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       }),
       'svařák se počítá jako alkohol',
     );
-    // Den jen z alkoholu končí rakví a smrtkou, jídlo je zruší.
+    // Víc než třetina energie z alkoholu: na konci čeká rakev a smrtka, dost jídla je zruší.
     const only = await p.evaluate(() => {
       const keep = meals,
         d = day,
@@ -614,6 +614,16 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       out.push(look().slice(1));
       meals = [m('Guláš', 9000, 20)];
       out.push(look().slice(1));
+      // Hranice je třetina přijaté energie: přesně třetina ještě ne, kousek nad ní ano.
+      meals = [m('Vodka', 3000, 0), m('Guláš', 6000, 20)];
+      out.push(look().slice(1));
+      meals = [m('Vodka', 3100, 0), m('Guláš', 6000, 20)];
+      out.push(look().slice(1));
+      // Pivo se počítá celé i s cukrem, džus a mléko ne.
+      meals = [m('Pivo', 200, 20), m('Guláš', 350, 20)];
+      out.push(look().slice(1));
+      meals = [m('Džus', 500, 120), m('Mléko', 500, 40), m('Rohlík', 200, 40)];
+      out.push(look().slice(1));
       meals = keep;
       day = d;
       drawHero(true);
@@ -621,8 +631,12 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     });
     assert.deepEqual(only, [
       ['Konec', '', 'none'],
+      ['', ''],
+      ['', 'none'],
       ['none', ''],
       ['none', ''],
+      ['', 'none'],
+      ['', ''],
       ['none', ''],
     ]);
     // Vlastní potravina: nemožné živiny neprojdou, nesedící kalorie chtějí potvrdit.

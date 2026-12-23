@@ -48,7 +48,7 @@ function onCourse(mode, share, food, alk) {
     `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
   return mode === 'fly' ? [745, 196] : [600, ROAD_Y + 6];
 }
-// only: den je jen z alkoholu, na konci trasy místo cíle čeká rakev a smrtka.
+// only: z alkoholu je víc než třetina přijaté energie, na konci trasy místo cíle čeká rakev a smrtka.
 function paintHero({ kcal, alk, need, isNow, only }) {
   const real = heroMode(kcal, need, isNow),
     mode = only && real === 'fly' ? 'climb' : real,
@@ -63,9 +63,9 @@ function paintHero({ kcal, alk, need, isNow, only }) {
     q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
-  $('h_flag').parentNode.style.display = only && full && sc.trail ? 'none' : '';
-  $('h_end').style.display = only && full ? '' : 'none';
-  if ($('h_fans')) $('h_fans').style.display = only && full ? 'none' : '';
+  $('h_flag').parentNode.style.display = only && sc.trail ? 'none' : '';
+  $('h_end').style.display = only ? '' : 'none';
+  if ($('h_fans')) $('h_fans').style.display = only ? 'none' : '';
   $('h_fig').style.display = only && full ? 'none' : '';
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
@@ -141,7 +141,7 @@ function drawHero(jump) {
     alk = sim ? sim.alk : alcohol(day),
     gap = Math.max(0, need - kcal),
     goal = !!t && gap < 50,
-    only = sim ? alk > 0 && sim.food <= sim.mix : onlyAlcohol(day),
+    only = sim ? alk > 0 && tooMuch(alk + Math.min(sim.mix, sim.food), kcal) : tooMuch(drinks(day), kcal),
     end = only && goal,
     mode = heroMode(kcal, need, isNow);
   const big = !t ? '…' : end ? 'Konec' : mode === 'fly' ? '+' + nf(kcal - need) : goal ? sc.top : nf(gap),
@@ -150,7 +150,7 @@ function drawHero(jump) {
         ? 'vyplň údaje v záložce Tělo'
         : 'načítám'
       : end
-        ? 'jen alkohol tělo nevyživí'
+        ? 'alkohol tělo nevyživí, doplň jídlo'
         : mode === 'fly'
           ? 'kcal nad výdejem, letíš'
           : goal
@@ -168,14 +168,16 @@ function drawHero(jump) {
   // V simulaci má řádek místo pořád, aby obrázek neposkočil.
   $('alk').hidden = !(t && (alk > 0 || sim));
   $('alk').style.visibility = alk > 0 ? '' : 'hidden';
-  $('alk').textContent = `Z alkoholu ${nf(alk)} kcal, doplň i jídlo`;
+  $('alk').textContent = only
+    ? `Z alkoholu je víc než třetina energie, doplň jídlo`
+    : `Z alkoholu ${nf(alk)} kcal, doplň i jídlo`;
   $('simopen').hidden = !t && !setKnown;
   $('simbox').hidden = !sim;
   document.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.sc === scene));
   $('hero').classList.toggle('small', tab !== 'dnes');
   $('plate').setAttribute(
     'aria-label',
-    `${big} ${sub}. ${end ? 'Na konci trasy je rakev a smrtka' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}`}.`,
+    `${big} ${sub}. ${only ? 'Na konci trasy je rakev a smrtka. ' : ''}${end ? '' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`}`.trim(),
   );
   moveHero({ kcal, alk, need, isNow, only }, jump === true || heroDay !== day);
   heroDay = day;
@@ -188,8 +190,8 @@ $('simopen').onclick = () => {
       a = alcohol(day),
       top = Math.ceil(((target(day)?.kcal || DEMO) * 1.5) / 100) * 100;
     sim = { food: Math.max(0, e - a), alk: a, scene };
-    // Pivo a víno mají i cukry, ty den jen z alkoholu nezmění.
-    sim.mix = onlyAlcohol(day) ? sim.food : 0;
+    // Pivo a víno mají i cukry, ty se počítají k alkoholu.
+    sim.mix = Math.max(0, drinks(day) - a);
     $('simfood').max = Math.max(top, sim.food);
     $('simalk').max = Math.max(top, a);
     $('simfood').value = sim.food;

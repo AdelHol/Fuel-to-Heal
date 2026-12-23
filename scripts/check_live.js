@@ -34,6 +34,7 @@ const CHECKS = {
   'Soubory aplikace jsou celé': async () => {
     const sw = await (await get(URL_ + 'sw.js')).text(),
       files = JSON.parse(sw.match(/FILES = (\[.*?\]);/s)[1]);
+    files.push('vendor/pdf.min.js', 'vendor/ocr/worker.min.js', 'vendor/ocr/ces.traineddata.gz');
     for (const f of files) must((await get(URL_ + f, { method: 'HEAD' })).ok, 'chybí ' + f);
   },
   'Data nejdou přečíst bez přihlášení': async () => {

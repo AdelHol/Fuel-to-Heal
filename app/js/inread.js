@@ -1,0 +1,277 @@
+// InBody bez Claude: CSV a text z PDF se čtou rovnou, fotku a sken přečte rozpoznávání písma v zařízení.
+const IBHEAD = {
+  w: /^(hmotnost|vaha|weight|telesna hmotnost)$/,
+  smm: /kosterni\w* sval|skeletal muscle mass|^smm$/,
+  fat: /mnozstvi telesneho tuku|body fat mass|^bfm$/,
+  bf: /procento telesneho tuku|percent body fat|^pbf$/,
+  ffm: /beztukova|tukuprosta|fat free mass|^ffm$/,
+  water: /telesna voda|total body water|^tbw$/,
+  prot: /^(bilkovin\w*|protein\w*)$/,
+  min: /^(mineral\w*)$/,
+  bmr: /bazaln|basal metabolic|^bmr$/,
+  visc: /(utrobni|visceral)\w* (tuk|fat)\w*( level)?$/,
+  score: /(vysledek|skore) inbody|inbody score/,
+  date: /^(datum|date|test date)/,
+};
+const ibNum = (s) => (/\d/.test(s || '') ? Number(String(s).replace(/\s/g, '').replace(',', '.')) : NaN);
+function ibDate(s) {
+  const a = s.match(/(20\d\d)\s?[.\-/]?\s?(\d\d)\s?[.\-/]?\s?(\d\d)/),
+    b = s.match(/(\d{1,2})[.\-/]\s?(\d{1,2})[.\-/]\s?(20\d\d)/),
+    v = a ? [a[1], a[2], a[3]] : b ? [b[3], b[2], b[1]] : null,
+    d = v && v.map((x) => x.padStart(2, '0')).join('-');
+  return d && isD(d) && d <= now() ? d : null;
+}
+// CSV z aplikace InBody: v prvním řádku názvy, na dalších jednotlivá měření. Bere se nejnovější.
+function ibCsv(text) {
+  const lines = text
+      .replace(/^\ufeff/, '')
+      .split(/\r?\n/)
+      .filter((l) => l.trim()),
+    sep = [';', '\t', ','].sort((a, b) => lines[0].split(b).length - lines[0].split(a).length)[0],
+    cells = (l) =>
+      (
+        l.match(sep === ',' ? /("([^"]|"")*"|[^,]*)(,|$)/g : new RegExp(`("([^"]|"")*"|[^${sep}]*)(${sep}|$)`, 'g')) ||
+        []
+      ).map((c) => (c.endsWith(sep) ? c.slice(0, -1) : c).trim().replace(/^"|"$/g, '').replace(/""/g, '"')),
+    head = cells(lines[0]).map((h) =>
+      fold(h.replace(/\(.*$/, ''))
+        .replace(/[^a-z0-9 ]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim(),
+    ),
+    at = {};
+  for (const [k, re] of Object.entries(IBHEAD)) at[k] = head.findIndex((h) => re.test(h));
+  const rows = lines
+    .slice(1)
+    .map((l) => {
+      const c = cells(l),
+        r = { date: at.date < 0 ? null : ibDate(c[at.date] || '') };
+      for (const [k] of IBALL) {
+        const n = ibNum(c[at[k]]);
+        r[k] = Number.isFinite(n) ? n : null;
+      }
+      return r;
+    })
+    .filter((r) => r.w);
+  return rows.sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1))[0] || null;
+}
+// List InBody jako řádky textu. Co si neodpovídá, zůstane prázdné.
+function ibSheet(text) {
+  const L = text.split('\n').map((l) => fold(l).replace(/[|_]/g, ' ')),
+    lim = Object.fromEntries(IBALL.map(([k, , , a, b]) => [k, [a, b]])),
+    inside = (k, v) => v >= lim[k][0] && v <= lim[k][1],
+    // Desetinná čísla na řádku za popiskem, bez normálního rozmezí v závorce na konci.
+    dec = (l) =>
+      [...l.replace(/\([^)]*[~\-–][^)]*\)?/g, ' ').matchAll(/\d{1,3}[.,]\d{1,2}(?!\d)/g)].map((m) => ibNum(m[0])),
+    most = (a) => {
+      const n = new Map();
+      a.forEach((v) => n.set(v, (n.get(v) || 0) + 1));
+      const s = [...n].sort((x, y) => y[1] - x[1]);
+      return s.length && (s.length === 1 || s[0][1] > s[1][1]) ? s[0][0] : null;
+    },
+    row = (k, re) => {
+      const v = [];
+      for (const l of L) {
+        const i = l.search(re);
+        if (i >= 0) v.push(...dec(l.slice(i)).slice(0, 1));
+      }
+      return v.find((x) => inside(k, x)) ?? null;
+    },
+    x = {};
+  const wl = L.filter(
+    (l) => /hmotnost|weight/.test(l) && !/cilov|kontrol|kostern|target|control|index|bmi|hodnocen/.test(l),
+  );
+  // Řádek se součtem složení těla má za váhou normální rozmezí, je nejspolehlivější.
+  x.w =
+    row('w', /(^|souce\w* .*)(hmotnost|weight)\b.*\(.*[~\-–]/) ?? most(wl.flatMap(dec).filter((v) => inside('w', v)));
+  x.water = row('water', /telesna ?voda|body water/);
+  x.prot = row('prot', /bilkovin|protein/);
+  x.min = row('min', /mineral/);
+  x.fat = row('fat', /telesneho tuku.*\(.*[~\-–]|body fat mass/);
+  x.ffm = row('ffm', /beztukov|tukuprost|fat ?free mass/);
+  if (x.w && x.fat >= x.w) x.fat = null;
+  // Ztracená desetinná čárka (93 místo 9,3) se doplní, jen když pak součet složek sedí na váhu.
+  const parts = ['water', 'prot', 'min', 'fat'],
+    LABEL = {
+      water: /telesna ?voda|body water/,
+      prot: /bilkovin|protein/,
+      min: /mineral/,
+      fat: /telesneho tuku|body fat mass/,
+    };
+  if (x.w && parts.some((k) => !x[k])) {
+    const opts = parts.map((k) => {
+      if (x[k]) return [x[k]];
+      const o = new Set();
+      for (const l of L.filter((l) => LABEL[k].test(l))) {
+        const m = l
+          .slice(l.search(LABEL[k]))
+          .replace(/\(.{0,2}\)/, ' ')
+          .match(/\d{2,3}/);
+        for (const v of m ? [m[0] / 10, m[0] / 100] : []) if (inside(k, v)) o.add(v);
+      }
+      return [...o];
+    });
+    const fit = [];
+    for (const a of opts[0])
+      for (const b of opts[1])
+        for (const c of opts[2])
+          for (const d of opts[3]) if (Math.abs(a + b + c + d - x.w) < 0.15) fit.push([a, b, c, d]);
+    if (fit.length === 1) parts.forEach((k, i) => (x[k] = fit[0][i]));
+  }
+  const sum = parts.every((k) => x[k]) ? parts.reduce((s, k) => s + x[k], 0) : 0;
+  x.odd = !!(sum && x.w && Math.abs(sum - x.w) > 0.3);
+  const near = (re) =>
+    L.flatMap((l, i) => (re.test(l) ? [i - 1, i, i + 1] : []))
+      .filter((i, n, a) => L[i] != null && a.indexOf(i) === n)
+      .flatMap((i) => dec(L[i]));
+  // Svaly stojí v grafu vedle stupnice. Bere se hodnota, která odpovídá celkové vodě a není to váha ani tuk.
+  const lean = x.w && x.fat ? x.w - x.fat : 0;
+  x.smm = most(
+    near(/kostern|skeletal|\bsmm\b/).filter(
+      (v) => inside('smm', v) && v !== x.w && v !== x.fat && (!lean || (v > lean * 0.45 && v < lean * 0.65)),
+    ),
+  );
+  // Procento tuku se ověří podílem tuku a váhy, jinak by se mohla opsat čárka ze stupnice.
+  const want = x.w && x.fat ? (x.fat / x.w) * 100 : 0;
+  x.bf = want ? (L.flatMap(dec).find((v) => Math.abs(v - want) <= 0.25 && inside('bf', v)) ?? null) : null;
+  const int = (re, k) => {
+    for (const l of L) {
+      const m = l.match(re),
+        v = m && ibNum(m[1]);
+      if (v && inside(k, v)) return v;
+    }
+    return null;
+  };
+  // Čísla v závorce jsou normální rozmezí. Když je známá beztuková hmota, musí jí výdej odpovídat.
+  for (const l of L) {
+    const m = l.match(/(?:bazaln|basal)[^\d(]*(\d)[ ,.]?(\d{3})\b|(?:bazaln|basal)[^\d(]*(\d{3})\b/),
+      v = m && +(m[3] || m[1] + m[2]);
+    if (v && inside('bmr', v) && lean && Math.abs(v - 370 - 21.6 * lean) < 40) x.bmr ??= v;
+  }
+  x.bmr ??= null;
+  x.visc = int(/(?:utrobni\w* tuk\w*|visceral fat\w*(?: level)?)[^\d(]{0,6}(\d{1,2})\b(?![.,]\d|\s*[)~-])/, 'visc');
+  x.score = int(/(\d{2,3})\s*\/\s*100/, 'score');
+  const all = L.join('\n'),
+    h = all.match(/\b(1\d\d|2[01]\d)(?:[.,]\d)?\D{0,3}cm(?:\D{0,6}(\d{2})\b)?/);
+  x.h = h ? +h[1] : null;
+  x.a = h?.[2] ? +h[2] : null;
+  x.s = /\b(zena|female)\b/.test(all) ? 'f' : /\b(muz|male)\b/.test(all) ? 'm' : null;
+  x.date = L.map(ibDate).find(Boolean) || null;
+  return x;
+}
+// Text z PDF po řádcích podle polohy na stránce.
+async function pdfText(f) {
+  await pdfLib();
+  const d = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise,
+    rows = [];
+  for (let i = 1; i <= Math.min(4, d.numPages); i++) {
+    const { items } = await (await d.getPage(i)).getTextContent(),
+      l = {};
+    for (const t of items) if (t.str.trim()) (l[Math.round(t.transform[5] / 4)] ??= []).push(t);
+    for (const y of Object.keys(l).sort((a, b) => b - a))
+      rows.push(
+        l[y]
+          .sort((a, b) => a.transform[4] - b.transform[4])
+          .map((t) => t.str)
+          .join(' '),
+      );
+  }
+  d.destroy();
+  return rows.join('\n');
+}
+// Zmenší fotku na rozměr, který rozpoznávání zvládne i v telefonu.
+async function ocrCanvas(blob) {
+  const img = await createImageBitmap(blob),
+    k = Math.min(1, 2400 / Math.max(img.width, img.height)),
+    make = (w, h, src) => {
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(w));
+      c.height = Math.max(1, Math.round(h));
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.fillStyle = '#fff';
+      g.fillRect(0, 0, c.width, c.height);
+      g.imageSmoothingQuality = 'high';
+      g.drawImage(src, 0, 0, c.width, c.height);
+      return [c, g];
+    },
+    [c, g] = make(img.width * k, img.height * k, img);
+  img.close();
+  // Stín na fotce se srovná podle nejsvětlejšího místa v okolí.
+  const S = 24,
+    W = c.width,
+    H = c.height,
+    d = g.getImageData(0, 0, W, H),
+    p = d.data,
+    gw = Math.ceil(W / S),
+    gh = Math.ceil(H / S),
+    top = new Uint8Array(gw * gh),
+    lum = (i) => (p[i] * 77 + p[i + 1] * 150 + p[i + 2] * 29) >> 8;
+  for (let y = 0; y < H; y += 2)
+    for (let x = 0; x < W; x += 2) {
+      const n = Math.floor(y / S) * gw + Math.floor(x / S),
+        v = lum((y * W + x) * 4);
+      if (v > top[n]) top[n] = v;
+    }
+  const light = top.map((_, n) => {
+    let m = 90;
+    const x0 = n % gw,
+      y0 = Math.floor(n / gw);
+    for (let y = Math.max(0, y0 - 2); y <= Math.min(gh - 1, y0 + 2); y++)
+      for (let x = Math.max(0, x0 - 2); x <= Math.min(gw - 1, x0 + 2); x++) m = Math.max(m, top[y * gw + x]);
+    return m;
+  });
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      p[i] = p[i + 1] = p[i + 2] = Math.min(255, (lum(i) * 255) / light[Math.floor(y / S) * gw + Math.floor(x / S)]);
+    }
+  g.putImageData(d, 0, 0);
+  return c;
+}
+// Angličtina lépe čte čísla, čeština popisky. Každá přečte list zvlášť a výsledky se spojí.
+async function ocr(blobs) {
+  if (!window.Tesseract) await script('vendor/ocr/tesseract.min.js');
+  const dir = new URL('vendor/ocr', document.baseURI).href,
+    pages = [];
+  for (const b of blobs) pages.push(await ocrCanvas(b));
+  const out = [];
+  for (const lang of ['eng', 'ces']) {
+    const w = await Tesseract.createWorker(lang, 1, {
+      workerPath: dir + '/worker.min.js',
+      corePath: dir,
+      langPath: dir,
+      workerBlobURL: false,
+    });
+    try {
+      let t = '';
+      for (const c of pages) t += (await w.recognize(c, { rotateAuto: true })).data.text + '\n';
+      out.push(ibSheet(t));
+    } finally {
+      w.terminate();
+    }
+  }
+  return ibJoin(...out);
+}
+// Kde se dvě čtení neshodnou, zůstane pole prázdné.
+function ibJoin(a, b) {
+  const x = { odd: a.odd || b.odd };
+  for (const k of [...IBALL.map(([k]) => k), 'h', 'a', 's', 'date'])
+    x[k] = a[k] == null || a[k] === b[k] ? (b[k] ?? null) : b[k] == null ? a[k] : null;
+  return x;
+}
+async function ibLocal(fs) {
+  const images = [];
+  let text = '';
+  for (const f of fs) {
+    if (f.type === 'text/csv' || /\.csv$/i.test(f.name)) return ibCsv(await f.text());
+    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+      const t = await pdfText(f);
+      // Naskenované PDF text nemá, přečte se jako obrázek.
+      if (ibSheet(t).w) text += t + '\n';
+      else images.push(...(await pdfPages(f)));
+    } else if (f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) images.push(f);
+    else throw { code: 'type' };
+  }
+  const x = images.length ? await ocr(images) : null;
+  return x && text ? ibJoin(ibSheet(text), x) : x || ibSheet(text);
+}
