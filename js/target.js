@@ -1,15 +1,24 @@
+// Její volba: hodinky výdej nadsazují, proto se z aktivity počítá 80 %. V Moje údaje jde přepnout na celou.
+const actShare = () => (set?.ak === 1 ? 1 : 0.8);
 function train(k) {
   const w = set?.w || 0,
+    share = actShare(),
     done = acts
       .filter((a) => a.date === k)
       .map((a) => {
         const est = (T[a.g][1] * w * a.min) / 60,
           low = ['strength', 'climb', 'yoga'].includes(a.g) || !a.kcal;
-        return { ...a, use: low ? Math.max(a.kcal, est) : a.kcal, up: low && est > a.kcal };
+        const whole = low ? Math.max(a.kcal, est) : a.kcal;
+        return { ...a, whole, use: whole * share, up: low && est > a.kcal };
       });
   const pl = plans
     .filter((p) => p.date === k)
-    .map((p) => ({ ...p, use: (T[p.g][1] * w * p.min) / 60, hit: done.some((a) => a.g === p.g) }));
+    .map((p) => ({
+      ...p,
+      whole: (T[p.g][1] * w * p.min) / 60,
+      use: ((T[p.g][1] * w * p.min) / 60) * share,
+      hit: done.some((a) => a.g === p.g),
+    }));
   return { done, pl, all: [...done, ...pl.filter((p) => !p.hit && k >= now())] };
 }
 // Energie z alkoholu: u alkoholických nápojů to, co nevysvětlí sacharidy, bílkoviny a tuky.
@@ -64,6 +73,7 @@ function target(k) {
   if (!set) return null;
   const t = train(k),
     ex = t.all.reduce((s, a) => s + a.use, 0),
+    exAll = t.all.reduce((s, a) => s + a.whole, 0),
     eff = t.all.reduce((s, a) => s + a.min * (['ride', 'run', 'ski', 'swim'].includes(a.g) ? 1 : 0.5), 0);
   const ffm = set.bf ? set.w * (1 - set.bf / 100) : 0,
     calc = ffm ? 370 + 21.6 * ffm : 10 * set.w + 6.25 * set.h - 5 * set.a + (set.s === 'm' ? 5 : -161),
@@ -88,10 +98,11 @@ function target(k) {
     d: 15,
     b12: 4,
     ex,
+    exAll,
     base,
     rmr,
     ib,
-    ea: ffm ? base / ffm : 0,
+    ea: ffm ? (kcal - exAll) / ffm : 0,
   };
 }
 // Průměrný celý výdej za 14 dní před dnem k. Bez načtených tréninků by vyšel nízko, proto pak 0.

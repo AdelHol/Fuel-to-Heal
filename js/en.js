@@ -1,5 +1,14 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  'cíl dne je splněný': 'your goal for the day is met',
+  'Cíl dne je splněný.': 'Your goal for the day is met.',
+  'Aktivita, o 20 % níž': 'Activity, 20 % lower',
+  'Cíl dne': 'Goal for the day',
+  'Kdyby se aktivita počítala celá': 'If all of the activity counted',
+  'Aktivita z hodinek': 'Activity from the watch',
+  'O 20 % méně': '20 % less',
+  Celá: 'All of it',
+  '1. cíl': 'Goal 1',
   Barvy: 'Colours',
   Barva: 'Colour',
   Vzhled: 'Appearance',
@@ -526,8 +535,8 @@ const EN = {
   'Jak se to počítá a kde to může být nepřesné': 'How it is worked out and where it may be inaccurate',
   'Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.':
     'The base is your resting expenditure from fat-free mass (Katch–McArdle equation), or from the Mifflin–St Jeor equation if body fat is missing. It is multiplied by everyday movement. That day’s training is added and nothing else. If you fill in body fat, you also see energy availability: how much energy is left for your body after training, per kilogram of fat-free mass. In RED-S the usual aim is around 45, but it is not a sharp limit for everyone.',
-  'U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.':
-    'For strength training, climbing and yoga, watches often underestimate expenditure from heart rate, so the higher of the Garmin value and an estimate from time and weight is used. Carbohydrates follow training volume, protein is 1.8 g per kilogram, and fat is the rest, at least 1 g per kilogram and up to about 35% of energy. The other nutrients have a daily goal for women: calcium 1,500 mg, iron 18 mg, magnesium 300 mg, zinc 10 mg, vitamin D 15 µg and vitamin B12 4 µg. Vitamin D from food is usually not enough, ask your doctor about a supplement based on blood tests.',
+  'U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Z aktivity se do cíle počítá 80 %, v Moje údaje jde přepnout na celou. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.':
+    'For strength training, climbing and yoga, watches often underestimate expenditure from heart rate, so the higher of the Garmin value and an estimate from time and weight is used. 80 % of activity counts towards the goal, you can switch to all of it in My data. Carbohydrates follow training volume, protein is 1.8 g per kilogram, and fat is the rest, at least 1 g per kilogram and up to about 35% of energy. The other nutrients have a daily goal for women: calcium 1,500 mg, iron 18 mg, magnesium 300 mg, zinc 10 mg, vitamin D 15 µg and vitamin B12 4 µg. Vitamin D from food is usually not enough, ask your doctor about a supplement based on blood tests.',
   'Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z':
     'Staple foods have values from the US Department of Agriculture database (USDA SR28), Czech ones may differ slightly. Packaged products with barcodes come from',
   '(licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem.':
@@ -606,6 +615,13 @@ const EN = {
 };
 // Pořadí rozhoduje, konkrétnější vzory jsou výš.
 const EN_RULES = [
+  ['{#} kcal z {#} podle Garminu', '{0} kcal of {1} by Garmin'],
+  ['1. cíl, bazál {#} kcal: ještě {#}', 'Goal 1, basal {0} kcal: {1} to go'],
+  ['1. cíl, bazál {#} kcal: chybělo {#}', 'Goal 1, basal {0} kcal: {1} missing'],
+  [
+    'Bazál {#} kcal máš, to je jen první zastávka. Teď pohyb a aktivita.',
+    'You have your basal {0} kcal, that is only the first stop. Now movement and activity.',
+  ],
   ['Z toho doplňky {#} {}', 'Of that supplements {0} {1}'],
   ['nad horní hranicí {#} {} za den.', 'above the upper level of {0} {1} per day.'],
   ['Poslední je z {}:', 'The latest is from {0}:'],

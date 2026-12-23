@@ -63,8 +63,9 @@ function drawToday() {
               [`Klidový výdej (${t.ib ? 'z InBody' + (isD(set.rd) ? ' ' + dm(set.rd) : '') : 'spočítaný'})`, t.rmr],
               ['Běžný pohyb přes den', t.base - t.rmr],
             ]),
-        ['Trénink', t.ex],
-        ['<b>Celý výdej</b>', t.kcal],
+        [t.exAll > t.ex + 1 ? 'Aktivita, o 20 % níž' : 'Aktivita', t.ex],
+        ['<b>Cíl dne</b>', t.kcal],
+        ...(t.exAll > t.ex + 1 ? [['Kdyby se aktivita počítala celá', t.base + t.exAll]] : []),
       ]
         .map((r) => `<tr><td>${r[0]}</td><td>${nf(r[1])} kcal</td></tr>`)
         .join('') +

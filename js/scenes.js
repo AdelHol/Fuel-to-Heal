@@ -245,17 +245,19 @@ const sceneOf = (k) =>
   SCENES[look.sc] ? look.sc : ((gapd('2026-12-23', k) % SCENES.length) + SCENES.length) % SCENES.length;
 const FIG =
   '<ellipse id="h_shadow" ry="4" fill="#0d1a2e" opacity=".32"/><g id="h_fig" shape-rendering="crispEdges"><g id="h_move"></g></g>';
+// První cíl na trase: bazální výdej. Je to jen zastávka, cíl dne je až na konci.
+const STOP = `<g id="h_stop" shape-rendering="crispEdges"><path d="M-2 -50h4v50h-4z" fill="#f4f9fc"/><path id="h_stopf" d="M2 -50h64v22h-64z"/>${label(34, -34, '1. cíl', '#13233f', 15)}</g>`;
 function mountain(s) {
   return `<g class="mt">${SKY}
  ${peak(170, 170, 210, 230, '#6f9cc0', '', 3)}${peak(1080, 170, 220, 230, '#6f9cc0', '', 4)}${peak(400, 130, 230, 270, '#5585ad', '#d5e4f0', 5)}${peak(835, 140, 230, 260, '#5585ad', '#d5e4f0', 6)}
  <path d="M0 300H1200V400H0z" fill="#bcd6e8" opacity=".12"/>${peak(270, 240, 190, 170, '#42657e', '#e6f0f7', 7)}${peak(960, 230, 200, 180, '#42657e', '#e6f0f7', 8)}
  ${peak(600, 76, 262, 332, '#39586c', '#f8fbfd', 12)}
  <path d="M0 340H1200V400H0z" fill="#bcd6e8" opacity=".1"/>
- <polyline points="${s.trail}" fill="none" stroke="#0d1a2e" stroke-width="8" stroke-linejoin="round" opacity=".25"/><polyline points="${s.trail}" fill="none" stroke="#f1e3c0" stroke-width="4" stroke-dasharray="6 7" opacity=".9"/><g id="h_path"></g></g>${GROUND}
+ <polyline points="${s.trail}" fill="none" stroke="#0d1a2e" stroke-width="8" stroke-linejoin="round" opacity=".25"/><polyline points="${s.trail}" fill="none" stroke="#f1e3c0" stroke-width="4" stroke-dasharray="6 7" opacity=".9"/><g id="h_path"></g>${STOP}</g>${GROUND}
  <g class="mt"><g shape-rendering="crispEdges"><path d="M598 34h4v48h-4z" fill="#f4f9fc"/><path id="h_flag" d="M602 34h34v8h-8v8h8v8h-34z"/><path d="M602 54h34v4h-34z" fill="#0d1a2e" opacity=".2"/></g><g id="h_end" transform="translate(600 50)" shape-rendering="crispEdges">${theEnd(5, 2)}</g><g id="h_camp" transform="translate(520 404)">${CAMP}</g>${FIG}</g>`;
 }
 function course(s) {
-  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_end" transform="translate(${TRACK} ${ROAD_Y - 78})" shape-rendering="crispEdges">${theEnd(7, 3)}</g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
+  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.marks)}${GATE}${STOP}</g><g id="h_path"></g><g id="h_end" transform="translate(${TRACK} ${ROAD_Y - 78})" shape-rendering="crispEdges">${theEnd(7, 3)}</g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
  <path d="M0 398H1200V430H0z" fill="#234a2d"/>${grass(0, 1200, 34, 402, 20, '#3a6b40')}<g id="h_mini"></g></g>`;
 }
 const scenery = (i) => (SCENES[i].trail ? mountain(SCENES[i]) : course(SCENES[i]));

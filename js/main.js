@@ -27,7 +27,9 @@ function drawFrame() {
   $('left').textContent = !t
     ? ''
     : goal
-      ? 'Celý výdej je pokrytý.'
+      ? t.exAll > t.ex + 1
+        ? 'Cíl dne je splněný.'
+        : 'Celý výdej je pokrytý.'
       : (day >= now() ? 'Ještě chybí ' : 'Chybělo ') + nf(gap) + ' kcal.';
 }
 function draw() {
@@ -63,6 +65,7 @@ addEventListener('hashchange', route);
 let setDirty = false;
 function fillSet() {
   if (set && !setDirty) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b', 'r']) $('s_' + k).value = set[k] || '';
+  if (set && !setDirty) $('s_ak').value = actShare() === 1 ? '1' : '0.8';
 }
 function openSet() {
   btab = 'hand';
@@ -107,6 +110,7 @@ $('setf').onsubmit = async (ev) => {
   ev.preventDefault();
   const v = { s: $('s_s').value };
   for (const k of ['w', 'h', 'a', 'bf', 'n', 'b', 'r']) v[k] = num($('s_' + k).value);
+  v.ak = num($('s_ak').value);
   const from = bodies.filter((x) => x.bmr && num(x.bmr) === v.r).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
   v.rd = v.r ? from?.date || (v.r === set?.r && set.rd) || '' : '';
   if (!(await put('settings', 'main', v))) return;

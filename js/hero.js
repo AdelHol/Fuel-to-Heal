@@ -49,7 +49,7 @@ function onCourse(mode, share, food, alk) {
   return mode === 'fly' ? [745, 196] : [600, ROAD_Y + 6];
 }
 // only: z alkoholu je víc než třetina přijaté energie, na konci trasy místo cíle čeká rakev a smrtka.
-function paintHero({ kcal, alk, need, isNow, only }) {
+function paintHero({ kcal, alk, need, isNow, only, first }) {
   const real = heroMode(kcal, need, isNow),
     mode = only && real === 'fly' ? 'climb' : real,
     sc = SCENES[scene],
@@ -62,6 +62,15 @@ function paintHero({ kcal, alk, need, isNow, only }) {
     size = sc.trail ? 5 : 9,
     q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
+  // Zastávka na bazálním výdeji, na hoře u cesty, na trati jako vlajka u silnice a značka na malé mapě.
+  const q1 = need && first < need ? first / need : 0;
+  $('h_stop').style.display = q1 ? '' : 'none';
+  if (q1) {
+    const [a, b] = sc.trail ? trailTo(q1).at(-1) : [q1 * TRACK, ROAD_Y - 14];
+    $('h_stop').setAttribute('transform', `translate(${a} ${b})`);
+    $('h_stopf').setAttribute('fill', kcal >= first ? '#ffd95a' : '#f4f9fc');
+    if (!sc.trail) $('h_mini').innerHTML += `<path d="M${438 + 320 * q1} 404h4v18h-4z" fill="#f4f9fc"/>`;
+  }
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
   $('h_flag').parentNode.style.display = only && sc.trail ? 'none' : '';
   $('h_end').style.display = only ? '' : 'none';
@@ -103,6 +112,7 @@ function moveHero(to, jump) {
     from.need !== to.need ||
     from.isNow !== to.isNow ||
     from.only !== to.only ||
+    from.first !== to.first ||
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
     (from.kcal === to.kcal && from.alk === to.alk)
   )
@@ -134,7 +144,7 @@ function drawHero(jump) {
   const sc = SCENES[scene];
   // Bez vyplněných údajů běží simulace na ukázkovém cíli.
   const own = target(day),
-    t = own || (sim ? { kcal: DEMO } : null),
+    t = own || (sim ? { kcal: DEMO, rmr: 1400 } : null),
     isNow = day === now(),
     need = t?.kcal || 0,
     kcal = sim ? sim.food + sim.alk : eaten(day).kcal,
@@ -154,13 +164,21 @@ function drawHero(jump) {
         : mode === 'fly'
           ? 'kcal nad výdejem, letíš'
           : goal
-            ? 'celý výdej je pokrytý'
+            ? t.exAll > t.ex + 1
+              ? 'cíl dne je splněný'
+              : 'celý výdej je pokrytý'
             : day >= now() || sim
               ? 'kcal ještě chybí ' + sc.to
               : 'kcal chybělo ' + sc.to;
   $('big').textContent = big;
   $('sub').textContent = sub;
   $('of').textContent = t ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal` : '';
+  const first = t?.rmr || 0;
+  $('step').hidden = !t || goal || only || first >= need;
+  $('step').textContent =
+    kcal < first
+      ? `1. cíl, bazál ${nf(first)} kcal: ${day >= now() || sim ? 'ještě' : 'chybělo'} ${nf(first - kcal)}`
+      : `Bazál ${nf(first)} kcal máš, to je jen první zastávka. Teď pohyb a aktivita.`;
   $('km').hidden = !(t && sc.km);
   $('km').textContent = sc.km
     ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString(loc(), { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString(loc())} km`
@@ -179,7 +197,7 @@ function drawHero(jump) {
     'aria-label',
     `${big} ${sub}. ${only ? 'Na konci trasy je rakev a smrtka. ' : ''}${end ? '' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`}`.trim(),
   );
-  moveHero({ kcal, alk, need, isNow, only }, jump === true || heroDay !== day);
+  moveHero({ kcal, alk, need, isNow, only, first }, jump === true || heroDay !== day);
   heroDay = day;
 }
 // Simulace: posuvníky hýbou panáčkem, nic se nezapisuje.

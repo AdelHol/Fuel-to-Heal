@@ -15,7 +15,7 @@
 </head><body>
 <section class="band hero" id="hero"><svg id="plate" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" role="img"></svg><div class="in">
  <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Moje údaje</button><button id="opentheme">Barvy</button><button id="lang" translate="no">EN</button></div></div>
- <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="km" hidden></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
+ <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="step" hidden></p><p id="km" hidden></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Aktivita</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="kalendar">Kalendář</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
 <section class="band" id="dnes"><div class="in">
@@ -63,6 +63,7 @@
 <label>Tělesný tuk, %<input id="s_bf" type="number" min="5" max="60" step="any" placeholder="nepovinné"></label>
 <label>Bazální výdej z InBody, kcal<input id="s_r" type="number" min="700" max="3500" step="any" placeholder="nepovinné"></label>
 <label>Den mimo trénink<select id="s_n"><option value="1.4">Většinou sedím</option><option value="1.5" selected>Dost chodím</option><option value="1.65">Celý den na nohou</option></select></label>
+<label>Aktivita z hodinek<select id="s_ak"><option value="0.8" selected>O 20 % méně</option><option value="1">Celá</option></select></label>
 <label>Základ od odborníka bez tréninku, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné"></label></div>
 <div class="row"><button class="main" type="submit">Uložit</button></div></form></div>
 <div class="card"><h2>Bolest</h2>
@@ -94,7 +95,7 @@
 <p class="note" style="margin-top:14px" id="trnote"></p>
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>
 <p>Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.</p>
-<p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
+<p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Z aktivity se do cíle počítá 80 %, v Moje údaje jde přepnout na celou. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
 <p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Tlačítko „Hledat ve velkých databázích“ přidá dalších 7 785 položek USDA (anglicky) a hledání na internetu, u každého výsledku je zdroj. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. <span data-ai>U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. </span>RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
 
 <dialog id="links"><h2>Propojení</h2><ul>
