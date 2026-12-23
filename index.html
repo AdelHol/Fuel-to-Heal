@@ -73,6 +73,7 @@
 <div id="b_garmin" hidden><div class="two" data-g>
 <div class="card"><h2>Garmin</h2><p class="note gstat" role="status">Načítám Garmin…</p><div class="row"><button data-garmin>Připojit Garmin</button><button id="glink">Propojení</button></div><div id="gbody" style="margin-top:16px"></div></div>
 <div class="card"><h2>Regenerace</h2><div id="rec">Čekám na Garmin.</div></div></div>
+<div class="card" id="recbox" style="margin-top:20px" data-g hidden><h2>Posledních 30 dní</h2><div class="seg" id="recseg" role="group" aria-label="Graf"></div><svg id="recchart" viewBox="0 0 600 160" role="img" aria-label="Graf posledních 30 dní"></svg><p id="recsay"></p><p class="note">Klepnutím do grafu otevřeš den.</p></div>
 <div class="two" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cymsg" style="margin-inline:auto"></p>
   <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn" data-ai>Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
   <p class="note" data-ai id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
@@ -135,6 +136,7 @@
 <script src="js/body.js"></script>
 <script src="js/inbody.js"></script>
 <script src="js/inread.js"></script>
+<script src="js/recovery.js"></script>
 <script src="js/calendar.js"></script>
 <script src="js/trend.js"></script>
 <script src="js/garmin.js"></script>

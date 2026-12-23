@@ -35,23 +35,7 @@ function drawBody() {
     : window.claude?.local && live
       ? '<p class="note">Váhu Garmin za posledních 30 dní neposlal.</p>'
       : '';
-  const w = well[day],
-    prior = Object.entries(well).filter(([k]) => k < day && k >= shift(day, -30)),
-    avg = (x) => {
-      const v = prior.map((p) => p[1][x]).filter(Boolean);
-      return v.length > 4 ? v.reduce((a, b) => a + b) / v.length : 0;
-    };
-  $('rec').innerHTML = w
-    ? [
-        w.sleep && `Spánek <b>${esc(w.sleep)}</b>`,
-        w.hrv && `HRV <b>${w.hrv} ms</b>${avg('hrv') ? `, tvůj průměr ${nf(avg('hrv'))}` : ''}`,
-        w.rhr && `Klidový tep <b>${w.rhr}</b>${avg('rhr') ? `, průměr ${nf(avg('rhr'))}` : ''}`,
-      ]
-        .filter(Boolean)
-        .join('<br>')
-    : live || garminAt
-      ? 'Pro tento den Garmin nic neposlal.'
-      : 'Čekám na Garmin.';
+  drawRec();
   const pn = pains.find((p) => p.date === day);
   $('painmsg').innerHTML = pn
     ? `Uloženo: ${num(pn.v)} z 10${pn.where ? ', ' + own(pn.where) : ''}.${pn.v > 5 ? ' Tohle místo dnes nezatěžuj a ozvi se fyzioterapii.' : pn.v > 2 ? ' Zátěž nepřidávej a zkontroluj, jestli je zítra ráno líp.' : ''}`

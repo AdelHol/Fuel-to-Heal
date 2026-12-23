@@ -58,10 +58,13 @@ let garminBody = null,
   gCode = '';
 // V telefonu data přicházejí samy každou hodinu. Když se zastaví, musí to být vidět, výdej by vyšel nízko.
 function phoneGarmin(when) {
+  const gone = garminMissing.length ? ` Garmin neposlal: ${garminMissing.join(', ')}.` : '';
+  if (gCode === 'key_invalid')
+    return 'Klíč ke Garminu přestal platit. Vytvoř nový v Garmin Connect a na GitHubu jím přepiš GARMIN_KEY. Zatím zapisuj tréninky ručně.';
   if (!garminAt) return gCode ? 'Garmin se nepodařilo načíst. ' + (GARMIN_ERR[gCode] || '') : GARMIN_ERR.later;
   return Date.now() - garminAt > 26 * 36e5
     ? `Pozor, Garmin se naposledy načetl ${when}. Novější tréninky dopiš ručně, jinak výdej vyjde nízko.`
-    : `Garmin načtený ${when}. Nové tréninky přibývají každou hodinu.`;
+    : `Garmin načtený ${when}. Nové tréninky přibývají každou hodinu.${gone}`;
 }
 function drawGarmin() {
   const when = garminAt
@@ -136,6 +139,7 @@ function garminSaved(d) {
     garminBody = d.body || null;
     garminAt = d.at || 0;
     gCode = d.err || '';
+    garminMissing = d.missing || [];
     document.documentElement.classList.toggle('garmin', garminAt > 0);
     document.querySelector('[data-b=garmin]').textContent = garminAt ? 'Z Garminu' : 'Cyklus';
     drawGarmin();

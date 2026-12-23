@@ -887,3 +887,35 @@ li.chod button {
 .phone .tiles {
   grid-template-columns: repeat(2, 1fr);
 }
+#recchart {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 18px 0 10px;
+}
+#recchart rect {
+  cursor: pointer;
+}
+.rec th {
+  padding-top: 16px;
+  color: var(--teal);
+  text-align: left;
+}
+.rec td:nth-child(n + 2) {
+  text-align: right;
+}
+.rec td:nth-child(3) {
+  opacity: 0.75;
+}
+.rec td:nth-child(n + 2) {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  #recseg {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+  }
+  #recseg button {
+    border: 1px solid var(--line, #2f6b4f);
+  }
+}
