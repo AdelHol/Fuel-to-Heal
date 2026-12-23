@@ -19,6 +19,7 @@ import {
   doc,
   setDoc,
   deleteDoc,
+  getDocFromCache,
   onSnapshot,
   query,
   where,
@@ -37,14 +38,15 @@ const ready = new Promise((ok) => (signedIn = ok));
 const pack = (v) => ({ j: JSON.stringify(v), ...(v.date ? { date: v.date } : {}) }),
   unpack = (s) => JSON.parse(s.data().j);
 // Bez signálu se zápis potvrdí hned z kopie v telefonu, server ho dostane později. Odmítnutí se ohlásí.
-const send = (p) => {
+const send = async (p, ref) => {
   p.catch(() => window.toast?.('Server zápis odmítl. Přihlas se prosím znovu.'));
-  return Promise.resolve();
+  // Čtení z kopie počká, až je zápis opravdu v telefonu, takže ho neztratí ani hned zavřená aplikace.
+  await getDocFromCache(ref).catch(() => {});
 };
 const db = {
   doc: (p) => ({
-    set: async (v) => send(setDoc(doc(store, p), pack(v))),
-    delete: async () => send(deleteDoc(doc(store, p))),
+    set: async (v) => send(setDoc(doc(store, p), pack(v)), doc(store, p)),
+    delete: async () => send(deleteDoc(doc(store, p)), doc(store, p)),
     onSnapshot: (f, bad) =>
       onSnapshot(
         doc(store, p),
