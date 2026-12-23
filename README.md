@@ -1,8 +1,101 @@
 # Fuel to Heal
 
-Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych pokryla celý výdej. Cílem je jíst dost, ne hubnout.
+Denní přehled: co je snědeno, kolik energie a živin ještě chybí do celého výdeje dne. Cílem je jíst dost, ne hubnout.
 
-## Co je kde
+**Aplikace: https://adelhol.github.io/Fuel-to-Heal/** (telefon i počítač, zdarma, česky a anglicky)
+
+- [Začínáme](#začínáme): účet, plocha telefonu, vlastní údaje
+- [Každý den](#každý-den)
+- [Připojit Garmin](#připojit-garmin): vlastní kopie na GitHubu, asi 15 minut
+- [Soukromí](#soukromí)
+- [Pro vývoj](#pro-vývoj)
+
+## Začínáme
+
+1. **Otevři** https://adelhol.github.io/Fuel-to-Heal/ v telefonu nebo na počítači.
+2. **Založ si účet.** Vyplň e-mail, vymysli si nové heslo aspoň o 12 znacích, které nepoužíváš jinde, a klepni na **Založit účet**. Se stejným účtem uvidíš stejná data v telefonu i na počítači.
+3. **Přidej si aplikaci na plochu.**
+   - iPhone: otevři odkaz v Safari, klepni na Sdílet a vyber **Přidat na plochu**.
+   - Android: otevři odkaz v Chromu, klepni na ⋮ a vyber **Přidat na plochu** nebo **Instalovat aplikaci**.
+4. **Vyplň Moje údaje:** váhu, výšku, věk, pohlaví pro výpočet a jak se hýbeš mimo trénink. Teprve z nich se počítá denní cíl. Tělesný tuk a bazální výdej z InBody jsou nepovinné a výpočet zpřesní.
+5. **Máš výsledek z InBody?** V **Tělo > InBody** nahraj fotku, PDF nebo CSV. Soubor se čte přímo v tvém zařízení. Čísla porovnej s výsledkem a klepni na **Uložit měření**.
+6. **Vyber si vzhled.** Nahoře v **Barvy** je zelená, modrá a červená, každá světlá i tmavá. Postavičku a motiv najdeš v **Tělo > Ručně**.
+
+## Každý den
+
+| Záložka | K čemu je |
+|---|---|
+| Dnes | Kolik ještě chybí, co je snědeno, čím to doplnit. V Ostatní nutrienty se odškrtávají vitaminy a doplňky |
+| Jídlo | Zápis jídla: hledání, čárový kód, vlastní potraviny a uložená jídla |
+| Aktivita | Tréninky z Garminu nebo zapsané ručně, plán a počasí |
+| Tělo | Vlastní údaje, bolest, InBody, a co přišlo z Garminu: spánek, HRV, tep, stres, kroky, případně cyklus |
+| Kalendář | Bilance po dnech a plán kontrolních měření |
+| Vývoj | Jak se daří výdej pokrývat za 14 dní, 3 měsíce a rok |
+
+Na trase jsou dva cíle. První je bazální výdej, to je jen zastávka. Cíl dne je až na konci a zahrnuje i běžný pohyb a aktivitu.
+
+Zápisy fungují i bez signálu, odešlou se po připojení. Nová verze aplikace se načte sama.
+
+Aplikace nenahrazuje lékařku, lékaře ani nutriční terapii. Pokud máš od nich vlastní číslo, zadej ho v **Tělo > Ručně** jako základ od odborníka.
+
+## Připojit Garmin
+
+Bez Garminu aplikace funguje také, tréninky se zapisují ručně v **Aktivitě**.
+
+Garmin dává každému klíč jen k jeho vlastním datům. Aby tvůj klíč ani heslo neviděl nikdo jiný, uděláš si na GitHubu vlastní kopii tohoto projektu a vložíš je tam. Kopie pak každou hodinu mezi ránem a večerem stáhne tvoje data a uloží je do tvého účtu v aplikaci.
+
+**Klíč ani heslo nikomu neposílej a nevkládej je nikam jinam než do kroku 4.**
+
+1. **Účet v aplikaci** už musíš mít, viz [Začínáme](#začínáme). Heslo k aplikaci nesmí být stejné jako k e-mailu nebo ke Garminu.
+2. **Vytvoř klíč v Garminu.** Na počítači otevři https://connect.garmin.com/app/settings/personalApiToken, přihlas se, zvol **Create Key** a vyber platnost, nejdéle rok. Klíč se ukáže jen jednou, okno proto nech otevřené, dokud ho nevložíš.
+3. **Udělej si kopii projektu.** Přihlas se na [GitHub](https://github.com) (účet je zdarma), otevři https://github.com/AdelHol/Fuel-to-Heal, vpravo nahoře klepni na **Fork** a potvrď **Create fork**. Všechny další kroky dělej ve své kopii, v adrese má být tvoje jméno.
+4. **Vlož tři tajné hodnoty.** Ve své kopii otevři **Settings > Secrets and variables > Actions** a pro každou klepni na **New repository secret**:
+
+   | Name | Secret |
+   |---|---|
+   | `GARMIN_KEY` | klíč z kroku 2 |
+   | `APP_EMAIL` | e-mail, kterým se přihlašuješ do aplikace |
+   | `APP_PASSWORD` | heslo do aplikace |
+
+   GitHub je uloží zašifrované a znovu je neukáže, ani tobě.
+5. **Zapni stahování.** Otevři **Actions**. Když se GitHub zeptá, potvrď spuštění workflows. Vlevo vyber **Garmin do telefonu** a klepni na **Enable workflow**, v kopiích je totiž pravidelné spouštění vypnuté. Workflow **Denní kontrola aplikace** nech vypnuté, to patří původnímu projektu.
+6. **Spusť to poprvé.** Na stejné stránce klepni na **Run workflow**. Poprvé se stahuje i rok zpátky, trvá to asi minutu.
+7. **Zkontroluj aplikaci.** V **Tělo > Z Garminu** má být čas načtení a v **Aktivitě** tvoje tréninky.
+
+### Když to nejde
+
+V **Actions** otevři poslední běh, v něm **garmin** a řádek `Výsledek:`.
+
+| Výsledek | Co s tím |
+|---|---|
+| `ok` | Povedlo se. Aplikaci zavři a otevři |
+| `not_set` | Nejsou vložené žádné tajné hodnoty, viz krok 4 |
+| `secret_missing` | Některá ze tří hodnot chybí nebo má jiný název |
+| `login_refused` | Nesedí e-mail nebo heslo do aplikace |
+| `key_invalid` | Klíč z Garminu neplatí. Vytvoř nový a přepiš `GARMIN_KEY` |
+| `no_activities` | Garmin neposlal tréninky, zkus to později |
+| `rate_limited`, `server_unavailable` | Garmin nebo databáze teď neodpovídá, další běh to zkusí znovu |
+
+### Co hlídat
+
+- **Klíč vyprší** podle zvolené platnosti, Garmin předem pošle e-mail. Pak vytvoř nový a přepiš `GARMIN_KEY`.
+- **Po změně hesla** do aplikace přepiš i `APP_PASSWORD`.
+- **Po 60 dnech bez změny** GitHub pravidelné spouštění v kopii vypne. V **Actions** ho znovu zapneš tlačítkem **Enable workflow**.
+- **Nové úpravy** do své kopie dostaneš tlačítkem **Sync fork**.
+- **Odpojení:** smaž klíč v Garmin Connect a svoji kopii na GitHubu.
+
+Kopie je veřejná, stejně jako tento projekt. Vidět je v ní jen kód a výsledek běhu, tajné hodnoty ani tvoje data ne.
+
+## Soukromí
+
+- Každý účet vidí jen svoje zápisy, hlídají to [pravidla databáze](cloud/firestore.rules).
+- Data jsou uložená u Googlu ve Firebase. Kdo projekt ve Firebase spravuje, se k nim technicky dostat může. Zapisuj jen to, s čím ti to nevadí.
+- Všechno svoje si stáhneš v **Propojení > Záloha**. O smazání účtu napiš tomu, kdo ti aplikaci poslal.
+- Hledání potravin posílá hledaný text do [Open Food Facts](https://world.openfoodfacts.org) a počasí název místa do [Open-Meteo](https://open-meteo.com).
+
+## Pro vývoj
+
+### Co je kde
 
 - `app/index.html`: obrazovky, `app/style.css`: vzhled
 - `app/js/`: logika podle oblastí, soubory se načítají v pořadí z `index.html` a sdílejí proměnné
@@ -15,22 +108,11 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 - `scripts/`: příprava obou seznamů
 - `tests/flow.js`: průchod aplikací v prohlížeči s ukázkovými daty
 
-## Obrazovky
+### Jak aplikace běží
 
-| Záložka | Na co odpovídá |
-|---|---|
-| Dnes | Kolik mi chybí, co jsem snědla, čím to doplnit, z čeho se cíl skládá a simulace jídla a alkoholu |
-| Jídlo | Zápis: hledání, čárový kód, popis, fotka, Kalorické tabulky |
-| Aktivita | Aktivity z Garminu, plán a počasí |
-| Tělo | Ručně (údaje pro výpočet, bolest), InBody (soubor nebo ručně, historie), Z Garminu (váha, regenerace, cyklus) |
-| Kalendář | Bilance, přijaté, celkové a aktivní kalorie, sport s intenzitou, plán kontrolních měření, InBody a menstruace po dnech |
-| Vývoj | Pokrytí výdeje za 14 dní a jak se počítá |
+Všechny verze používají stejné soubory v `app/`. Hlavní je ta s vlastním přihlášením na GitHub Pages, další dvě mají vlastní, oddělená data.
 
-## Jak aplikace běží
-
-Obě verze používají stejné soubory v `app/`.
-
-**Na tvém počítači** (potřebuje [Node.js](https://nodejs.org) 20 nebo novější):
+**Na vlastním počítači** (potřebuje [Node.js](https://nodejs.org) 20 nebo novější):
 
 ```
 npm start
@@ -54,15 +136,15 @@ Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kal
 - `server/off.js`: dohledání čárového kódu, který v seznamu chybí
 - `server/weather.js`: předpověď z Open-Meteo
 
-## Verze do telefonu s vlastním přihlášením
+### Verze s vlastním přihlášením
 
-`cloud/` přidává ke stejné aplikaci přihlášení a databázi Firebase. Zápisy fungují i bez signálu, odešlou se po připojení. `cloud/firestore.rules` pustí každý účet jen k vlastním datům. Zatím není nasazená a chybí v ní Garmin a čtení fotek.
+`cloud/` přidává ke stejné aplikaci přihlášení a databázi Firebase. Zápisy fungují i bez signálu, odešlou se po připojení. `cloud/firestore.rules` pustí každý účet jen k vlastním datům. Běží na GitHub Pages z větve `gh-pages`. Jídlo z fotek nečte.
 
 1. Nastavení projektu z Firebase vlož do `cloud/config.js`.
-2. `npm run build:cloud` sestaví aplikaci do `dist/`, `firebase deploy` ji nahraje.
-3. Test proti emulátoru: `firebase emulators:exec --project demo-fuel --only auth,firestore "npm run test:cloud"`.
+2. `npm run build:cloud` sestaví aplikaci do `dist/`, její obsah se nahraje do větve `gh-pages`.
+3. Test proti emulátoru: `firebase emulators:exec --project demo-fuel --only auth,firestore "npm run test:cloud"`. Přechod na novou verzi: `npm run test:update`.
 
-## Test
+### Test
 
 ```
 npm install
@@ -71,7 +153,7 @@ npm test
 
 Je potřeba Chrome. Jinou cestu k němu nastav proměnnou `CHROME`.
 
-## Obnova seznamů
+### Obnova seznamů
 
 ```
 curl -s https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz | python3 scripts/filter_off.py cz.tsv
@@ -81,12 +163,14 @@ python3 scripts/build_usda.py <složka s USDA SR28> <WEIGHT.txt> app/usda.json
 python3 scripts/add_packs.py cz.tsv app/foods.json
 ```
 
-## Zdroje dat
+### Zdroje dat
 
 - Open Food Facts, licence [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 - USDA National Nutrient Database, Release 28, volné dílo
 - [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 v `app/vendor/`, licence Apache 2.0
 
-## Garmin v telefonu
+### Garmin v telefonu
 
-`.github/workflows/garmin.yml` každou hodinu spustí `server/garmin_cloud.js`: stáhne posledních 30 dní z Garmin Personal API a uloží je do účtu v aplikaci. Potřebuje tři tajné hodnoty v Settings > Secrets and variables > Actions: `GARMIN_KEY`, `APP_EMAIL` a `APP_PASSWORD`. Bez nich běh skončí hned a nic nedělá. Výpis běhu je veřejný, proto obsahuje jen kód výsledku. InBody čte `app/js/inread.js` přímo v zařízení (test `npm run test:inbody`).
+`.github/workflows/garmin.yml` každou hodinu spustí `server/garmin_cloud.js`: stáhne posledních 30 dní z Garmin Personal API (poprvé i rok zpátky) a uloží je do účtu v aplikaci. Bez tajných hodnot skončí hned a nic nedělá. Výpis běhu je veřejný, proto obsahuje jen kód výsledku. `kontrola.yml` jednou denně ověří, že nasazená aplikace běží.
+
+InBody čte `app/js/inread.js` přímo v zařízení (test `npm run test:inbody`).
