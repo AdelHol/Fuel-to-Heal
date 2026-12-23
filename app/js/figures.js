@@ -263,6 +263,41 @@ function bike(v, age, i) {
     bar(v.shirt, 0.6, 4.3, 3.7, 5.2, 4.7),
   ];
 }
+// Konec trasy, když je celý den jen z alkoholu: rakev a smrtka s kosou. Zem je ve 12. řádku, střed v nule.
+const coffin = (c, x, y, h, w) => ({
+  c,
+  b: [x - w, y, x + w, y + h],
+  in: (a, b) => {
+    const t = (b - y) / h;
+    return Math.abs(a - x) <= w * (t < 0.28 ? 0.55 + (0.45 * t) / 0.28 : 1 - (0.42 * (t - 0.28)) / 0.72);
+  },
+});
+const theEnd = (size, q) => {
+  const robe = '#4a4468',
+    bone = '#eef2f4';
+  return pixels(
+    [
+      coffin('#5f3d26', -4.2, 0.6, 11.4, 3.1),
+      flat(coffin('#8a5a36', -4.2, 1.3, 10, 2.45)),
+      flat(box('#ffd95a', -4.5, 3, 0.6, 5)),
+      flat(box('#ffd95a', -5.6, 4.4, 2.8, 0.6)),
+      bar('#8a6a45', 0.24, 7.2, 12, 6.2, -1.4),
+      bar('#cfdbe4', 0.38, 6.3, -1.4, 3.6, -1.7),
+      bar('#cfdbe4', 0.3, 3.6, -1.7, 1.4, -0.7),
+      ...[0, 1, 2, 3, 4, 5, 6, 7].map((i) => box(robe, 1.9 - i * 0.16, 4 + i, 3.6 + i * 0.32, 1)),
+      oval(robe, 3.6, 2.6, 2.2, 2.5),
+      flat(oval('#17142a', 3.5, 2.9, 1.5, 1.8)),
+      flat(oval(bone, 3.5, 2.7, 1.15, 1.15)),
+      flat(box(bone, 2.9, 3.4, 1.2, 0.9)),
+      flat(box('#17142a', 2.8, 2.4, 0.5, 0.6)),
+      flat(box('#17142a', 3.8, 2.4, 0.5, 0.6)),
+      bar(shade(robe, -0.12), 0.7, 4.8, 5.2, 6.2, 6.2),
+      flat(bar(bone, 0.36, 6.3, 6.3, 6.8, 6.2)),
+    ],
+    size,
+    q,
+  );
+};
 // Pózy: stand, cheer, walk, run, bike. Vrátí snímky, které se střídají v CSS, bez animací zůstane první.
 function person(av, age, pose, size, q = 2) {
   const v = AVATARS[av] || AVATARS[0],

@@ -173,8 +173,10 @@ const SCENES = [
       every(-560, 3100, 210, (x, i) => (i % 3 ? oak : tree)(x, 324, 1.35 + (i % 3) * 0.2)) +
       every(-480, 3100, 420, lamp) +
       every(330, 2300, 260, (x, i) => (clearOfPosts(x) ? fan(x, i) : '')) +
+      '<g id="h_fans">' +
       every(2130, 2290, 34, (x, i) => (clearOfPosts(x) ? fan(x, i) : '')) +
       every(2510, 2700, 34, fan) +
+      '</g>' +
       band(ROAD_Y - 14, 44, '#5b6670') +
       band(ROAD_Y - 14, 3, '#dfeaf0') +
       band(ROAD_Y - 11, 4, '#48525c') +
@@ -250,10 +252,10 @@ function mountain(s) {
  ${peak(600, 76, 262, 332, '#39586c', '#f8fbfd', 12)}
  <path d="M0 340H1200V400H0z" fill="#bcd6e8" opacity=".1"/>
  <polyline points="${s.trail}" fill="none" stroke="#0d1a2e" stroke-width="8" stroke-linejoin="round" opacity=".25"/><polyline points="${s.trail}" fill="none" stroke="#f1e3c0" stroke-width="4" stroke-dasharray="6 7" opacity=".9"/><g id="h_path"></g></g>${GROUND}
- <g class="mt"><g shape-rendering="crispEdges"><path d="M598 34h4v48h-4z" fill="#f4f9fc"/><path id="h_flag" d="M602 34h34v8h-8v8h8v8h-34z"/><path d="M602 54h34v4h-34z" fill="#0d1a2e" opacity=".2"/></g><g id="h_camp" transform="translate(520 404)">${CAMP}</g>${FIG}</g>`;
+ <g class="mt"><g shape-rendering="crispEdges"><path d="M598 34h4v48h-4z" fill="#f4f9fc"/><path id="h_flag" d="M602 34h34v8h-8v8h8v8h-34z"/><path d="M602 54h34v4h-34z" fill="#0d1a2e" opacity=".2"/></g><g id="h_end" transform="translate(600 50)" shape-rendering="crispEdges">${theEnd(5, 2)}</g><g id="h_camp" transform="translate(520 404)">${CAMP}</g>${FIG}</g>`;
 }
 function course(s) {
-  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
+  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_end" transform="translate(${TRACK} ${ROAD_Y - 78})" shape-rendering="crispEdges">${theEnd(7, 3)}</g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
  <path d="M0 398H1200V430H0z" fill="#234a2d"/>${grass(0, 1200, 34, 402, 20, '#3a6b40')}<g id="h_mini"></g></g>`;
 }
 const scenery = (i) => (SCENES[i].trail ? mountain(SCENES[i]) : course(SCENES[i]));

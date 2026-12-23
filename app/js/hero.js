@@ -48,18 +48,25 @@ function onCourse(mode, share, food, alk) {
     `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
   return mode === 'fly' ? [745, 196] : [600, ROAD_Y + 6];
 }
-function paintHero({ kcal, alk, need, isNow }) {
-  const mode = heroMode(kcal, need, isNow),
+// only: den je jen z alkoholu, na konci trasy místo cíle čeká rakev a smrtka.
+function paintHero({ kcal, alk, need, isNow, only }) {
+  const real = heroMode(kcal, need, isNow),
+    mode = only && real === 'fly' ? 'climb' : real,
     sc = SCENES[scene],
     share = need ? Math.min(1, kcal / need) : 0,
     food = need ? Math.min(1, Math.max(0, kcal - alk) / need) : 0,
-    goal = need && need - kcal < 50,
+    full = need && need - kcal < 50,
+    goal = full && !only,
     age = ageOf(alk),
     [x, y] = (sc.trail ? onMountain : onCourse)(mode, share, food, alk > 0),
     size = sc.trail ? 5 : 9,
     q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
+  $('h_flag').parentNode.style.display = only && sc.trail ? 'none' : '';
+  $('h_end').style.display = only ? '' : 'none';
+  if ($('h_fans')) $('h_fans').style.display = only ? 'none' : '';
+  $('h_fig').style.display = only && full ? 'none' : '';
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
   $('h_fig').dataset.age = age;
@@ -70,7 +77,7 @@ function paintHero({ kcal, alk, need, isNow }) {
   // Stín na zemi, ve vzduchu žádný není.
   for (const [n, val] of Object.entries({ cx: x, cy: y, rx: size * (sc.pose === 'bike' && pose === 'move' ? 8 : 3.4) }))
     $('h_shadow').setAttribute(n, val);
-  $('h_shadow').style.display = mode === 'fly' ? 'none' : '';
+  $('h_shadow').style.display = mode === 'fly' || (only && full) ? 'none' : '';
   const want = [scene, pose, age, av].join();
   if (figure !== want) {
     figure = want;
@@ -95,6 +102,7 @@ function moveHero(to, jump) {
     !from ||
     from.need !== to.need ||
     from.isNow !== to.isNow ||
+    from.only !== to.only ||
     matchMedia('(prefers-reduced-motion: reduce)').matches ||
     (from.kcal === to.kcal && from.alk === to.alk)
   )
@@ -133,19 +141,23 @@ function drawHero(jump) {
     alk = sim ? sim.alk : alcohol(day),
     gap = Math.max(0, need - kcal),
     goal = !!t && gap < 50,
+    only = sim ? alk > 0 && sim.food <= sim.mix : onlyAlcohol(day),
+    end = only && goal,
     mode = heroMode(kcal, need, isNow);
-  const big = !t ? '…' : mode === 'fly' ? '+' + nf(kcal - need) : goal ? sc.top : nf(gap),
+  const big = !t ? '…' : end ? 'Konec' : mode === 'fly' ? '+' + nf(kcal - need) : goal ? sc.top : nf(gap),
     sub = !t
       ? setKnown
         ? 'vyplň údaje v záložce Tělo'
         : 'načítám'
-      : mode === 'fly'
-        ? 'kcal nad výdejem, letíš'
-        : goal
-          ? 'celý výdej je pokrytý'
-          : isNow || sim
-            ? 'kcal ještě chybí ' + sc.to
-            : 'kcal chybělo ' + sc.to;
+      : end
+        ? 'jen alkohol tělo nevyživí'
+        : mode === 'fly'
+          ? 'kcal nad výdejem, letíš'
+          : goal
+            ? 'celý výdej je pokrytý'
+            : isNow || sim
+              ? 'kcal ještě chybí ' + sc.to
+              : 'kcal chybělo ' + sc.to;
   $('big').textContent = big;
   $('sub').textContent = sub;
   $('of').textContent = t ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal` : '';
@@ -163,9 +175,9 @@ function drawHero(jump) {
   $('hero').classList.toggle('small', tab !== 'dnes');
   $('plate').setAttribute(
     'aria-label',
-    `${big} ${sub}. Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`,
+    `${big} ${sub}. ${end ? 'Na konci trasy je rakev a smrtka' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}`}.`,
   );
-  moveHero({ kcal, alk, need, isNow }, jump === true || heroDay !== day);
+  moveHero({ kcal, alk, need, isNow, only }, jump === true || heroDay !== day);
   heroDay = day;
 }
 // Simulace: posuvníky hýbou panáčkem, nic se nezapisuje.
@@ -176,8 +188,10 @@ $('simopen').onclick = () => {
       a = alcohol(day),
       top = Math.ceil(((target(day)?.kcal || DEMO) * 1.5) / 100) * 100;
     sim = { food: Math.max(0, e - a), alk: a, scene };
+    // Pivo a víno mají i cukry, ty den jen z alkoholu nezmění.
+    sim.mix = onlyAlcohol(day) ? sim.food : 0;
     $('simfood').max = Math.max(top, sim.food);
-    $('simalk').max = Math.max(1000, a);
+    $('simalk').max = Math.max(top, a);
     $('simfood').value = sim.food;
     $('simalk').value = sim.alk;
   }

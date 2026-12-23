@@ -488,6 +488,36 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       }),
       'svařák se počítá jako alkohol',
     );
+    // Den jen z alkoholu končí rakví a smrtkou, jídlo je zruší.
+    const only = await p.evaluate(() => {
+      const keep = meals,
+        d = day,
+        m = (name, kcal, c) => ({ id: name, date: now(), name, kcal, c, p: 0, f: 0 });
+      day = now();
+      const look = () => {
+        drawHero(true);
+        return [$('big').textContent, $('h_end').style.display, $('h_fig').style.display];
+      };
+      const out = [];
+      meals = [m('Pivo', 2000, 160), m('Vodka', 4000, 0), m('Káva', 2, 0)];
+      out.push(look());
+      meals = [m('Pivo', 400, 32)];
+      out.push(look().slice(1));
+      meals = [m('Vodka', 4000, 0), m('Guláš', 600, 20)];
+      out.push(look().slice(1));
+      meals = [m('Guláš', 9000, 20)];
+      out.push(look().slice(1));
+      meals = keep;
+      day = d;
+      drawHero(true);
+      return out;
+    });
+    assert.deepEqual(only, [
+      ['Konec', '', 'none'],
+      ['', ''],
+      ['none', ''],
+      ['none', ''],
+    ]);
     // Vlastní potravina: nemožné živiny neprojdou, nesedící kalorie chtějí potvrdit.
     await p.evaluate(() => openNew(''));
     for (const [k, v] of Object.entries({ name: 'Zkouška', kcal: 100, c: 90, p: 90, f: 90 }))
