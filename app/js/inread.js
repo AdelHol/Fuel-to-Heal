@@ -185,7 +185,9 @@ async function ocrCanvas(blob) {
   const img = await createImageBitmap(blob).catch(() => {
       throw { code: 'image' };
     }),
-    k = Math.min(1, 2400 / Math.max(img.width, img.height)),
+    // Malý obrázek, třeba poslaný přes chat, se zvětší, jinak se čísla nepřečtou.
+    long = Math.max(img.width, img.height),
+    k = long < 1500 ? 2100 / long : Math.min(1, 2400 / long),
     make = (w, h, src) => {
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(w));
@@ -254,15 +256,40 @@ async function ocr(blobs) {
     ]).catch(() => {
       throw { code: 'reader' };
     });
+    const read = async (c) => (await w.recognize(c, { rotateAuto: true })).data.text + '\n';
     try {
       let t = '';
-      for (const c of pages) t += (await w.recognize(c, { rotateAuto: true })).data.text + '\n';
+      for (let i = 0; i < pages.length; i++) {
+        let best = await read(pages[i]);
+        // Fotka položená na bok nebo vzhůru nohama: zkusí se otočit, dokud se nenajde váha.
+        if (!out.length && !ibSheet(best).w)
+          for (const deg of [90, 270, 180]) {
+            const c = turned(pages[i], deg),
+              x = await read(c);
+            if (!ibSheet(x).w) continue;
+            pages[i] = c;
+            best = x;
+            break;
+          }
+        t += best;
+      }
       out.push(ibSheet(t));
     } finally {
       w.terminate();
     }
   }
   return ibJoin(...out);
+}
+function turned(src, deg) {
+  const c = document.createElement('canvas'),
+    side = deg % 180 !== 0;
+  c.width = side ? src.height : src.width;
+  c.height = side ? src.width : src.height;
+  const g = c.getContext('2d');
+  g.translate(c.width / 2, c.height / 2);
+  g.rotate((deg * Math.PI) / 180);
+  g.drawImage(src, -src.width / 2, -src.height / 2);
+  return c;
 }
 // Kde se dvě čtení neshodnou, zůstane pole prázdné.
 function ibJoin(a, b) {

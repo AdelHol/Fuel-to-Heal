@@ -111,7 +111,7 @@ async function ibAsk(fs, run) {
 $('ibshot').onchange = async (ev) => {
   const fs = [...ev.target.files].slice(0, 4),
     m = (t) => ($('ib_msg').textContent = t),
-    own = !sample && window.claude?.local?.phone;
+    own = !sample && window.claude?.local;
   ev.target.value = '';
   if (!fs.length) return;
   if (!sample && !own) return m('Čtení souborů tu není dostupné. Hodnoty prosím opiš níže.');

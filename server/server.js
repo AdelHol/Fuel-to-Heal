@@ -3,6 +3,7 @@ const http = require('http'),
   fs = require('fs'),
   path = require('path'),
   garmin = require('./garmin'),
+  ocr = require('./ocr'),
   claude = require('./claude'),
   weather = require('./weather'),
   off = require('./off');
@@ -116,8 +117,11 @@ async function api(q, url) {
 }
 
 function page(url, r) {
-  const f = path.normalize(path.join(APP, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
-  if (!f.startsWith(APP + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) return r.writeHead(404).end();
+  const reader = url.pathname.startsWith('/vendor/ocr/') && ocr[url.pathname.slice(12)];
+  const f =
+    reader || path.normalize(path.join(APP, url.pathname === '/' ? 'index.html' : decodeURIComponent(url.pathname)));
+  if ((!reader && !f.startsWith(APP + path.sep)) || !fs.existsSync(f) || !fs.statSync(f).isFile())
+    return r.writeHead(404).end();
   let b = fs.readFileSync(f);
   // Náhrada služeb, které jinak dává claude.ai. Musí se načíst před ostatními skripty.
   if (f.endsWith('index.html'))
