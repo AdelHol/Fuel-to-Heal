@@ -1,5 +1,5 @@
 // Aplikace se otevře i bez signálu. Nová verze se stáhne na pozadí a naběhne při dalším otevření.
-const CACHE = '45c1489f92d3',
+const CACHE = '2fb245d12ec5',
   FILES = ["./","basic.json","foods.json","icon-180.png","icon-192.png","icon-512.png","index.html","js/body.js","js/calendar.js","js/cloud.js","js/config.js","js/core.js","js/en.js","js/figures.js","js/foods.js","js/garmin.js","js/hero.js","js/inbody.js","js/kt.js","js/lang.js","js/log.js","js/main.js","js/online.js","js/portions.js","js/scenes.js","js/sets.js","js/sources.js","js/target.js","js/today.js","js/training.js","js/trend.js","manifest.json","style.css","usda.json","vendor/courier-prime-LICENSE.txt","vendor/courier-prime-latin-400-normal.woff2","vendor/courier-prime-latin-700-normal.woff2","vendor/courier-prime-latin-ext-400-normal.woff2","vendor/courier-prime-latin-ext-700-normal.woff2","vendor/zxing.js"];
 self.addEventListener('install', (e) =>
   e.waitUntil(

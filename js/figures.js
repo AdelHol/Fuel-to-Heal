@@ -30,6 +30,102 @@ const AVATARS = [
   { name: 'Zrzavé vlasy', shirt: '#6bb8e0', pack: '#ff6b81', skin: '#f6d5b5', hair: '#d9622b', cut: 'long' },
   { name: 'Tmavé kudrny', shirt: '#19cfa9', pack: '#ff6b81', skin: '#a8714a', hair: '#3d2a22', cut: 'curly' },
   { name: 'Krátké vlasy', shirt: '#b88be6', pack: '#ffd95a', skin: '#e0ac7e', hair: '#5a3826', cut: 'short' },
+  // Pořadí se ukládá, nové postavy proto patří na konec.
+  {
+    name: 'Dva copánky',
+    girl: true,
+    shirt: '#ff8fb1',
+    pack: '#19cfa9',
+    skin: '#f6d5b5',
+    hair: '#8a4f2d',
+    cut: 'braids',
+    skirt: '#8e5bb5',
+  },
+  {
+    name: 'Drdol a čelenka',
+    girl: true,
+    shirt: '#19cfa9',
+    pack: '#ffd95a',
+    skin: '#f2c9a4',
+    hair: '#4a2c20',
+    cut: 'bun',
+    band: '#ff6b81',
+    pants: '#4b3a78',
+  },
+  {
+    name: 'Dlouhé blond vlasy',
+    girl: true,
+    shirt: '#8fc7f0',
+    pack: '#ff6b81',
+    skin: '#f6d5b5',
+    hair: '#f0cf72',
+    cut: 'long',
+    band: '#ff8fb1',
+    skirt: '#ff6b81',
+  },
+  {
+    name: 'Zrzavý culík',
+    girl: true,
+    cap: '#fffdf3',
+    shirt: '#b88be6',
+    pack: '#19cfa9',
+    skin: '#f9dcc0',
+    hair: '#d9622b',
+    cut: 'tail',
+    pants: '#1f6b62',
+  },
+  {
+    name: 'Černé mikádo',
+    girl: true,
+    shirt: '#ffd95a',
+    pack: '#6bb8e0',
+    skin: '#f0c79c',
+    hair: '#23202c',
+    cut: 'bob',
+    skirt: '#ff6b81',
+  },
+  {
+    name: 'Kudrny s čelenkou',
+    girl: true,
+    shirt: '#ff6b81',
+    pack: '#ffd95a',
+    skin: '#8a5637',
+    hair: '#2c1d18',
+    cut: 'curly',
+    band: '#ffd95a',
+    pants: '#6a3f8f',
+  },
+  {
+    name: 'Růžové vlasy',
+    girl: true,
+    shirt: '#fffdf3',
+    pack: '#8e5bb5',
+    skin: '#f6d5b5',
+    hair: '#ff8fc0',
+    cut: 'bob',
+    pants: '#33475f',
+  },
+  {
+    name: 'Tmavý cop',
+    girl: true,
+    cap: '#6bb8e0',
+    shirt: '#ff9d5c',
+    pack: '#19cfa9',
+    skin: '#c98f62',
+    hair: '#2f201b',
+    cut: 'braids',
+    pants: '#27406b',
+  },
+  { name: 'Vousáč', shirt: '#6bb8e0', pack: '#ffd95a', skin: '#f2c9a4', hair: '#6b3f2a', cut: 'short', beard: true },
+  {
+    name: 'Kluk s čelenkou',
+    shirt: '#ff6b81',
+    pack: '#19cfa9',
+    skin: '#a8714a',
+    hair: '#2c1d18',
+    cut: 'short',
+    band: '#fffdf3',
+  },
 ];
 const NAVY = '#27406b',
   BOOT = '#7a4a32',
@@ -127,8 +223,8 @@ function leg(v, x, y, a, b, o = {}) {
     t = (b * Math.PI) / 180 / 1.6,
     d = o.far ? -0.28 : 0;
   return [
-    bar(shade(o.bare ? v.skin : NAVY, d), 0.62, ...k, ...f),
-    bar(shade(NAVY, d), 0.82, x, y, ...(o.bare ? swing(x, y, 1.2, a) : k)),
+    bar(shade(o.bare ? v.skin : v.pants || NAVY, d), 0.62, ...k, ...f),
+    bar(shade(v.pants || NAVY, d), 0.82, x, y, ...(o.bare ? swing(x, y, 1.2, a) : k)),
     bar(shade(o.shoe || BOOT, d), 0.58, f[0] - 0.1, f[1], f[0] + 0.95 * Math.cos(t), f[1] - 0.95 * Math.sin(t)),
   ];
 }
@@ -157,7 +253,13 @@ function headOf(v, age, x, y, wave) {
         oval(hair, x - 0.4, y - 1.5, 1.3),
         oval(hair, x + 0.9, y - 1.6, 1),
       ],
-      bun: [oval(hair, x - 2, y - 1.1, 0.95)],
+      braids: [
+        bar(hair, 0.62, x - 1.5, y + 0.6, x - 2.3, y + 1.7 - w),
+        bar(hair, 0.5, x - 2.3, y + 1.7 - w, x - 2.6, y + 3.1 - w * 2),
+        flat(box(v.skirt || v.shirt, x - 3, y + 2.9 - w * 2, 0.9, 0.5)),
+      ],
+      bob: [bar(hair, 1.05, x - 1, y - 0.2, x - 1.2, y + 1.2)],
+      bun: [age > 1 ? oval(hair, x - 2, y - 1.1, 0.95) : oval(hair, x - 1.6, y - 2.1, 1.15)],
       short: [],
     }[cut],
     top =
@@ -177,21 +279,28 @@ function headOf(v, age, x, y, wave) {
             ]
           : [
               bar(hair, 0.85, x - 0.9, y - 1.15, x + 0.7, y - 1.3),
-              bar(hair, 0.65, x - 1.35, y - 0.8, x - 1.25, y + (cut === 'long' ? 1 : 0.4)),
+              bar(hair, 0.65, x - 1.35, y - 0.8, x - 1.25, y + (cut === 'long' || cut === 'bob' ? 1 : 0.4)),
               oval(hair, x + 1.1, y - 0.95, 0.6, 0.5),
+              ...(v.band && age < 2 ? [flat(box(v.band, x - 1.9, y - 1.1, 3.6, 0.5))] : []),
             ];
   return [
     ...(age === 3 ? [] : back),
     oval(v.skin, x, y, 1.85, 1.8),
     oval(v.skin, x + 1.75, y + 0.35, 0.4, 0.35),
+    ...(v.beard
+      ? [bar(hair, 0.55, x - 0.9, y + 1, x + 0.2, y + 1.6), bar(hair, 0.5, x + 0.2, y + 1.6, x + 1.2, y + 1.5)]
+      : []),
     ...top,
     flat(box(LINE, x + 0.75, y - 0.25, 0.5, age === 3 ? 0.35 : 0.68)),
-    flat(box(shade(v.skin, -0.12), x + 0.2, y + 0.75, 0.6, 0.34)),
+    flat(box(v.girl && age < 3 ? '#e8807c' : shade(v.skin, -0.12), x + 0.2, y + 0.75, 0.6, 0.34)),
     flat(box('#b5524e', x + 0.95, y + 0.95, 0.65, 0.34)),
     ...(age > 1 ? [flat(box(shade(v.skin, -0.22), x + 0.25, y + 0.2, 0.35, 0.34))] : []),
   ];
 }
 const torsoOf = (v, x1, y1, x2, y2) => [bar(v.shirt, 1.55, x1, y1, x2, y2)];
+// Sukně přes stehna, na kole ji nahrazují kraťasy.
+const skirtOf = (v) =>
+  v.skirt ? [box(v.skirt, 1.6, 7.1, 2.9, 0.7), box(v.skirt, 1.2, 7.8, 3.7, 0.7), box(v.skirt, 0.9, 8.5, 4.3, 0.6)] : [];
 const packOf = (v, x, y) => [
   bar(v.pack, 1.2, x, y - 0.9, x, y + 1),
   bar(shade(v.pack, -0.12), 0.75, x - 0.45, y + 1, x - 0.1, y + 1),
@@ -238,7 +347,7 @@ function bike(v, age, i) {
         d = far ? -0.28 : 0;
       return [
         bar(shade(v.skin, d), 0.55, ...k, ...f),
-        bar(shade(NAVY, d), 0.78, ...hip, ...k),
+        bar(shade(v.pants || NAVY, d), 0.78, ...hip, ...k),
         bar(shade('#19cfa9', d), 0.45, f[0] - 0.3, f[1] + 0.15, f[0] + 0.8, f[1] + 0.05),
       ];
     },
@@ -304,7 +413,7 @@ function person(av, age, pose, size, q = 2) {
     bent = age === 3,
     hx = bent ? 5 : 3.3,
     hy = bent ? 3.2 : 2.1,
-    trunk = bent ? torsoOf(v, 4, 5.4, 2.9, 6.7) : torsoOf(v, 3, 5.4, 3, 6.6),
+    trunk = bent ? torsoOf(v, 4, 5.4, 2.9, 6.7) : [...skirtOf(v), ...torsoOf(v, 3, 5.4, 3, 6.4)],
     strap = bent ? [] : [flat(bar(shade(v.pack, -0.25), 0.24, 2.5, 4.3, 2.3, 7))],
     pack = packOf(v, bent ? 1.3 : 0.7, bent ? 5.2 : 6);
   const frame = (i) => {
