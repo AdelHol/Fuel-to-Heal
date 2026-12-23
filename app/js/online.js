@@ -1,9 +1,25 @@
 // Hledání mimo vlastní seznam: databáze USDA, na vlastním serveru živě Open Food Facts, na claude.ai web přes Clauda.
+// Běžné americké míry česky, zvláštní popisy zůstanou anglicky.
+const MEASURE = {
+  ...{ cup: 'hrnek', tbsp: 'lžíce', tablespoon: 'lžíce', tsp: 'lžička', teaspoon: 'lžička', slice: 'plátek' },
+  ...{ piece: 'kus', serving: 'porce', fillet: 'filet', package: 'balení', can: 'konzerva', bar: 'kus' },
+  ...{ large: 'velký kus', medium: 'střední kus', small: 'malý kus', fruit: 'kus', cookie: 'kus' },
+};
+const measure = (u) => (Object.hasOwn(MEASURE, u) ? MEASURE[u] : u);
 let usdaP;
 const usda = () =>
   (usdaP ??= load('usda.json', (x) => ({
     ...{ name: x[0], kcal: x[1], c: x[2], p: x[3], f: x[4], ca: x[5], fe: x[6] },
-    ...{ mg: x[7], zn: x[8], d: x[9], b12: x[10], k: fold(x[0]), src: 'USDA', web: true },
+    ...{
+      mg: x[7],
+      zn: x[8],
+      d: x[9],
+      b12: x[10],
+      units: x[11].map(([u, g]) => [measure(u), g]),
+      k: fold(x[0]),
+      src: 'USDA',
+      web: true,
+    },
   })).catch(() => {
     usdaP = null;
     return [];
@@ -101,6 +117,17 @@ let hist = 'last';
 function drawRecent() {
   document.querySelectorAll('[data-hs]').forEach((b) => b.setAttribute('aria-selected', b.dataset.hs === hist));
   if ($('q').value.trim()) return;
+  if (hist === 'sets') {
+    hits = [];
+    $('more').hidden = $('reslab').hidden = true;
+    $('moremsg').textContent = sets.length
+      ? ''
+      : 'Zatím tu nic není. V části Zapsáno klepni u snídaně nebo jiného chodu na Uložit.';
+    return void ($('res').innerHTML = [...sets]
+      .sort((a, b) => a.name.localeCompare(b.name, 'cs'))
+      .map(setRow)
+      .join(''));
+  }
   const own = hist === 'mine',
     last = own ? [] : recent();
   hits = own

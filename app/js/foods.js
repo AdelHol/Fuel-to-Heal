@@ -59,6 +59,7 @@ const shop = () =>
     ca: x[7],
     fe: x[8],
     s: x[9],
+    pack: x[10],
     k: fold(x[1] + ' ' + x[2]),
   }))
     .then((a) => (SHOP = a))

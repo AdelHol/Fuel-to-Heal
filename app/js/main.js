@@ -143,6 +143,8 @@ document.addEventListener('click', async (ev) => {
   }
   if (D.h) choose(hits[D.h]);
   if (D.nc) openNew(D.nc);
+  if (D.sa || D.sx) setClick(b);
+  if ('ss' in D) nameSet(D.ss);
   if (D.hs) {
     hist = D.hs;
     $('q').value = '';

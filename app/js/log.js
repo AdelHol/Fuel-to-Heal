@@ -126,20 +126,22 @@ $('q').oninput = () => {
 $('q').onfocus = () => shop();
 // Klepnout jde na celý řádek, nejen na plus.
 $('res').onclick = (ev) => {
-  if (!ev.target.closest('button')) ev.target.closest('li')?.querySelector('.plus')?.click();
+  if (!ev.target.closest('button')) ev.target.closest('li')?.querySelector('[data-h]')?.click();
 };
 // Detail potraviny: velikost porce krát počet, „gramy“ znamenají přesné množství.
 const pGrams = () => num($('p_n').value) * ($('p_unit').value === 'g' ? 1 : num($('p_unit').value));
 const pSum = () => {
   const o = scale(pick, pGrams()),
-    e = [o.c * 4, o.f * 9, o.p * 4],
-    all = e[0] + e[1] + e[2],
+    alk = alcoholOf(o),
+    e = [o.c * 4, o.f * 9, o.p * 4, alk],
+    all = e[0] + e[1] + e[2] + alk,
     pc = e.map((v) => (all ? Math.round((v / all) * 100) : 0));
   $('p_kcal').textContent = nf(o.kcal);
+  $('p_alk').textContent = alk > 0 ? `Z alkoholu je ${pc[3]} % energie.` : '';
   $('p_cl').textContent = lang === 'en' ? 'Carbs' : 'Sacharidy';
   let from = 0;
   $('p_ring').style.background = all
-    ? `conic-gradient(${e.map((v, i) => `var(--${'cfp'[i]}) ${from}% ${(from += (v / all) * 100)}%`).join(',')})`
+    ? `conic-gradient(${e.map((v, i) => `${i < 3 ? `var(--${'cfp'[i]})` : ALK_C} ${from}% ${(from += (v / all) * 100)}%`).join(',')})`
     : 'var(--track)';
   ['c', 'f', 'p'].forEach((k, i) => {
     $('p_' + k + 'pc').textContent = pc[i] + ' %';

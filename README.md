@@ -69,7 +69,8 @@ Je potřeba Chrome. Jinou cestu k němu nastav proměnnou `CHROME`.
 curl -s https://openfoodfacts-ds.s3.eu-west-3.amazonaws.com/en.openfoodfacts.org.products.csv.gz | python3 scripts/filter_off.py cz.tsv
 python3 scripts/build_foods.py cz.tsv app/foods.json
 python3 scripts/build_basic.py <složka s USDA SR28> app/basic.json
-python3 scripts/build_usda.py <složka s USDA SR28> app/usda.json
+python3 scripts/build_usda.py <složka s USDA SR28> <WEIGHT.txt> app/usda.json
+python3 scripts/add_packs.py cz.tsv app/foods.json
 ```
 
 ## Zdroje dat

@@ -212,6 +212,41 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#pf .main');
     assert.match(await p.textContent('#p_per'), /nejvýš 5 000 g/);
     await p.click('#pd [data-x]');
+    // Každá základní potravina a jídlo má pojmenovanou porci s rozumnou hmotností a porce mají anglický název.
+    const poor = await p.evaluate(
+      () =>
+        [...BASIC, ...DISHES].filter((x) => {
+          const o = portions(x);
+          return o.length < 2 || !o[0][0] || o.some(([, g]) => !(g > 0 && g <= 600));
+        }).length + Object.keys(PORTIONS).filter((n) => ![...BASIC, ...DISHES].some((x) => x.name === n)).length,
+    );
+    assert.equal(poor, 0);
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const all = [...Object.values(PORTIONS).flat(), ...KINDS.map((k) => [k[1], 10])];
+        return [...new Set(all.map((u) => portion(u).replace(/ \(.*/, '')))].filter((t) => !lookup(t));
+      }),
+      [],
+    );
+    // Výrobek: malé balení celé, u většího obvyklá míra a balení jako další volba.
+    const of = (x) => p.evaluate((v) => portions(v).map((u) => u.join(' ').trim()), x);
+    assert.deepEqual(await of({ name: 'Krém', kcal: 540, s: 350, pack: [350] }), ['100', 'porce 350']);
+    assert.deepEqual(await of({ name: 'Tyčinka', pack: [45] }), ['balení 45', '100']);
+    assert.deepEqual(await of({ name: 'Bílý jogurt selský', pack: [400] }), ['kelímek 150', '100', 'balení 400']);
+    assert.deepEqual(await of({ name: 'Něco', s: 30, pack: [100, 20] }), ['kus 20', 'porce 30', 'balení 100', '100']);
+    // Uložené jídlo se zapíše celé jedním klepnutím a zápis jde vrátit.
+    const n = await p.locator('#logged li:not(.chod)').count();
+    await p.click('#logged [data-ss]');
+    await p.fill('#sd_name', 'Moje rychlovka');
+    const size = await p.locator('#sd_list li').count();
+    await p.click('#sf .main');
+    await p.click('[data-hs=sets]');
+    await p.click('[data-sa]');
+    const total = (k) => p.waitForFunction((v) => document.querySelectorAll('#logged li:not(.chod)').length === v, k);
+    await total(n + size);
+    await p.click('#toast button');
+    await total(n);
+    await p.click('[data-hs=last]');
     // Velké databáze: nález se zapíše, uloží mezi vlastní potraviny a příště se najde rovnou.
     assert.match(await p.textContent('#res'), /Rohlík/);
     await p.fill('#q', 'ovesny napoj zkusebni');

@@ -45,6 +45,10 @@
       return { ...d, k: fold(d.name || '') };
     });
   }, bad);
+  db.collection(col('sets')).onSnapshot((s) => {
+    sets = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => Array.isArray(x.items));
+    drawRecent();
+  }, bad);
   sub('meals', (v) => (meals = v));
   db.collection(col('checks')).onSnapshot((s) => {
     checks = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => isD(x.date));

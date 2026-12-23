@@ -19,7 +19,7 @@ function drawToday() {
     part = (k, l) => {
       const a = ms.filter((m) => (CHOD[m.meal] ? m.meal : '') === k);
       return a.length && l
-        ? `<li class="chod"><b>${l}</b><span>${nf(a.reduce((s, m) => s + num(m.kcal), 0))} kcal</span></li>` +
+        ? `<li class="chod"><b>${l}</b><span>${nf(a.reduce((s, m) => s + num(m.kcal), 0))} kcal</span><button data-ss="${k}" aria-label="Uložit jako jídlo">Uložit</button></li>` +
             a.map(row).join('')
         : a.map(row).join('');
     };

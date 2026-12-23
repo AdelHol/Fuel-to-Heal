@@ -841,3 +841,20 @@ li.chod {
 #edf .form {
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
+li.chod button {
+  font-size: 14px;
+  min-height: 36px;
+  padding: 4px 8px;
+}
+li.chod b {
+  flex: 1 1 0;
+  min-width: 90px;
+}
+li.chod span {
+  white-space: nowrap;
+}
+:is(#logged, #meals) li.chod > span,
+li.chod button {
+  flex: 0 0 auto;
+  min-width: max-content;
+}
