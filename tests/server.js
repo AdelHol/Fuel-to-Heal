@@ -82,6 +82,8 @@ const out=(o)=>console.log(JSON.stringify({type:'result',...o}));
 if(a[a.indexOf('--tools')+1]!=='')return out({is_error:true,result:'tools'});
 if(t.includes('ODHLASENO'))return out({is_error:true,result:"Authentication error"});
 const m=(name,kcal)=>({name,g:100,kcal,c:10,p:10,f:5,ca:1,fe:1,mg:1,zn:1,d:0,b12:0});
+const im=c.filter(x=>x.type==='image'&&x.source.data.length>3000).length;
+if(t.includes('InBody')&&!im&&!t.includes('Weight(kg)'))return out({is_error:false,result:'{}'});
 if(t.includes('InBody'))return out({is_error:false,result:'{"date":"2026-01-15","w":61.5,"h":171,"a":31,"s":"f","fat":12.3,"smm":27.4,"bmr":1433,"score":78,"visc":900}'});
 if(t.includes('čárovým kódem'))return out({is_error:false,result:'{"code":"8590000000015"}'});
 const img=c.filter(x=>x.type==='image'&&x.source.data.length>100).length;
@@ -131,9 +133,11 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
     await p.goto(root, { waitUntil: 'domcontentloaded' });
     await p.click('#openset');
+    assert(await p.isHidden('#s_w'), 'bez nastavení se nejdřív nabízí soubor');
+    await p.click('[data-im=hand]');
     for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30, bf: 20 })) await p.fill('#s_' + k, String(v));
     await p.selectOption('#s_s', 'f');
-    await p.click('#setf .main');
+    await p.click('#setf [type=submit]');
     await p.click('#openlinks');
     const stat = (re) =>
       p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#links .gstat').textContent), re);
@@ -180,8 +184,29 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.inputValue('#n_kcal'), '');
     await p.click('#nd [data-x]');
     // InBody z fotky předvyplní formulář, uloží se až po potvrzení.
+    const print = await b.newPage();
+    await print.setContent('<h1>InBody</h1><p>Weight 61.5 kg</p>');
+    const pdf = { name: 'vysledek.pdf', mimeType: 'application/pdf', buffer: await print.pdf() };
+    await print.close();
+    const ibSays = (re) =>
+      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#s_msg').textContent), re);
     await p.click('#openset');
-    await p.setInputFiles('#ibshot', path.join(os.tmpdir(), 'server-links.png'));
+    await p.click('[data-im=file]');
+    await p.screenshot({ path: path.join(os.tmpdir(), 'inbody-choice.png') });
+    await p.setInputFiles('#ibshot', { name: 'x.docx', mimeType: 'application/msword', buffer: Buffer.from('x') });
+    await ibSays('neumím');
+    const csv = Buffer.from('date,Weight(kg)\n20260115,61.5');
+    for (const f of [
+      { name: 'InBody.csv', mimeType: 'text/csv', buffer: csv },
+      path.join(os.tmpdir(), 'server-links.png'),
+      pdf,
+    ]) {
+      await p.click('[data-im=file]');
+      await p.evaluate(() => (document.querySelector('#s_w').value = ''));
+      await p.setInputFiles('#ibshot', f);
+      await p.waitForFunction(() => document.querySelector('#s_w').value === '61.5');
+      assert(await p.isVisible('#s_w'));
+    }
     await p.waitForFunction(() => /Opsáno/.test(document.querySelector('#s_msg').textContent));
     assert.equal(await p.inputValue('#s_w'), '61.5');
     assert.equal(await p.inputValue('#s_bf'), '20');
@@ -189,19 +214,20 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.inputValue('#i_visc'), '', 'nesmyslná hodnota se nepřevezme');
     await p.screenshot({ path: path.join(os.tmpdir(), 'inbody-form.png') });
     await p.fill('#i_date', '');
-    await p.click('#setf .main');
+    await p.click('#setf [type=submit]');
     await p.waitForFunction(() => /datum/.test(document.querySelector('#s_msg').textContent));
     await p.fill('#i_date', '2026-01-15');
-    await p.click('#setf .main');
+    await p.click('#setf [type=submit]');
     await p.click('.tabs [data-t=telo]');
     await p.waitForFunction(() => /27,4 kg/.test(document.querySelector('#ibnow').textContent));
     // Ruční druhé měření.
     await p.evaluate(() => (document.querySelector('#toast').hidden = true));
     await p.click('#ibadd');
+    await p.click('[data-im=hand]');
     await p.fill('#s_w', '62');
     await p.fill('#i_date', '2026-02-15');
     await p.fill('#i_smm', '28');
-    await p.click('#setf .main');
+    await p.click('#setf [type=submit]');
     await p.waitForFunction(() => document.querySelectorAll('#iblist li').length === 2);
     assert.match(await p.textContent('#ibnow'), /62 kg/);
     await p.locator('#ibnow').scrollIntoViewIfNeeded();

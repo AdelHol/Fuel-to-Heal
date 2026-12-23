@@ -44,7 +44,7 @@ Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kal
 
 **Na claude.ai** jako artifact: uložená data (`db`), Garmin přes konektor Running Workout (`mcp`) a Claude (`sample`) poskytuje claude.ai přes `claude.use(...)`. Ve vlastní verzi stejné rozhraní nabízí `app/js/local.js`.
 
-- `app/js/inbody.js`: měření InBody z fotky nebo ručně, historie v záložce Tělo
+- `app/js/inbody.js`: měření InBody ze souboru (PDF, obrázek, CSV) nebo ručně, historie v záložce Tělo
 - `server/server.js`: stránka, ukládání dat a klíče
 - `server/garmin.js`: Garmin Personal API
 - `server/claude.js`: čtení fotek a textů přes Claude Code
@@ -72,3 +72,4 @@ python3 scripts/build_basic.py <složka s USDA SR28> app/basic.json
 
 - Open Food Facts, licence [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 - USDA National Nutrient Database, Release 28, volné dílo
+- [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 v `app/vendor/`, licence Apache 2.0

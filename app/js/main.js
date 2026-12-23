@@ -50,6 +50,7 @@ addEventListener('hashchange', route);
 function openSet() {
   if (set) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
   ibReset();
+  ibMode(set ? 'hand' : 'file');
   $('setd').showModal();
 }
 $('openlinks').onclick = () => $('links').showModal();
@@ -97,6 +98,7 @@ document.addEventListener('click', async (ev) => {
     if (x && (await del('cycle', D.cd)))
       toast('Smazáno.', () => put('cycle', x.date, { date: x.date, end: x.end || null }));
   }
+  if (D.im) ibMode(D.im);
   if (D.ib) {
     const x = bodies.find((m) => m.date === D.ib);
     if (x && (await del('body', D.ib))) toast('Smazáno.', () => put('body', x.date, x));
