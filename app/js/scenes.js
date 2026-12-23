@@ -1,4 +1,4 @@
-// Motivy dne: jeden den, jeden sport, viz ROTATION. Hora je vidět celá, ostatní tratě ubíhají ze strany.
+// Motivy dne: jeden den, jeden sport, výběr je v záložce Tělo. Hora je vidět celá, ostatní tratě ubíhají ze strany.
 const TRACK = 2400,
   ROAD_Y = 346;
 const WING =
@@ -21,8 +21,8 @@ const tri = (x, y, w, h, c, cap) =>
       : ''),
   cloud = (x, y, o, c = '#e8eef6') =>
     `<g transform="translate(${x} ${y})" fill="${c}" opacity="${o}"><path d="M24 0h72v12h24v12h24v14H0V24h24z"/></g>`,
-  tree = (x, y, z = 1, snow) =>
-    `<g transform="translate(${x} ${y}) scale(${z})"><path d="M0 -48l9 14h-5l9 14h-5l8 12h-32l8-12h-5l9-14h-5z" fill="#143524"/>${snow ? '<path d="M0 -48l9 14h-18zM-4 -34h8l5 8h-18zM-4 -20h8l4 6h-16z" fill="#f4f9fc"/>' : ''}<path d="M-3 -8h6v8h-6z" fill="#4a2f22"/></g>`,
+  tree = (x, y, z = 1) =>
+    `<g transform="translate(${x} ${y}) scale(${z})"><path d="M0 -48l9 14h-5l9 14h-5l8 12h-32l8-12h-5l9-14h-5z" fill="#143524"/><path d="M-3 -8h6v8h-6z" fill="#4a2f22"/></g>`,
   SKY = `<g shape-rendering="crispEdges"><path d="M860 40h56v56h-56z" fill="#ffe9a3"/><path d="M868 48h40v40h-40z" fill="#fff6cf"/>${cloud(140, 66, 0.75)}${cloud(985, 96, 0.6)}${cloud(330, 24, 0.45)}</g>`,
   GROUND = `<path d="M0 388L190 356L390 380L560 368L760 384L950 354L1200 376V430H0z" fill="#3f6f43"/><path d="M0 412L420 398L800 410L1200 394V430H0z" fill="#234a2d"/>${[60, 96, 150, 352, 388, 846, 890, 1080, 1124].map((x, i) => tree(x, 388 + (i % 3) * 8)).join('')}`;
 // Pravidelně rozmístěné kulisy, malý posun dělá řadu méně strojovou.
@@ -37,11 +37,11 @@ const START = `<path d="M127 ${ROAD_Y - 92}h6v96h-6z" fill="#f4f9fc"/><path d="M
 // Cílová brána, pruh zezelená po doplnění celého výdeje.
 const GATE = `<path d="M${TRACK - 92} ${ROAD_Y - 186}h10v190h-10zM${TRACK + 82} ${ROAD_Y - 186}h10v190h-10z" fill="#f4f9fc"/><path id="h_flag" d="M${TRACK - 92} ${ROAD_Y - 192}h184v34h-184z"/>${label(TRACK, ROAD_Y - 167, 'CÍL', '#13233f', 28)}${[...Array(46)].map((_, i) => `<path d="M${TRACK - 92 + (i % 23) * 8} ${ROAD_Y - 158 + (i > 22 ? 8 : 0)}h8v8h-8z" fill="${i % 2 ? '#f4f9fc' : '#13233f'}"/>`).join('')}`;
 // Cedule s ujetou vzdáleností, obvykle po čtvrtinách trati, nad hlavou panáčka.
-const posts = (km, h, at = [0.25, 0.5, 0.75]) =>
+const posts = (km, at) =>
   at
     .map((q) => {
       const x = q * TRACK;
-      return `<path d="M${x - 3} ${ROAD_Y - h}h6v${h - 6}h-6z" fill="#f4f9fc"/><path d="M${x - 44} ${ROAD_Y - h - 28}h88v28h-88z" fill="#f4f9fc"/>${label(x, ROAD_Y - h - 8, (q * km).toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km')}`;
+      return `<path d="M${x - 3} ${ROAD_Y - 122}h6v116h-6z" fill="#f4f9fc"/><path d="M${x - 44} ${ROAD_Y - 150}h88v28h-88z" fill="#f4f9fc"/>${label(x, ROAD_Y - 130, (q * km).toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km')}`;
     })
     .join('');
 const house = (x, i) => {
@@ -75,7 +75,7 @@ const SCENES = [
       [572, 144],
       [600, 84],
     ],
-    film: (a) => film(HIKE, 2.5, a, 'foot'),
+    pose: 'walk',
     top: 'Vrchol',
     to: 'na vrchol',
     say: { camp: 'je v táboře pod horou', climb: 'stoupá na horu', goal: 'stojí na vrcholu', fly: 'letí nad horou' },
@@ -84,7 +84,7 @@ const SCENES = [
     name: 'Maraton',
     km: 42.2,
     marks: [10, 20, 30, 40].map((k) => k / 42.2),
-    film: (a) => film(RUN, 4, a, 'foot'),
+    pose: 'run',
     say: { camp: 'čeká na startu maratonu', climb: 'běží maraton', goal: 'doběhl do cíle', fly: 'letí nad cílem' },
     far: () => every(-100, 1700, 150, (x, i) => tri(x, 210 + (i % 3) * 14, 170, 90, '#5585ad')),
     mid: () => every(-100, 2300, 84, house) + band(288, 60, '#4d8050'),
@@ -101,7 +101,8 @@ const SCENES = [
   {
     name: 'Kolo',
     km: 120,
-    film: (a) => film(BIKE, 4, a, 'low'),
+    pose: 'bike',
+    marks: [20, 40, 80, 100].map((k) => k / 120),
     say: { camp: 'čeká na startu s kolem', climb: 'jede na kole', goal: 'dojel do cíle', fly: 'letí nad cílem' },
     far: () => every(-100, 1700, 240, (x, i) => tri(x, 130 + (i % 3) * 24, 240, 180, '#5585ad', '#dce9f3')),
     mid: () =>
@@ -119,44 +120,6 @@ const SCENES = [
       band(ROAD_Y - 10, 42, '#4a545e') +
       every(-660, 3100, 90, (x) => `<path d="M${x} ${ROAD_Y + 20}h44v4h-44z" fill="#f4f9fc"/>`),
   },
-  {
-    name: 'Plavání',
-    km: 3.8,
-    post: 70,
-    film: (a) => film(SWIM, 4, a, 'low'),
-    say: { camp: 'čeká na břehu', climb: 'plave závod', goal: 'doplaval do cíle', fly: 'letí nad cílem' },
-    far: () => every(-100, 1700, 200, (x, i) => tri(x, 150 + (i % 3) * 22, 230, 150, i % 2 ? '#5f8fb5' : '#5585ad')),
-    mid: () =>
-      band(270, 40, '#3c6b4a') +
-      every(-150, 2300, 62, (x, i) => tree(x, 284, 0.8 + (i % 4) * 0.18)) +
-      band(284, 8, '#e6cf95'),
-    near: () =>
-      band(292, 140, '#3f8fbd') +
-      every(-640, 3100, 130, (x, i) => `<path d="M${x} ${304 + (i % 3) * 9}h56v4h-56z" fill="#7dbcdb"/>`) +
-      every(-600, 3100, 170, (x, i) => `<path d="M${x} ${380 + (i % 2) * 14}h70v4h-70z" fill="#7dbcdb"/>`) +
-      every(190, 2300, 120, (x, i) => `<path d="M${x} 318h16v12h-16z" fill="${i % 2 ? '#f4f9fc' : '#ff6b81'}"/>`) +
-      `<path d="M-700 330H60L130 352V440H-700z" fill="#e6cf95"/><path d="M${TRACK - 130} 352L${TRACK - 60} 330H3200V440H${TRACK - 130}z" fill="#e6cf95"/>`,
-  },
-  {
-    name: 'Běžky',
-    km: 50,
-    film: (a) => film(SKI, 4, a, 'ski'),
-    say: { camp: 'čeká na startu s běžkami', climb: 'jede na běžkách', goal: 'dojel do cíle', fly: 'letí nad cílem' },
-    far: () => every(-100, 1700, 230, (x, i) => tri(x, 120 + (i % 3) * 26, 250, 190, '#6f93b3', '#f4f9fc')),
-    mid: () =>
-      every(
-        -200,
-        2300,
-        280,
-        (x, i) =>
-          `<ellipse cx="${x}" cy="326" rx="250" ry="${62 + (i % 3) * 16}" fill="${i % 2 ? '#cfdfeb' : '#dce8f1'}"/>`,
-      ) + every(-150, 2300, 74, (x, i) => tree(x, 284 + (i % 3) * 6, 0.9 + (i % 4) * 0.15, 1)),
-    near: () =>
-      band(300, 130, '#e8f0f6') +
-      every(-560, 3100, 240, (x, i) => tree(x, 330, 1.5 + (i % 3) * 0.25, 1)) +
-      band(ROAD_Y + 2, 3, '#a9c2d6') +
-      band(ROAD_Y + 12, 3, '#a9c2d6'),
-  },
 ];
 for (const s of SCENES) {
   if (!s.trail) {
@@ -167,9 +130,9 @@ for (const s of SCENES) {
   s.legs = s.trail.slice(1).map((q, i) => Math.hypot(q[0] - s.trail[i][0], q[1] - s.trail[i][1]));
   s.len = s.legs.reduce((a, b) => a + b);
 }
-// Motivy v denním střídání, zatím hora a maraton. Všechny sporty: [0, 1, 2, 3, 4].
-const ROTATION = [0, 1],
-  sceneOf = (k) => ROTATION[((gapd('2026-12-23', k) % ROTATION.length) + ROTATION.length) % ROTATION.length];
+// Vybraný motiv platí každý den. Bez výběru se střídají podle data, při návratu na stejný den zůstane stejný.
+const sceneOf = (k) =>
+  SCENES[look.sc] ? look.sc : ((gapd('2026-12-23', k) % SCENES.length) + SCENES.length) % SCENES.length;
 const FIG = '<g id="h_fig" shape-rendering="crispEdges"><g id="h_move"></g></g>';
 function mountain(s) {
   return `<g class="mt">${SKY}
@@ -179,7 +142,7 @@ function mountain(s) {
  <g class="mt"><g shape-rendering="crispEdges"><path d="M598 34h4v48h-4z" fill="#f4f9fc"/><path id="h_flag" d="M602 34h34v8h-8v8h8v8h-34z"/></g><g id="h_camp" transform="translate(520 404)">${CAMP}</g>${FIG}</g>`;
 }
 function course(s) {
-  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.post || 122, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
+  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
  <path d="M0 398H1200V430H0z" fill="#234a2d"/><g id="h_mini"></g></g>`;
 }
 const scenery = (i) => (SCENES[i].trail ? mountain(SCENES[i]) : course(SCENES[i]));

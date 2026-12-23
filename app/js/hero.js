@@ -45,7 +45,7 @@ function onCourse(mode, share, food, alk) {
     bar(440, mini(food), 411, 6, FOOD_C) +
     (alk ? bar(mini(food), mini(share), 411, 6, ALK_C) : '') +
     `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
-  return mode === 'fly' ? [728, 210] : [600, ROAD_Y + 6];
+  return mode === 'fly' ? [745, 196] : [600, ROAD_Y + 6];
 }
 function paintHero({ kcal, alk, need, isNow }) {
   const mode = heroMode(kcal, need, isNow),
@@ -55,27 +55,24 @@ function paintHero({ kcal, alk, need, isNow }) {
     goal = need && need - kcal < 50,
     age = ageOf(alk),
     [x, y] = (sc.trail ? onMountain : onCourse)(mode, share, food, alk > 0),
-    size = sc.trail ? 2.5 : 4,
+    size = sc.trail ? 4 : 8,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
   $('h_fig').dataset.age = age;
-  // Nohy jsou ve 28. řádku a střed těla ve 14. sloupci sítě.
-  const k = pose === 'fly' ? 0.72 : 1;
-  $('h_fig').setAttribute('transform', `translate(${x - 14 * size * k} ${y - 28 * size * k}) scale(${k})`);
-  const want = [scene, pose, age].join();
+  // Nohy jsou ve 12. řádku a střed těla ve 3. sloupci sítě.
+  const k = pose === 'fly' && !sc.trail ? 0.7 : 1,
+    av = look.av || 0;
+  $('h_fig').setAttribute('transform', `translate(${x - 3.5 * size * k} ${y - 12 * size * k}) scale(${k})`);
+  const want = [scene, pose, age, av].join();
   if (figure !== want) {
     figure = want;
     $('h_move').innerHTML =
-      pose === 'stand'
-        ? sprite(aged(STAND, age, 'foot'), size)
-        : pose === 'cheer'
-          ? sprite(aged(CHEER, age, 'ski'), size)
-          : pose === 'fly'
-            ? `<g transform="translate(${size * 14 - 21} ${size * 2}) scale(1.5)">${WING}</g>` +
-              (sc.post ? sprite(aged(CHEER, age, 'ski'), size) : sc.film(age))
-            : sc.film(age);
+      pose === 'fly'
+        ? `<g transform="translate(0 ${sc.pose === 'bike' ? -2 * size : 0}) scale(${size / 4})">${WING}</g>` +
+          person(av, age, sc.pose, size)
+        : person(av, age, pose === 'move' ? sc.pose : pose, size);
   }
   $('h_move').setAttribute('class', mode === 'fly' ? 'fly' : '');
 }

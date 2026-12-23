@@ -655,6 +655,24 @@ em.per {
 .fr3 {
   visibility: hidden;
 }
+#avs {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 8px;
+  margin-bottom: 20px;
+}
+#avs button {
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 4px;
+  font-size: 14px;
+}
+#avs [aria-pressed='true'] {
+  border-color: var(--teal);
+  background: #1a4a39;
+  font-weight: 700;
+}
+#scs button,
 #simsc button {
   flex: 1 1 auto;
 }

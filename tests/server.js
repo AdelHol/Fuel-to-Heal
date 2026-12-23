@@ -316,10 +316,10 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     }
     assert.match(await p.textContent('#sub'), /letíš/);
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-den.png') });
-    // Denně se střídá hora a maraton, ostatní sporty se zkouší bez výběru.
+    // Bez výběru se motivy střídají po dnech.
     const order = await p.evaluate(() => [0, 1, 2, 3].map((n) => sceneOf(shift(now(), n))));
-    assert.deepEqual([...order].sort(), [0, 0, 1, 1]);
-    assert(order[0] !== order[1] && order[0] === order[2]);
+    assert.equal(new Set(order.slice(0, 3)).size, 3);
+    assert.equal(order[0], order[3]);
     await p.click('[data-sc="1"]');
     assert.equal(await p.getAttribute('[data-sc="1"]', 'aria-pressed'), 'true');
     for (const alk of [0, 500]) {
@@ -328,7 +328,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       await p.screenshot({ path: path.join(os.tmpdir(), `v-maraton-${alk}.png`), fullPage: true });
     }
     await slide('simalk', 0);
-    for (const i of [0, 1, 2, 3, 4]) {
+    for (const i of [0, 1, 2]) {
       await p.evaluate((n) => {
         sim.scene = n;
         drawHero(true);
@@ -368,6 +368,19 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-hora-alk.png') });
     await p.click('#simopen');
     assert.equal(await p.textContent('#of'), before);
+    // Výběr avatara a motivu v Tělo se uloží a platí na Dnes i v simulaci.
+    await p.click('.tabs [data-t=telo]');
+    await p.click('[data-b=hand]');
+    await p.click('[data-av="2"]');
+    await p.waitForSelector('[data-av="2"][aria-pressed=true]');
+    await p.click('[data-look="2"]');
+    await p.waitForSelector('[data-look="2"][aria-pressed=true]');
+    await p.evaluate(() => (document.querySelector('#toast').hidden = true));
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-look.png'), fullPage: true });
+    assert.deepEqual(await p.evaluate(() => [sceneOf(now()), sceneOf(shift(now(), 1)), look.av]), [2, 2, 2]);
+    await p.click('#trylook');
+    assert.equal(await p.getAttribute('[data-sc="2"]', 'aria-pressed'), 'true');
+    await p.click('#simopen');
     const alk = await p.evaluate(() =>
       [
         { name: 'Pivo', kcal: 215, c: 17.5, p: 2.5, f: 0 },

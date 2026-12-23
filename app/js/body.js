@@ -1,4 +1,29 @@
+// Avatar a motiv pro obrázek na Dnes i pro simulaci.
+function drawLook() {
+  $('avs').innerHTML = AVATARS.map(
+    (v, i) =>
+      `<button data-av="${i}" aria-pressed="${i === (look.av || 0)}"><svg viewBox="-14 -6 48 58" width="58" height="70" shape-rendering="crispEdges" aria-hidden="true">${person(i, 0, 'stand', 4)}</svg>${v.name}</button>`,
+  ).join('');
+  $('scs').innerHTML = [...SCENES.map((s) => s.name), 'Střídat']
+    .map((n, i) => {
+      const v = SCENES[i] ? i : null;
+      return `<button data-look="${v ?? ''}" aria-pressed="${v === (SCENES[look.sc] ? look.sc : null)}">${n}</button>`;
+    })
+    .join('');
+}
+$('look').onclick = async (ev) => {
+  const b = ev.target.closest('button');
+  if (!b || !db) return;
+  if (b.dataset.av) await put('settings', 'look', { sc: null, ...look, av: +b.dataset.av });
+  else if (b.dataset.look != null)
+    await put('settings', 'look', { av: 0, ...look, sc: b.dataset.look === '' ? null : +b.dataset.look });
+  else if (b.id === 'trylook') {
+    show('dnes');
+    $('simopen').click();
+  }
+};
 function drawBody() {
+  drawLook();
   for (const x of ['hand', 'inbody', 'garmin']) $('b_' + x).hidden = x !== btab;
   document.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-selected', b.dataset.b === btab));
   $('gbody').innerHTML = garminBody
