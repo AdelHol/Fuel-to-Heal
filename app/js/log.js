@@ -17,7 +17,7 @@ async function addMeals(items, src, d) {
         src,
         // Popis, fotka a návrhy dostanou chod podle času zápisu, převzatý jídelníček čas nezná.
         ...(x.meal || src !== 'kt' ? { meal: x.meal || chodAt(clock(new Date())) } : {}),
-        at: x.at ?? Date.now() + i,
+        at: x.at ?? (d === now() ? Date.now() : atTime(d, clock(new Date()))) + i,
       }))
     ) {
       for (const u of ids) await del('meals', u);
@@ -26,10 +26,13 @@ async function addMeals(items, src, d) {
     ids.push(id);
   }
   for (const o of old) await del('meals', o.id);
-  toast(`Zapsáno: ${items.length === 1 ? items[0].name : items.length + ' položek'}.`, async () => {
-    for (const i of ids) await del('meals', i);
-    for (const o of old) await put('meals', o.id, strip(o));
-  });
+  toast(
+    `Zapsáno: ${items.length === 1 ? items[0].name : items.length + (items.length < 5 ? ' položky' : ' položek')}.`,
+    async () => {
+      for (const i of ids) await del('meals', i);
+      for (const o of old) await put('meals', o.id, strip(o));
+    },
+  );
   return true;
 }
 async function est(input, opts, src) {

@@ -104,6 +104,7 @@ $('today').onclick = () => {
   go();
 };
 const go = () => {
+  loadSince(day);
   simOff();
   $('advice').textContent = '';
   $('pain').value = '';
@@ -145,6 +146,18 @@ document.addEventListener('click', async (ev) => {
   if (D.nc) openNew(D.nc);
   if (D.sa || D.sx) setClick(b);
   if ('ss' in D) nameSet(D.ss);
+  if (D.tr) {
+    span = +D.tr;
+    loadSince(shift(now(), -span));
+    drawTrend();
+  }
+  if (D.mon) {
+    calMon = D.mon;
+    calSel = D.mon === now().slice(0, 7) ? now() : D.mon + '-01';
+    loadSince(calMon + '-01');
+    show('kalendar');
+    draw();
+  }
   if (D.hs) {
     hist = D.hs;
     $('q').value = '';

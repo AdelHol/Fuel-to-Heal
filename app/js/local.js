@@ -22,6 +22,7 @@ window.claude = (() => {
     watch = (f, bad) => {
       subs.push(f);
       ready.then(f, bad);
+      return () => subs.includes(f) && subs.splice(subs.indexOf(f), 1);
     };
   const at = (p) => '/api/doc?path=' + encodeURIComponent(p);
   const db = {

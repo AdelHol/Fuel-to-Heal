@@ -105,10 +105,16 @@ $('edf').onsubmit = async (ev) => {
   const v = { name: $('e_name').value.trim() };
   // Přeložený název základní potraviny se uloží zpátky česky.
   if (v.name === shownName(edit.name)) v.name = edit.name;
-  ef.forEach((k) => (v[k] = MK.includes(k) ? nn($('e_' + k).value) : num($('e_' + k).value)));
+  // Pole ukazují zaokrouhlená čísla. Co uživatelka nezměnila, uloží se přesně.
+  const part = edit.g && num($('e_g').value) ? num($('e_g').value) / r1(edit.g) : 1;
+  ef.forEach((k) => {
+    const exact = edit[k] == null ? null : part === 1 ? edit[k] : (edit[k] * num($('e_g').value)) / edit.g,
+      now = $('e_' + k).value;
+    v[k] = String(now) === String(r1(exact)) ? exact : MK.includes(k) ? nn(now) : num(now);
+  });
   v.meal = $('e_meal').value;
   const h = $('e_time').value;
   if (h && (!edit.at || h !== clock(new Date(edit.at)))) v.at = atTime(edit.date, h);
-  if (edit.g) v.g = num($('e_g').value) || edit.g;
+  if (edit.g) v.g = part === 1 ? edit.g : num($('e_g').value);
   if (await put('meals', edit.id, { ...strip(edit), ...v })) $('ed').close();
 };

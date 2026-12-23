@@ -69,7 +69,7 @@ Vepřová panenka, pečená|porce 150|malá porce 100
 Vepřová pečeně|porce 150|kus 89
 Vepřová játra|porce 100|velká porce 150
 Kuřecí játra|porce 100|kus 44
-Šunka|2 plátky 56|plátek 28|tenký plátek 15
+Šunka|3 plátky 45|plátek 15|silný plátek 28
 Slanina|2 plátky 16|plátek 8
 Párek|kus 50|2 kusy 100
 Losos, pečený|porce 150|filet 178
@@ -153,7 +153,7 @@ Víno bílé|sklenice 150|velká sklenice 200
 Víno růžové|sklenice 150|velká sklenice 200
 Destilát (vodka, rum, gin, whisky)|panák 38|malý panák 19
 Káva černá|šálek 200|espresso 40|velký šálek 300
-Pizza se sýrem|celá pizza 400|půl pizzy 200|dílek 50
+Pizza se sýrem|půl pizzy 200|celá pizza 400|dílek 50
 Hovězí vývar|talíř 300|hrnek 253|naběračka 125
 Kachna pečená|porce 150|malá porce 100
 Kachna pečená s kůží|porce 150|čtvrtka 190
@@ -173,7 +173,7 @@ Mleté vepřové, propečené|porce 120|malá porce 80
 Salám, tvrdý|3 plátky 27|plátek 9
 Klobása|kus 100|malý kus 68
 Játrová paštika|lžíce 13|porce 50
-Krůtí šunka|2 plátky 56|plátek 28|tenký plátek 15
+Krůtí šunka|3 plátky 45|plátek 15|silný plátek 28
 Sušené maso, jerky|balení 25|kus 20
 Kapr, pečený|porce 150|filet 170
 Sleď, zavináč|kus 80|malý kus 15
@@ -266,10 +266,10 @@ Houska na hamburger|kus 44
 Ciabatta, italský chléb|plátek 20|velký plátek 30|kus 80
 Naan|kus 90
 Strouhanka|lžíce 7|hrnek 114
-Hamburger|kus 78|velký kus 150
-Cheeseburger|kus 91|velký kus 160
+Hamburger|kus 150|malý kus 78
+Cheeseburger|kus 160|malý kus 91
 Hot dog|kus 98
-Burrito s fazolemi a masem|kus 139|velký kus 200
+Burrito s fazolemi a masem|kus 200|malý kus 139
 Lasagne s masem|porce 300|velká porce 450
 Sýrové těstoviny|porce 244|hrnek 250
 Špagety s masovou omáčkou|porce 300|velká porce 525
@@ -407,13 +407,22 @@ Svařák|sklenice 200|velká sklenice 300
 );
 // Výrobky z obchodu bez vlastní porce: obvyklá míra podle druhu, hledá se v názvu bez diakritiky.
 const KINDS = [
+  [/obalovan|smazen|breaded/, 'porce', 100],
+  [/^(?!.*pomazan).*(slanin|bacon)/, 'plátek', 10],
+  [/tunak|tuna\b|sardin|makrel|sprot|thunfisch/, 'porce', 80],
+  [/skrob|starch/, 'lžíce', 8],
+  [/bonbon|zele\b|gumov|gummi|gummy|kysele pasky|sweets|candy|lizatk/, 'hrst', 30],
   [/protein.*(tycin|bar\b)|tycinka|\bbar\b/, 'kus', 50],
   [/whey|syrovatk|protein (powder|isolate)|kreatin|gainer/, 'odměrka', 30],
   [/pomazank|hummus|spread|pastik|pate\b/, 'lžíce', 15],
-  [/jogurt|yog[h]?urt|skyr|kefirove mleko|pudink|pudding/, 'kelímek', 150],
+  [/jogurt|cocogurt|yog[h]?urt|skyr|kefirove mleko|pudink|pudding/, 'kelímek', 150],
   [/tvaroh|cottage/, 'půl balení', 125],
   [/zmrzlin|ice cream|sorbet|gelato/, 'kopeček', 50],
-  [/napoj|drink|juice|dzus|limonad|cola\b|water\b|ledovy caj|ice tea|mleko|\bmilk\b|kefir|smoothie/, 'sklenice', 250],
+  [
+    /napoj|drink|juice|dzus|limonad|erbse|barista|mlieko|milch\b|cola\b|water\b|ledovy caj|ice tea|mleko|\bmilk\b|kefir|smoothie/,
+    'sklenice',
+    250,
+  ],
   [/smetana|\bcream\b/, 'lžíce', 15],
   [/\bolej|\boil\b|olio/, 'lžíce', 13.5],
   [
@@ -454,7 +463,7 @@ const KINDS = [
   ],
   [/pizza/, 'půl pizzy', 175],
   [/polevk|soup|vyvar/, 'talíř', 300],
-  [/mouka|flour|cukr|sugar|kakao|cocoa/, 'lžíce', 10],
+  [/mouka|flour|\bcukr\b|kakao|cocoa/, 'lžíce', 10],
   [/salat|salad|zeli|zelenin|vegetable|kukuric|hrasek/, 'porce', 100],
 ];
 // Možnosti velikosti porce, první se předvyplní. Sto gramů a přesné gramy jdou zvolit vždycky.
@@ -468,6 +477,8 @@ function portions(x) {
     const [all, one] = x.pack || [],
       kind = KINDS.find(([re]) => re.test(x.k || fold(x.name)));
     if (one) add('kus', one);
+    // Zápis „porce“ bývá i celé balení, proto má u velkého čísla přednost obvyklá míra.
+    if (kind && x.s > kind[2] * 2.5 && !(all && kind[2] > all)) add(kind[1], kind[2]);
     if (x.s && x.s !== 100) add('porce', x.s);
     // Malé balení se jí celé, u většího se nabídne obvyklá míra a balení zůstane jako další volba.
     if (all && all <= 60) add('balení', all);
@@ -475,7 +486,9 @@ function portions(x) {
     if (all) add('balení', all);
   }
   // Velké balení nebo porce nad 700 kcal bývá celý výrobek, proto se samy nepředvyplní.
-  const huge = ([u, g]) => u !== 'naposledy' && ((u === 'balení' && g > 200) || (num(x.kcal) * g) / 100 > 700);
+  const huge = ([u, g]) =>
+    u !== 'naposledy' &&
+    ((u === 'balení' && g > 200) || (u === 'porce' && g >= 300 && g === x.pack?.[0]) || (num(x.kcal) * g) / 100 > 700);
   if (Object.hasOwn(PORTIONS, x.name) && !x.code) return [...out, ['', 100]];
   return [...out.filter((o) => !huge(o)), ['', 100], ...out.filter(huge)];
 }

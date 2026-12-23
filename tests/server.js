@@ -696,6 +696,40 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj/);
     assert.match(await p.textContent('#calc'), /Celý výdej/);
 
+    // Historie: starší záznamy se načtou, až když je potřeba, a úprava nezaokrouhlí, co se nezměnilo.
+    await p.evaluate(async () => {
+      for (const [i, n] of [75, 200, 300].entries())
+        await put('meals', 'old' + i, {
+          date: shift(now(), -n),
+          meal: 'ob',
+          name: 'Staré jídlo',
+          g: 100,
+          kcal: 1000,
+          c: 100,
+          p: 50,
+          f: 40,
+          b1: 0.04,
+        });
+    });
+    const olds = () => p.evaluate(() => meals.filter((m) => m.name === 'Staré jídlo').length);
+    assert.equal(await olds(), 0);
+    await p.click('.tabs [data-t=vyvoj]');
+    await p.click('[data-tr="90"]');
+    await p.waitForFunction(() => meals.some((m) => m.id === 'old0'));
+    assert.equal(await p.locator('#days button').count(), 13);
+    await p.click('[data-tr="365"]');
+    await p.waitForFunction(() => meals.some((m) => m.id === 'old2'));
+    assert.equal(await p.locator('#days button').count(), 12);
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/rok.png' });
+    await p.evaluate(() => document.querySelector(`[data-mon="${shift(now(), -200).slice(0, 7)}"]`).click());
+    assert.match(await p.textContent('#kalendar'), /Přijato|přijato|kcal/);
+    await p.evaluate(() => openEd(meals.find((m) => m.id === 'old0')));
+    await p.click('#edf .main');
+    await p.waitForFunction(() => !document.querySelector('#ed').open);
+    assert.equal(await p.evaluate(() => meals.find((m) => m.id === 'old0').b1), 0.04);
+    await p.click('.tabs [data-t=dnes]');
+
     srv.kill();
     await new Promise((ok) => srv.once('exit', ok));
     srv = await start();

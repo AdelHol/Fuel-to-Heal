@@ -135,12 +135,14 @@ function drawCalendar() {
 function calGo(k) {
   calSel = k;
   calMon = k.slice(0, 7);
+  loadSince(calMon + '-01');
   $('ck_d').value = k;
   drawCalendar();
 }
 $('ck_d').value = calSel;
 const calStep = (n) => () => {
   calMon = addMonths(calMon + '-01', n).slice(0, 7);
+  loadSince(calMon + '-01');
   drawCalendar();
 };
 $('calprev').onclick = calStep(-1);

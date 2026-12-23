@@ -521,6 +521,9 @@ const EN_RULES = [
   ['{#} z {#} µg', '{0} of {1} µg'],
   ['S {#} g, B {#} g, T {#} g', 'C {0} g, P {1} g, F {2} g'],
   ['Z alkoholu je {#} % energie.', '{0} % of the energy is from alcohol.'],
+  ['{} průměr {#} %, zapsáno {#} z {#} dní', '{0} average {1} %, logged {2} of {3} days'],
+  ['{} bez zápisu', '{0} nothing logged'],
+  ['Zapsáno: {#} položky.', 'Logged: {0} items.'],
   ['1 potravina', '1 food'],
   ['{#} potraviny', '{0} foods'],
   ['{#} potravin', '{0} foods'],
@@ -1059,6 +1062,13 @@ Object.assign(EN, {
 });
 // Míry a porce.
 Object.assign(EN, {
+  'Pokrytí výdeje': 'Expenditure covered',
+  '14 dní': '14 days',
+  '3 měsíce': '3 months',
+  Rok: 'Year',
+  'Sloupec je průměr zapsaných dní.': 'Each bar is the average of logged days.',
+  'Klepnutím otevřeš měsíc v Kalendáři.': 'Tap to open the month in Calendar.',
+  '1 silný plátek': '1 thick slice',
   'Moje jídla': 'My meals',
   Potraviny: 'My foods',
   'Moje jídlo': 'My meal',

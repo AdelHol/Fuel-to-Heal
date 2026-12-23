@@ -1,4 +1,13 @@
 // Uložená data uživatelky z databáze aplikace.
+// Denní záznamy se načtou za posledních 60 dní, starší až když je uživatelka otevře.
+let since = shift(now(), -60),
+  off = [],
+  listen = () => {};
+function loadSince(k) {
+  if (k >= since) return;
+  since = k;
+  listen();
+}
 (async () => {
   sample = await claude.use('sample');
   if (!claude.local) return;
@@ -30,15 +39,24 @@
     setKnown = true;
     draw();
   }, bad);
-  const from = shift(now(), -60),
-    sub = (n, f) =>
+  listen = () => {
+    off.forEach((f) => typeof f === 'function' && f());
+    off = Object.entries({
+      meals: (v) => (meals = v),
+      plans: (v) => (plans = v.filter((p) => T[p.g])),
+      pain: (v) => (pains = v),
+      weather: (v) => (wx = Object.fromEntries(v.map((x) => [x.date, x]))),
+    }).map(([n, f]) =>
       db
         .collection(col(n))
-        .where('date', '>=', from)
+        .where('date', '>=', since)
         .onSnapshot((s) => {
           f(s.docs.map((x) => ({ ...x.data(), id: x.id })));
           draw();
-        }, bad);
+        }, bad),
+    );
+  };
+  listen();
   db.collection(col('foods')).onSnapshot((s) => {
     mine = s.docs.map((x) => {
       const d = x.data();
@@ -49,7 +67,6 @@
     sets = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => Array.isArray(x.items));
     drawRecent();
   }, bad);
-  sub('meals', (v) => (meals = v));
   db.collection(col('checks')).onSnapshot((s) => {
     checks = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => isD(x.date));
     draw();
@@ -79,9 +96,6 @@
     },
     () => {},
   );
-  sub('plans', (v) => (plans = v.filter((p) => T[p.g])));
-  sub('pain', (v) => (pains = v));
-  sub('weather', (v) => (wx = Object.fromEntries(v.map((x) => [x.date, x]))));
 })().catch(() => {
   setKnown = true;
   say('Ukládání tu není dostupné. Otevři stránku přihlášená na claude.ai.');

@@ -21,12 +21,13 @@ function nameSet(k) {
 }
 $('sf').onsubmit = async (ev) => {
   ev.preventDefault();
+  const name = $('sd_name').value.trim() || tell('Moje jídlo');
   const items = setItems.map((m) => ({
     name: m.name,
     g: m.g ?? null,
     ...Object.fromEntries(ef.map((k) => [k, m[k] ?? null])),
   }));
-  if (!(await put('sets', uid(), { name: $('sd_name').value.trim(), items }))) return;
+  if (!(await put('sets', uid(), { name, items }))) return;
   $('sd').close();
   toast('Uloženo mezi Moje jídla.');
 };
