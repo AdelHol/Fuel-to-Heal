@@ -1,5 +1,9 @@
-// Avatar a motiv pro obrázek na Dnes i pro simulaci.
+// Avatar a motiv pro obrázek na Dnes i pro simulaci. Kreslí se jen při změně výběru.
+let lookDrawn = '';
 function drawLook() {
+  const key = [look.av, look.sc].join();
+  if (key === lookDrawn) return;
+  lookDrawn = key;
   $('avs').innerHTML = AVATARS.map(
     (v, i) =>
       `<button data-av="${i}" aria-pressed="${i === (look.av || 0)}"><svg viewBox="-14 -6 48 58" width="58" height="70" shape-rendering="crispEdges" aria-hidden="true">${person(i, 0, 'stand', 4)}</svg>${v.name}</button>`,

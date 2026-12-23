@@ -371,6 +371,15 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     // Výběr avatara a motivu v Tělo se uloží a platí na Dnes i v simulaci.
     await p.click('.tabs [data-t=telo]');
     await p.click('[data-b=hand]');
+    const ms = await p.evaluate(() => {
+      const t = performance.now();
+      scene = -1;
+      lookDrawn = '';
+      draw();
+      return performance.now() - t;
+    });
+    assert(ms < 400, `překreslení trvá ${ms} ms`);
+    if (process.env.TIMES) console.log('draw', Math.round(ms), 'ms');
     await p.click('[data-av="2"]');
     await p.waitForSelector('[data-av="2"][aria-pressed=true]');
     await p.click('[data-look="2"]');

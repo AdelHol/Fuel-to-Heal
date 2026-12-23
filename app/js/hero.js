@@ -56,24 +56,29 @@ function paintHero({ kcal, alk, need, isNow }) {
     goal = need && need - kcal < 50,
     age = ageOf(alk),
     [x, y] = (sc.trail ? onMountain : onCourse)(mode, share, food, alk > 0),
-    size = sc.trail ? 4 : 8,
+    size = sc.trail ? 5 : 9,
+    q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
   $('h_fig').dataset.age = age;
   // Nohy jsou ve 12. řádku a střed těla ve 3. sloupci sítě.
-  const k = pose !== 'fly' || sc.trail ? 1 : sc.pose === 'bike' ? 0.6 : 0.7,
+  const k = pose !== 'fly' || sc.trail ? 1 : sc.pose === 'bike' ? 0.5 : 0.62,
     av = look.av || 0;
   $('h_fig').setAttribute('transform', `translate(${x - 3.5 * size * k} ${y - 12 * size * k}) scale(${k})`);
+  // Stín na zemi, ve vzduchu žádný není.
+  for (const [n, val] of Object.entries({ cx: x, cy: y, rx: size * (sc.pose === 'bike' && pose === 'move' ? 8 : 3.4) }))
+    $('h_shadow').setAttribute(n, val);
+  $('h_shadow').style.display = mode === 'fly' ? 'none' : '';
   const want = [scene, pose, age, av].join();
   if (figure !== want) {
     figure = want;
     $('h_move').innerHTML =
       pose === 'fly'
         ? `<g transform="translate(0 ${sc.pose === 'bike' ? -2 * size : 0}) scale(${size / 4})">${WING}</g>` +
-          person(av, age, sc.pose, size)
-        : person(av, age, pose === 'move' ? sc.pose : pose, size);
+          person(av, age, sc.pose, size, q)
+        : person(av, age, pose === 'move' ? sc.pose : pose, size, q);
   }
   $('h_move').setAttribute('class', mode === 'fly' ? 'fly' : '');
 }
