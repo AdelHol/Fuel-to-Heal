@@ -8,10 +8,11 @@
 </head><body>
 <section class="band hero" id="hero"><svg id="plate" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" role="img"></svg><div class="in">
  <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Moje údaje</button></div></div>
- <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p></div>
+ <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Trénink</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="kalendar">Kalendář</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
 <section class="band" id="dnes"><div class="in">
+ <div class="card" id="simbox" hidden><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
  <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků na Garminu vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
  <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div></div>
@@ -50,6 +51,7 @@
 <label>Váha, kg<input id="s_w" type="number" min="30" max="200" step="any" required></label><label>Výška, cm<input id="s_h" type="number" min="120" max="220" required></label><label>Věk<input id="s_a" type="number" min="14" max="100" required></label>
 <label>Pohlaví pro výpočet<select id="s_s" required><option value="">Vyber</option><option value="f">Žena</option><option value="m">Muž</option></select></label>
 <label>Tělesný tuk, %<input id="s_bf" type="number" min="5" max="60" step="any" placeholder="nepovinné"></label>
+<label>Bazální výdej z InBody, kcal<input id="s_r" type="number" min="700" max="3500" step="any" placeholder="nepovinné"></label>
 <label>Den mimo trénink<select id="s_n"><option value="1.4">Většinou sedím</option><option value="1.5" selected>Dost chodím</option><option value="1.65">Celý den na nohou</option></select></label>
 <label>Základ od odborníka, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné, bez tréninku"></label></div>
 <div class="row"><button class="main" type="submit">Uložit</button></div></form></div>
@@ -73,9 +75,10 @@
 <section class="band" id="kalendar" hidden><div class="in"><div class="two">
 <div class="card"><h2 id="calname"></h2><div class="row"><button id="calprev" aria-label="Předchozí měsíc">‹</button><button id="caltoday">Dnes</button><button id="calnext" aria-label="Další měsíc">›</button></div><div id="calgrid"></div>
 <p class="note legend"><span><em class="plan"></em>plán</span><span><em class="done"></em>hotové měření</span><span><em class="act"></em>trénink</span><span><em class="per"></em>menstruace</span></p>
-<h2 id="calday" style="margin-top:20px"></h2><ul id="callist"></ul></div>
+<h2 id="calday" style="margin-top:20px"></h2><div id="calbal"></div><ul id="callist"></ul></div>
 <div class="card"><h2>Kontrolní měření</h2><ul id="cknext"></ul>
-<h2 style="margin-top:24px">Naplánovat</h2><form id="ckf" class="form"><label>Co<select id="ck_t"></select></label><label>Kdy<input id="ck_d" type="date" required></label><label>Opakování<select id="ck_r"></select></label><label>Poznámka<input id="ck_n" maxlength="120" placeholder="nepovinné"></label><button class="main">Přidat do kalendáře</button></form></div></div></div></section>
+<h2 style="margin-top:24px">Naplánovat</h2><form id="ckf" class="form"><label>Co<select id="ck_t"></select></label><label>Kdy<input id="ck_d" type="date" required></label><label>Opakování<select id="ck_r"></select></label><label>Poznámka<input id="ck_n" maxlength="120" placeholder="nepovinné"></label><button class="main">Přidat do kalendáře</button></form></div></div>
+<div class="card" style="margin-top:20px"><h2>Bilance po dnech</h2><ul id="ballist"></ul><p class="note">Bilance = přijaté minus celkové kalorie. Plus nebo nula znamená, že jídlo pokrylo celý výdej. Počítá jen se zapsaným jídlem. Intenzita je podle průměrného tepu, u lezení a posilování proto může vyjít nižší, než jaká byla.</p></div></div></section>
 <section class="band" id="vyvoj" hidden><div class="in"><div class="card"><h2>Pokrytí výdeje za 14 dní</h2><p id="hist"></p><div class="days" id="days"></div>
 <p class="note" style="margin-top:14px">Nízký sloupec může znamenat i nedopsaný den. Klepnutím den otevřeš.</p>
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>

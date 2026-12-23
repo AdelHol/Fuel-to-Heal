@@ -12,6 +12,8 @@ function pActs(s) {
         g: grp(m[3]),
         min: Math.max(1, Math.round(+m[4] + m[5] / 60)),
         kcal: +(m[6].match(/(\d+) kcal/)?.[1] || 0),
+        hr: +(m[6].match(/avg HR (\d+)/)?.[1] || 0),
+        max: +(m[6].match(/max HR (\d+)/)?.[1] || 0),
       });
   }
   return o;
@@ -76,6 +78,9 @@ function garminFail(code) {
   garminErr = GARMIN_ERR[code] || 'Garmin se nepodařilo načíst, zkus to znovu.';
   drawGarmin();
 }
+// Garmin posílá posledních 30 dní, starší dny pro kalendář zůstávají z uložených dat, nejvýš rok.
+const older = (l) => l.filter((a) => a.date < shift(now(), -30) && a.date > shift(now(), -366));
+const trimWell = (w) => Object.fromEntries(Object.entries(w).filter(([k]) => k > shift(now(), -366)));
 function garminOk(kind, result) {
   const s = txt(result),
     v = result?.data
@@ -92,8 +97,8 @@ function garminOk(kind, result) {
     if (kind === 'acts') garminFail('empty');
     return;
   }
-  if (kind === 'acts') acts = v;
-  else well = v;
+  if (kind === 'acts') acts = [...v, ...older(acts)];
+  else well = trimWell({ ...well, ...v });
   if (kind === 'acts') {
     live = true;
     garminErr = '';
@@ -113,9 +118,14 @@ function garminSave() {
     .catch(() => (savedKey = ''));
 }
 function garminSaved(d) {
-  if (live) return;
-  acts = (d.acts || []).filter((a) => T[a.g]);
-  if (!Object.keys(well).length) well = d.well || {};
+  const saved = (d.acts || []).filter((a) => T[a.g]);
+  well = trimWell({ ...(d.well || {}), ...well });
+  if (live) {
+    const has = new Set(acts.map((a) => a.date + a.time));
+    acts = [...acts, ...older(saved).filter((a) => !has.has(a.date + a.time))];
+    return draw();
+  }
+  acts = saved;
   garminAt = d.at || 0;
   garminBody ??= d.body || null;
   drawGarmin();

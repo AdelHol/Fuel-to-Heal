@@ -23,6 +23,50 @@ const addMonths = (k, n) => {
     last = new Date(y, m + n, 0).getDate();
   return key(new Date(y, m - 1 + n, Math.min(d, last)));
 };
+const signed = (v) => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + nf(Math.abs(v));
+const okBal = (b) => b.bal > -50;
+// Dnešek ještě neskončil, záporné číslo proto není varování.
+const balCls = (b, k) => (b.bal == null ? '' : okBal(b) ? 'yes' : k === now() ? 'wait' : 'low');
+const actText = (a) =>
+  `${T[a.g][0]} ${a.min} min` + (intensity(a) ? `, ${intensity(a)} intenzita (tep ${a.hr})` : ', intenzita neznámá');
+// Tabulka jednoho dne. Den bez zapsaného jídla nemá bilanci, aby nevypadal jako velký schodek.
+function balTable(k) {
+  if (k > now()) return '';
+  const b = balance(k),
+    row = (n, v) => `<tr><td>${n}</td><td>${v}</td></tr>`,
+    sofar = k === now() ? ' zatím' : '';
+  return (
+    '<table>' +
+    row(
+      'Bilance' + sofar,
+      b.bal == null
+        ? b.logged
+          ? 'doplň údaje v Tělo'
+          : 'jídlo nezapsané'
+        : `<b class="${balCls(b, k)}">${signed(b.bal)} kcal</b>`,
+    ) +
+    row('Přijaté kalorie' + sofar, b.logged ? nf(b.inn) + ' kcal' : '–') +
+    (alcohol(k) ? row('Z toho alkohol', nf(alcohol(k)) + ' kcal') : '') +
+    row('Celkové kalorie', b.total ? nf(b.total) + ' kcal' : '–') +
+    row(`Aktivní kalorie (${b.actFrom})`, nf(b.act) + ' kcal') +
+    (b.garmin ? row('Garmin naměřil celkem' + sofar, nf(b.garmin) + ' kcal') : '') +
+    '</table>'
+  );
+}
+function drawBalances(len) {
+  const l = [...Array(len)]
+    .map((_, i) => `${calMon}-${String(len - i).padStart(2, '0')}`)
+    .filter((k) => k <= now())
+    .map((k) => ({ k, ...balance(k) }))
+    .filter((b) => b.logged || b.done.length);
+  $('ballist').innerHTML =
+    l
+      .map(
+        (b) =>
+          `<li><span>${dt(b.k).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}<small>přijaté ${b.logged ? nf(b.inn) : '–'}, celkové ${b.total ? nf(b.total) : '–'}, aktivní ${nf(b.act)} kcal${b.done.map((a) => '<br>' + actText(a)).join('')}</small></span><button data-cal="${b.k}" class="${balCls(b, b.k)}">${b.bal == null ? 'bez jídla' : signed(b.bal)}</button></li>`,
+      )
+      .join('') || '<li><span>V tomto měsíci zatím nic není.</span></li>';
+}
 const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : '');
 const inPeriod = (k) => cyc.some((c) => k >= c.date && k <= (isD(c.end) ? c.end : c.date));
 const ckOpen = () => checks.filter((c) => !c.done).sort((a, b) => (a.date < b.date ? -1 : 1));
@@ -49,8 +93,10 @@ function drawCalendar() {
             [checks.some((c) => c.date === k && c.done) || bodies.some((b) => b.date === k), 'done', 'hotové měření'],
             [acts.some((a) => a.date === k), 'act', 'trénink'],
             [inPeriod(k), 'per', 'menstruace'],
-          ].filter((x) => x[0]);
-        return `<button data-cal="${k}" class="${k === calSel ? 'sel ' : ''}${k === now() ? 'now' : ''}" aria-pressed="${k === calSel}" aria-label="${dm(k)}${marks.map((x) => ', ' + x[2]).join('')}">${i + 1}<span>${marks.map((x) => `<em class="${x[1]}"></em>`).join('')}</span></button>`;
+          ].filter((x) => x[0]),
+          b = k <= now() ? balance(k) : null,
+          v = b?.bal == null ? '' : signed(b.bal).replace(/\s/g, '');
+        return `<button data-cal="${k}" class="${k === calSel ? 'sel ' : ''}${k === now() ? 'now' : ''}" aria-pressed="${k === calSel}" aria-label="${dm(k)}${v ? ', bilance ' + v + ' kcal' : ''}${marks.map((x) => ', ' + x[2]).join('')}">${i + 1}<small class="${b ? balCls(b, k) : ''}">${v}</small><span>${marks.map((x) => `<em class="${x[1]}"></em>`).join('')}</span></button>`;
       })
       .join('');
   const tr = acts.filter((a) => a.date === calSel),
@@ -59,10 +105,12 @@ function drawCalendar() {
       ...checks.filter((c) => c.date === calSel).map(ckRow),
       ib &&
         `<li><span>InBody<small>${[`${cz(num(ib.w))} kg`, ib.smm && `svaly ${cz(num(ib.smm))} kg`, ib.bf && `tuk ${cz(num(ib.bf))} %`].filter(Boolean).join(', ')}</small></span></li>`,
-      ...tr.map((a) => `<li><span>${T[a.g][0]}<small>${a.min} min</small></span></li>`),
+      ...tr.map((a) => `<li><span>${T[a.g][0]}<small>${actText(a).slice(T[a.g][0].length + 1)}</small></span></li>`),
       inPeriod(calSel) && '<li><span>Menstruace</span></li>',
     ].filter(Boolean);
   $('calday').textContent = dt(calSel).toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('calbal').innerHTML = balTable(calSel);
+  drawBalances(len);
   $('callist').innerHTML = rows.join('') || '<li><span>Na tento den nic není.</span></li>';
   const open = ckOpen();
   $('cknext').innerHTML =

@@ -155,6 +155,9 @@ Cola|Beverages, carbonated, cola, regular|330
 Iontový nápoj|Beverages, sports drink|500
 Pivo|Alcoholic beverage, beer, regular, all|500
 Víno červené|Alcoholic beverage, wine, table, red|150
+Víno bílé|Alcoholic beverage, wine, table, white|150
+Víno růžové|Alcoholic beverages, wine, rose|150
+Destilát (vodka, rum, gin, whisky)|Alcoholic beverage, distilled, all (gin, rum, vodka, whiskey) 80 proof|40
 Káva černá|Beverages, coffee, brewed, prepared with tap water|200
 Pizza se sýrem|Pizza, cheese topping, regular crust, frozen, cooked|300
 Hovězí vývar|Soup, beef broth or bouillon canned, ready-to-serve|300'''

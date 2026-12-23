@@ -70,7 +70,16 @@ $('ibf').onsubmit = async (ev) => {
   if (!m.bf && m.fat) m.bf = Math.round((m.fat / m.w) * 1000) / 10;
   if (!(await put('body', m.date, m))) return;
   const use = $('ibuse').checked,
-    v = { n: 1.5, b: 0, ...set, ...ibMore, w: m.w, bf: m.bf || set?.bf || 0 };
+    v = {
+      n: 1.5,
+      b: 0,
+      ...set,
+      ...ibMore,
+      w: m.w,
+      bf: m.bf || set?.bf || 0,
+      r: m.bmr || 0,
+      rd: m.bmr ? m.date : '',
+    };
   ibRun++;
   ibMore = {};
   $('ibf').reset();
@@ -80,7 +89,7 @@ $('ibf').onsubmit = async (ev) => {
     return;
   }
   msg('Měření je uložené.');
-  for (const k of ['w', 'bf', 'h', 'a', 's']) if (v[k]) $('s_' + k).value = v[k];
+  for (const k of ['w', 'bf', 'h', 'a', 's', 'r']) if (v[k]) $('s_' + k).value = v[k];
   setDirty = true;
   openSet();
   $('s_msg').textContent = 'Měření je uložené. Pro výpočet cíle ještě doplň chybějící údaje a ulož.';

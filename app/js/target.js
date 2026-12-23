@@ -10,7 +10,46 @@ function train(k) {
   const pl = plans
     .filter((p) => p.date === k)
     .map((p) => ({ ...p, use: (T[p.g][1] * w * p.min) / 60, hit: done.some((a) => a.g === p.g) }));
-  return { done, pl, all: [...done, ...pl.filter((p) => !p.hit)] };
+  return { done, pl, all: [...done, ...pl.filter((p) => !p.hit && k >= now())] };
+}
+// Energie z alkoholu: u alkoholických nápojů to, co nevysvětlí sacharidy, bílkoviny a tuky.
+const DRINK =
+  /\b(piv[oa]|vin[oa]|sekt|prosecco|sampansk|cava|vodk|rum|tuzemak|whisk|bourbon|gin|liker|becherovk|fernet|slivovic|palenk|hruskovic|merunkovic|destilat|tvrdy alkohol|medovin|svarak|svaren|punc|grog|aperol|spritz|cider|mojito|koktejl|drink|martini|tequil|konak|brandy|radler|jagermeister|burcak|absint|vermut|cinzano|portsk)/;
+function alcoholOf(m) {
+  const n = fold(String(m.name || ''));
+  if (!DRINK.test(n) || /nealko|bezalko|bez alko|non.?alco/.test(n)) return 0;
+  const rest = num(m.kcal) - 4 * num(m.c) - 4 * num(m.p) - 9 * num(m.f);
+  return rest > Math.max(5, num(m.kcal) * 0.15) ? rest : 0;
+}
+const alcohol = (k) => meals.filter((m) => m.date === k).reduce((s, m) => s + alcoholOf(m), 0);
+// Intenzita z průměrného tepu: podíl tepové rezervy, do 40 % lehká, do 60 % střední.
+function intensity(a) {
+  if (!a.hr) return '';
+  const rs = Object.values(well)
+      .map((w) => w.rhr)
+      .filter(Boolean),
+    rest = rs.length ? rs.reduce((x, y) => x + y) / rs.length : 60,
+    top = Math.max(set?.a ? 208 - 0.7 * set.a : 185, ...acts.map((x) => x.max || 0)),
+    r = (a.hr - rest) / (top - rest);
+  return r < 0.4 ? 'lehká' : r < 0.6 ? 'střední' : 'vysoká';
+}
+// Bilance dne: přijaté kalorie proti celému výdeji, stejnému jako na záložce Dnes.
+function balance(k) {
+  const t = target(k),
+    done = train(k).done,
+    logged = meals.some((m) => m.date === k),
+    inn = eaten(k).kcal,
+    w = well[k] || {};
+  return {
+    logged,
+    inn,
+    done,
+    total: t?.kcal || 0,
+    bal: t && logged ? inn - t.kcal : null,
+    act: w.active || done.reduce((s, a) => s + a.use, 0),
+    actFrom: w.active ? 'Garmin' : 'z tréninků',
+    garmin: w.total || 0,
+  };
 }
 function target(k) {
   if (!set) return null;
@@ -18,7 +57,10 @@ function target(k) {
     ex = t.all.reduce((s, a) => s + a.use, 0),
     eff = t.all.reduce((s, a) => s + a.min * (['ride', 'run', 'ski', 'swim'].includes(a.g) ? 1 : 0.5), 0);
   const ffm = set.bf ? set.w * (1 - set.bf / 100) : 0,
-    rmr = ffm ? 370 + 21.6 * ffm : 10 * set.w + 6.25 * set.h - 5 * set.a + (set.s === 'm' ? 5 : -161);
+    calc = ffm ? 370 + 21.6 * ffm : 10 * set.w + 6.25 * set.h - 5 * set.a + (set.s === 'm' ? 5 : -161),
+    // Bazální výdej z InBody má přednost. Hodnota daleko od výpočtu je nejspíš překlep nebo chyba čtení.
+    ib = set.r >= calc * 0.85 && set.r <= calc * 1.25,
+    rmr = ib ? set.r : calc;
   const base = set.b || rmr * set.n,
     kcal = base + ex,
     p = 1.8 * set.w;
@@ -38,8 +80,16 @@ function target(k) {
     b12: 4,
     ex,
     base,
+    rmr,
+    ib,
     ea: ffm ? base / ffm : 0,
   };
+}
+// Průměrný celý výdej za 14 dní před dnem k. Bez načtených tréninků by vyšel nízko, proto pak 0.
+function meanNeed(k) {
+  const days = [...Array(14)].map((_, i) => shift(k, -1 - i));
+  if (!set || !acts.some((a) => a.date <= days[13]) || !acts.some((a) => days.includes(a.date))) return 0;
+  return days.reduce((s, d) => s + target(d).kcal, 0) / 14;
 }
 const eaten = (k) =>
   meals

@@ -68,6 +68,8 @@ function readActivities(v) {
       type: String(o.activityType?.typeKey || o.activityType || '').toUpperCase(),
       min: Math.max(1, Math.round(o.duration / 60)),
       kcal: Math.round(o.calories || 0),
+      hr: Math.round(o.averageHR || o.averageHeartRate || 0),
+      max: Math.round(o.maxHR || o.maxHeartRate || 0),
     }));
 }
 
@@ -85,6 +87,8 @@ function readWellness(sleep, hrv, daily) {
   for (const o of dayRows(daily)) {
     const r = pick(o, ['restingHeartRate', 'resting']),
       k = pick(o, ['totalKilocalories', 'totalCalories', 'total']);
+    const act = pick(o, ['activeKilocalories', 'activeCalories', 'active']);
+    if (act) day(o).active = Math.round(act);
     if (r) day(o).rhr = Math.round(r);
     if (k >= 800) day(o).total = Math.round(k);
   }

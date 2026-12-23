@@ -39,7 +39,12 @@ function drawToday() {
       .join('');
   $('calc').innerHTML = t
     ? [
-        [set.b ? 'Základ od odborníka' : 'Základ a běžný pohyb', t.base],
+        ...(set.b
+          ? [['Základ od odborníka', t.base]]
+          : [
+              [`Klidový výdej (${t.ib ? 'z InBody' + (isD(set.rd) ? ' ' + dm(set.rd) : '') : 'spočítaný'})`, t.rmr],
+              ['Běžný pohyb přes den', t.base - t.rmr],
+            ]),
         ['Trénink', t.ex],
         ['<b>Celý výdej</b>', t.kcal],
       ]
@@ -48,6 +53,7 @@ function drawToday() {
       (well[day]?.total
         ? `<tr><td>Garmin naměřil celkem${day === now() ? ' zatím' : ''}</td><td>${nf(well[day].total)} kcal</td></tr>`
         : '') +
+      (meanNeed(day) ? `<tr><td>Tvůj průměrný výdej za 14 dní</td><td>${nf(meanNeed(day))} kcal</td></tr>` : '') +
       (t.ea ? `<tr><td>Energetická dostupnost, když ho pokryješ</td><td>${nf(t.ea)} kcal/kg</td></tr>` : '')
     : '<tr><td>Doplň údaje v nastavení.</td><td></td></tr>';
 }

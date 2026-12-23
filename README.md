@@ -18,11 +18,11 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 
 | Záložka | Na co odpovídá |
 |---|---|
-| Dnes | Kolik mi chybí, co jsem snědla a čím to doplnit |
+| Dnes | Kolik mi chybí, co jsem snědla, čím to doplnit, z čeho se cíl skládá a simulace jídla a alkoholu |
 | Jídlo | Zápis: hledání, čárový kód, popis, fotka, Kalorické tabulky |
 | Trénink | Aktivity z Garminu, plán a počasí |
 | Tělo | Ručně (údaje pro výpočet, bolest), InBody (soubor nebo ručně, historie), Z Garminu (váha, regenerace, cyklus) |
-| Kalendář | Plán kontrolních měření, InBody, tréninky a menstruace po dnech |
+| Kalendář | Bilance, přijaté, celkové a aktivní kalorie, sport s intenzitou, plán kontrolních měření, InBody a menstruace po dnech |
 | Vývoj | Pokrytí výdeje za 14 dní a jak se počítá |
 
 ## Jak aplikace běží

@@ -42,6 +42,7 @@ function draw() {
   drawTrend();
 }
 function show(x) {
+  simOff();
   tab = x;
   try {
     location.hash = x;
@@ -60,7 +61,7 @@ addEventListener('hashchange', route);
 // Rozepsaný formulář se při překreslení nepřepíše uloženými údaji.
 let setDirty = false;
 function fillSet() {
-  if (set && !setDirty) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
+  if (set && !setDirty) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b', 'r']) $('s_' + k).value = set[k] || '';
 }
 function openSet() {
   btab = 'hand';
@@ -72,7 +73,9 @@ $('setf').oninput = () => (setDirty = true);
 $('setf').onsubmit = async (ev) => {
   ev.preventDefault();
   const v = { s: $('s_s').value };
-  for (const k of ['w', 'h', 'a', 'bf', 'n', 'b']) v[k] = num($('s_' + k).value);
+  for (const k of ['w', 'h', 'a', 'bf', 'n', 'b', 'r']) v[k] = num($('s_' + k).value);
+  const from = bodies.filter((x) => x.bmr && num(x.bmr) === v.r).sort((x, y) => (x.date < y.date ? 1 : -1))[0];
+  v.rd = v.r ? from?.date || (v.r === set?.r && set.rd) || '' : '';
   if (!(await put('settings', 'main', v))) return;
   setDirty = false;
   $('s_msg').textContent = 'Uloženo. Denní cíl je přepočítaný.';
@@ -90,6 +93,7 @@ $('today').onclick = () => {
   go();
 };
 const go = () => {
+  simOff();
   $('advice').textContent = '';
   $('pain').value = '';
   $('where').value = '';

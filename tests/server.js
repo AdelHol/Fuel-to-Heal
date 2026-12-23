@@ -23,6 +23,8 @@ const fake = http.createServer((q, r) => {
         activityType: { typeKey: 'indoor_cycling' },
         duration: 4827,
         calories: 662,
+        averageHR: 147,
+        maxHR: 186,
       },
       {
         startTimeLocal: day(1) + ' 10:48:00',
@@ -36,7 +38,13 @@ const fake = http.createServer((q, r) => {
       dailyWeightSummaries: [{ calendarDate: day(2), weight: 60400, bodyFat: 20.5 }],
     },
     '/usersummary-service/v2/dailysummaries': {
-      data: [{ calendarDate: day(0), heartRate: { restingHeartRate: 53 }, calories: { totalKilocalories: 2450 } }],
+      data: [
+        {
+          calendarDate: day(0),
+          heartRate: { restingHeartRate: 53 },
+          calories: { totalKilocalories: 2450, activeKilocalories: 910 },
+        },
+      ],
     },
     [`/periodichealth-service/menstrualcycle/summary/${day(0)}`]: {
       cycles: [
@@ -217,6 +225,30 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('[data-b=hand]');
     assert.equal(await p.inputValue('#s_w'), '61.5');
     assert.equal(await p.inputValue('#s_h'), '171');
+    // Bazální výdej z InBody je základ cíle, nesmyslná hodnota se nepoužije.
+    assert.equal(await p.inputValue('#s_r'), '1433');
+    const parts = await p.evaluate(() => {
+      const t = target(now()),
+        keep = set.r;
+      set.r = 700;
+      const odd = target(now());
+      set.r = keep;
+      return {
+        rmr: t.rmr,
+        base: t.base,
+        n: set.n,
+        ib: t.ib,
+        odd: odd.ib,
+        calc: document.querySelector('#calc').textContent,
+      };
+    });
+    assert.equal(parts.rmr, 1433);
+    assert(Math.abs(parts.base - 1433 * parts.n) < 0.01);
+    assert(parts.ib && !parts.odd);
+    assert.match(parts.calc, /z InBody 15\. 1\..*Běžný pohyb přes den.*Trénink.*Celý výdej/);
+    await p.click('.tabs [data-t=dnes]');
+    await p.locator('#calc').screenshot({ path: path.join(os.tmpdir(), 'v-calc.png') });
+    await p.click('.tabs [data-t=telo]');
     // Starší měření jde jen do historie.
     await p.click('[data-b=inbody]');
     await p.fill('#i_date', '2025-12-01');
@@ -242,11 +274,63 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#ckf button');
     await p.waitForFunction(() => /Krevní odběr: feritin.*dnes/s.test(document.querySelector('#cknext').textContent));
     assert.equal(await p.locator('#calgrid .sel .plan').count(), 1);
+    // Bilance: dnes je zapsané jídlo, včera jen trénink.
+    const bt = (await p.textContent('#calbal')).replace(/\s/g, ' ');
+    assert.match(bt, /Bilance zatím−[\d ]+ kcal.*Přijaté.*Celkové.*Aktivní kalorie \(Garmin\)910 kcal/);
+    const [inn, all, bal] = await p.evaluate(() => {
+      const b = balance(now());
+      return [b.inn, target(now()).kcal, b.bal];
+    });
+    assert(Math.abs(inn - all - bal) < 0.01);
+    assert.match(await p.textContent('#ballist'), /Kolo 80 min, vysoká intenzita \(tep 147\)/);
+    assert.match(await p.textContent('#ballist'), /Běžky 42 min, intenzita neznámá.*bez jídla/s);
     await p.evaluate(() => (document.querySelector('#toast').hidden = true));
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-kalendar.png'), fullPage: true });
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
     await p.click('.tabs [data-t=dnes]');
     assert.match(await p.textContent('#due'), /Krevní odběr: feritin, dnes/);
+    // Simulace na hoře: tábor, stoupání, vrchol, let a mlha z alkoholu, nic se nezapíše.
+    await p.emulateMedia({ reducedMotion: 'reduce' });
+    const before = await p.textContent('#of'),
+      mode = () => p.getAttribute('#h_fig', 'data-mode'),
+      slide = (id, v) =>
+        p.evaluate(
+          ([i, x]) => {
+            const e = document.getElementById(i);
+            e.value = x;
+            e.dispatchEvent(new Event('input'));
+          },
+          [id, v],
+        );
+    await p.click('#simopen');
+    const need = await p.evaluate(() => target(now()).kcal);
+    for (const [share, m] of [
+      [0.05, 'camp'],
+      [0.6, 'climb'],
+      [1, 'climb'],
+      [1.3, 'fly'],
+    ]) {
+      await slide('simfood', need * share);
+      assert.equal(await mode(), m, String(share));
+      await p.screenshot({ path: path.join(os.tmpdir(), `v-hora-${share}.png`) });
+    }
+    assert.match(await p.textContent('#sub'), /letíš/);
+    await slide('simfood', need * 0.5);
+    await slide('simalk', 400);
+    assert(await p.isVisible('#alk'));
+    await p.waitForTimeout(500);
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-hora-alk.png') });
+    await p.click('#simopen');
+    assert.equal(await p.textContent('#of'), before);
+    const alk = await p.evaluate(() =>
+      [
+        { name: 'Pivo', kcal: 215, c: 17.5, p: 2.5, f: 0 },
+        { name: 'Pivo nealkoholické', kcal: 105, c: 25, p: 2, f: 0 },
+        { name: 'Hroznové víno', kcal: 69, c: 18, p: 0.7, f: 0.2 },
+        { name: 'Svíčková', kcal: 600, c: 20, p: 20, f: 10 },
+      ].map((m) => Math.round(alcoholOf(m))),
+    );
+    assert.deepEqual(alk, [135, 0, 0, 0]);
     await p.click('#due button');
     await p.click('#cknext [data-ckdone]');
     await p.fill('#cd_res', 'v normě');

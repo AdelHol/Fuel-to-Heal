@@ -475,6 +475,18 @@ td:last-child {
   }
 }
 @media (max-width: 480px) {
+  /* Záložky mají dvě řady, hora se posune nad ně, aby byl tábor vidět. */
+  .hero:not(.small) {
+    background:
+      linear-gradient(#234a2d, #234a2d) bottom / 100% 88px no-repeat,
+      linear-gradient(#13233f, #234a78 52%, #6ba7cb 88%);
+  }
+  .hero:not(.small) #plate {
+    bottom: 84px;
+  }
+  .hero:not(.small) #sum {
+    padding-bottom: 456px;
+  }
   .tabs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
@@ -518,7 +530,7 @@ td:last-child {
   align-items: center;
   gap: 4px;
   padding: 7px 0 5px;
-  min-height: 50px;
+  min-height: 64px;
 }
 #calgrid span {
   display: flex;
@@ -578,4 +590,92 @@ em.per {
 }
 #toast button {
   pointer-events: auto;
+}
+#calgrid small {
+  font-size: 11px;
+  line-height: 12px;
+  height: 12px;
+  letter-spacing: -0.04em;
+}
+.yes {
+  color: var(--teal);
+}
+.low {
+  color: var(--coral);
+}
+.wait {
+  color: var(--c);
+}
+#alk {
+  margin: 8px auto 0;
+  max-width: 460px;
+  color: #dcc4f5;
+}
+#simopen {
+  margin-top: 12px;
+}
+#simbox {
+  margin-bottom: 20px;
+}
+#simbox label {
+  display: block;
+  margin-bottom: 10px;
+}
+#simbox input {
+  width: 100%;
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  accent-color: var(--c);
+}
+#simalk {
+  accent-color: #b07be0 !important;
+}
+#simbox p {
+  margin: 0;
+  color: var(--soft);
+}
+#h_fog {
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .fly {
+    animation: fly 2.4s steps(6) infinite alternate;
+  }
+  .tipsy {
+    animation: tipsy 1.6s steps(5) infinite alternate;
+    transform-origin: 14px 48px;
+  }
+  .drift {
+    animation: drift 7s steps(14) infinite alternate;
+  }
+  .drift.back {
+    animation-direction: alternate-reverse;
+  }
+}
+@keyframes fly {
+  from {
+    transform: translate(-8px, 5px);
+  }
+  to {
+    transform: translate(8px, -7px);
+  }
+}
+@keyframes tipsy {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translateX(-18px);
+  }
+  to {
+    transform: translateX(18px);
+  }
 }
