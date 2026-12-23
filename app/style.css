@@ -499,7 +499,7 @@ td:last-child {
     bottom: 104px;
   }
   .hero:not(.small) #sum {
-    padding-bottom: 476px;
+    padding-bottom: 440px;
   }
   .tabs {
     display: grid;

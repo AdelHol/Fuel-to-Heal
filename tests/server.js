@@ -444,6 +444,28 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#toast button');
     await p.waitForFunction(() => plans.length === 1);
     await p.evaluate(() => del('plans', 'pl'));
+    // Hledání: jiné tvary slov, synonyma, česká jídla a složené jídlo po částech.
+    await p.evaluate(() => shop());
+    const top = (q) => p.evaluate((t) => search(t).map((x) => x.name), q);
+    for (const [q, want] of [
+      ['vajíčka', 'Vejce'],
+      ['míchaná vajíčka', 'Míchaná vejce'],
+      ['2 rohlíky', 'Rohlík, bílé pečivo'],
+      ['guláš', 'Guláš hovězí'],
+      ['kapr', 'Smažený kapr'],
+      ['slivovice', 'Destilát (vodka, rum, gin, whisky)'],
+    ])
+      assert.equal((await top(q))[0], want, q);
+    assert.match((await top('těstoviny s tuňákem')).join(), /Těstoviny, vařené.*Tuňák/);
+    assert.deepEqual(await top('xyzxyz'), []);
+    assert.equal(await p.evaluate(() => DISHES.length === DISH.length), true);
+    assert(
+      await p.evaluate(() => {
+        const x = search('svařák')[0];
+        return alcoholOf(scale(x, 200)) > 100;
+      }),
+      'svařák se počítá jako alkohol',
+    );
     // Vlastní potravina: nemožné živiny neprojdou, nesedící kalorie chtějí potvrdit.
     await p.evaluate(() => openNew(''));
     for (const [k, v] of Object.entries({ name: 'Zkouška', kcal: 100, c: 90, p: 90, f: 90 }))

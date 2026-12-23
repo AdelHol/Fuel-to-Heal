@@ -11,6 +11,7 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
   - `figures.js` avataři, pózy a stárnutí po alkoholu, `scenes.js` motivy hora, maraton a kolo, `hero.js` pohyb panáčka a simulace, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj
 - `app/foods.json`: výrobky prodávané v Česku s čárovými kódy
 - `app/basic.json`: 150 základních potravin
+- `DISH` v `app/js/foods.js`: běžná česká jídla z domácích receptů, hodnoty se počítají ze surovin v `basic.json` a jsou orientační
 - `scripts/`: příprava obou seznamů
 - `tests/flow.js`: průchod aplikací v prohlížeči s ukázkovými daty
 

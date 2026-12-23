@@ -110,15 +110,7 @@ async function find() {
     else if (okEan(dg))
       return void ($('res').innerHTML =
         `<li><span>Tenhle kód v seznamu není.</span><button data-nc="${dg}">Přidat potravinu</button></li>`);
-  } else {
-    const w = fold(raw).split(/\s+/),
-      sc = (x) => (x.k.startsWith(w[0]) ? 0 : x.k.includes(' ' + w[0]) ? 20 : 60) + x.k.length / 4;
-    const f = (a, b) => a.filter((x) => w.every((t) => x.k.includes(t))).map((x) => [sc(x) + b, x]);
-    hits = [...f(mine, -60), ...f(BASIC, -40), ...f(SHOP, 0)]
-      .sort((a, b) => a[0] - b[0])
-      .slice(0, 8)
-      .map((x) => x[1]);
-  }
+  } else hits = search(raw);
   $('res').innerHTML =
     hits.map(foodRow).join('') || '<li><span>Nic jsem nenašla. Zkus jiný název, nebo jídlo popiš níže.</span></li>';
 }

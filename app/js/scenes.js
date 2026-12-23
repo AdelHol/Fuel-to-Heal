@@ -140,6 +140,8 @@ const fan = (x, i) => {
 // Statek mezi kopci.
 const barn = (x, y) =>
   `<g transform="translate(${x} ${y})" shape-rendering="crispEdges"><path d="M0 -22h40v22h-40z" fill="#e8dcc4"/><path d="M30 -22h10v22h-10z" fill="#c4b594"/><path d="M-4 -22l24 -18 24 18z" fill="#c9576b"/><path d="M20 -40l24 18h-16z" fill="#a34a60"/><path d="M14 -13h10v13h-10z" fill="#6b4630"/><path d="M4 -16h6v6h-6z" fill="#27406b"/></g>`;
+// Diváci nestojí před cedulemi maratonu.
+const clearOfPosts = (x) => [10, 20, 30, 40].every((k) => Math.abs((k / 42.2) * TRACK - x) >= 60);
 const SCENES = [
   {
     name: 'Hora',
@@ -170,10 +172,8 @@ const SCENES = [
       grass(-600, 3100, 36, 306, 22) +
       every(-560, 3100, 210, (x, i) => (i % 3 ? oak : tree)(x, 324, 1.35 + (i % 3) * 0.2)) +
       every(-480, 3100, 420, lamp) +
-      every(330, 2300, 260, (x, i) =>
-        [10, 20, 30, 40].some((k) => Math.abs((k / 42.2) * TRACK - x) < 60) ? '' : fan(x, i),
-      ) +
-      every(2130, 2290, 34, fan) +
+      every(330, 2300, 260, (x, i) => (clearOfPosts(x) ? fan(x, i) : '')) +
+      every(2130, 2290, 34, (x, i) => (clearOfPosts(x) ? fan(x, i) : '')) +
       every(2510, 2700, 34, fan) +
       band(ROAD_Y - 14, 44, '#5b6670') +
       band(ROAD_Y - 14, 3, '#dfeaf0') +
