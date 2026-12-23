@@ -1009,6 +1009,7 @@ const EN_FOOD = {
 Object.assign(EN, EN_FOOD);
 Object.assign(EN, {
   'Často a naposledy': 'Often and recently eaten',
+  'Z velkých databází': 'From large databases',
   'Hledat ve velkých databázích': 'Search large databases',
   'Hledám ve velkých databázích…': 'Searching large databases…',
   'Další výsledky jsou na konci seznamu.': 'More results are at the end of the list.',

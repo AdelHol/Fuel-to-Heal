@@ -47,12 +47,17 @@ async function findMore() {
   ]);
   $('more').disabled = false;
   if ($('q').value.trim() !== raw) return say('');
-  const old = new Set(hits.map((x) => fold(x.name + (x.brand || ''))).concat(hits.map((x) => bare(x.code) || '-'))),
-    add = [...far, ...near].filter((x) => !old.has(fold(x.name)) && !(x.code && old.has(bare(x.code))));
+  const key = (x) => fold(x.name + (x.brand || '')).replace(/[^a-z0-9]/g, ''),
+    old = new Set(hits.flatMap((x) => [key(x), bare(x.code) || '-'])),
+    add = [...far, ...near].filter((x) => !old.has(key(x)) && !(x.code && old.has(bare(x.code))));
   const from = hits.length;
   hits = [...hits, ...add];
   if (!from) $('res').innerHTML = '';
-  $('res').insertAdjacentHTML('beforeend', add.map((x, i) => foodRow(x, from + i)).join(''));
+  if (add.length)
+    $('res').insertAdjacentHTML(
+      'beforeend',
+      '<li><b>Z velkých databází</b></li>' + add.map((x, i) => foodRow(x, from + i)).join(''),
+    );
   $('more').hidden = !bad;
   say(
     (add.length

@@ -45,10 +45,14 @@ async function find(q) {
   const r = await fetch(u, { headers, signal: AbortSignal.timeout(12000) });
   if (!r.ok) throw new Error('off ' + r.status);
   const seen = new Set();
-  return ((await r.json()).hits || [])
-    .map((p) => ({ ...clean(p), code: /^\d{8,14}$/.test(p.code) ? p.code : '' }))
-    .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name))
-    .slice(0, 10);
+  return (
+    ((await r.json()).hits || [])
+      .map((p) => ({ ...clean(p), code: /^\d{8,14}$/.test(p.code) ? p.code : '' }))
+      .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name))
+      // Kód od 859 znamená registraci v Česku, takové výrobky jdou dopředu.
+      .sort((a, b) => b.code.startsWith('859') - a.code.startsWith('859'))
+      .slice(0, 10)
+  );
 }
 async function product(code) {
   const r = await fetch(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`, {
