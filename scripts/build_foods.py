@@ -17,6 +17,7 @@ for l in open(sys.argv[1],encoding='utf-8').read().split('\n')[1:]:
     kc=n(kc) if n(kc) is not None else (n(kj)/4.184 if n(kj) is not None else None);c,p,f=n(c),n(p),n(f)
     if None in(kc,c,p,f): no('nutr');continue
     if kc>905 or c+p+f>102: no('range');continue
+    if kc and round(kc)==c==p==f: no('same');continue
     est=4*c+4*p+9*f
     if abs(est-kc)>max(25,.25*kc) : no('energy');continue
     ca,fe=n(ca),n(fe);ca=round(ca*1000) if ca is not None and 0<ca<=2 else None;fe=round(fe*1000,1) if fe is not None and 0<fe<=.06 else None
