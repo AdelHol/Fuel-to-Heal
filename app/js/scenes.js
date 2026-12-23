@@ -170,7 +170,9 @@ const SCENES = [
       grass(-600, 3100, 36, 306, 22) +
       every(-560, 3100, 210, (x, i) => (i % 3 ? oak : tree)(x, 324, 1.35 + (i % 3) * 0.2)) +
       every(-480, 3100, 420, lamp) +
-      every(330, 2300, 260, fan) +
+      every(330, 2300, 260, (x, i) =>
+        [10, 20, 30, 40].some((k) => Math.abs((k / 42.2) * TRACK - x) < 60) ? '' : fan(x, i),
+      ) +
       every(2130, 2290, 34, fan) +
       every(2510, 2700, 34, fan) +
       band(ROAD_Y - 14, 44, '#5b6670') +

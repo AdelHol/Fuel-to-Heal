@@ -8,7 +8,7 @@
 </head><body>
 <section class="band hero" id="hero"><svg id="plate" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" role="img"></svg><div class="in">
  <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Moje údaje</button></div></div>
- <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
+ <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="km" hidden></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Trénink</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="kalendar">Kalendář</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
 <section class="band" id="dnes"><div class="in">
@@ -53,7 +53,7 @@
 <label>Tělesný tuk, %<input id="s_bf" type="number" min="5" max="60" step="any" placeholder="nepovinné"></label>
 <label>Bazální výdej z InBody, kcal<input id="s_r" type="number" min="700" max="3500" step="any" placeholder="nepovinné"></label>
 <label>Den mimo trénink<select id="s_n"><option value="1.4">Většinou sedím</option><option value="1.5" selected>Dost chodím</option><option value="1.65">Celý den na nohou</option></select></label>
-<label>Základ od odborníka, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné, bez tréninku"></label></div>
+<label>Základ od odborníka bez tréninku, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné"></label></div>
 <div class="row"><button class="main" type="submit">Uložit</button></div></form></div>
 <div class="card"><h2>Bolest</h2>
   <form id="painf" class="form"><label>Bolest dnes, 0 až 10<input id="pain" type="number" min="0" max="10" inputmode="numeric"></label><label>Kde<input id="where" maxlength="60"></label><button>Uložit</button></form><p id="painmsg" class="note" role="status" style="margin-top:8px"></p></div></div></div>
@@ -69,7 +69,7 @@
   <p class="note" id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
   <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="cyhc">Užívám hormonální antikoncepci</label></div>
  <div class="card"><h2>Délka cyklů</h2><div id="lens"></div>
-  <h2 style="margin-top:24px">Záznamy</h2><form id="cyf" class="form"><label>Začátek<input id="cya" type="date" required></label><label>Konec, nepovinné<input id="cyb" type="date"></label><button>Uložit</button></form><ul id="cyl" style="margin-top:12px"></ul>
+  <h2 style="margin-top:24px">Záznamy</h2><form id="cyf" class="form"><label>Začátek<input id="cya" type="date" required></label><label>Konec, nepovinné<input id="cyb" type="date"></label><button>Uložit</button></form><p class="note" id="cyerr" role="alert"></p><ul id="cyl" style="margin-top:12px"></ul>
   <p class="note" style="margin-top:12px">Aplikace nepředpovídá plodné dny a neslouží jako antikoncepce.</p></div></div></div>
 </div></section>
 <section class="band" id="kalendar" hidden><div class="in"><div class="two">
@@ -84,7 +84,7 @@
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>
 <p>Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.</p>
 <p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
-<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v nastavení a aplikace se jím bude řídit.</p></details></div></div></section>
+<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
 
 <dialog id="links"><h2>Propojení</h2><ul>
 <li><span><b>Garmin</b><small class="gstat">Načítám Garmin…</small><small class="gsrc">Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.</small></span><button data-garmin>Připojit Garmin</button></li>
@@ -92,7 +92,7 @@
 <li><span><b>Kalorické tabulky</b><small>Automatické stahování jejich podmínky zakazují. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
 <li><span><b>Počasí</b><small id="wxsrc">Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
 </ul><div class="row"><button type="button" data-x>Zavřít</button></div></dialog>
-<dialog id="ckd"><form id="cdf" method="dialog"><h2 id="cd_name"></h2><div class="form"><label>Výsledek nebo poznámka<input id="cd_res" maxlength="300" placeholder="nepovinné"></label><label>Další termín<input id="cd_next" type="date"></label></div><div class="row"><button class="main" type="submit">Hotovo</button><button type="button" data-x>Zavřít</button></div></form></dialog>
+<dialog id="ckd"><form id="cdf" method="dialog"><h2 id="cd_name"></h2><div class="form"><label>Kdy proběhlo<input id="cd_date" type="date" required></label><label>Výsledek nebo poznámka<input id="cd_res" maxlength="300" placeholder="nepovinné"></label><label>Další termín<input id="cd_next" type="date"></label></div><div class="row"><button class="main" type="submit">Hotovo</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 
 <dialog id="ed"><form id="edf" method="dialog"><h2>Jídlo</h2><label>Název<input id="e_name" required maxlength="160"></label><div class="form" style="margin-top:12px">
 <label>Množství, g<input id="e_g" type="number" min="1" max="5000" inputmode="decimal"></label><label>Energie, kcal<input id="e_kcal" type="number" min="0" max="9000" required></label><label>Sacharidy, g<input id="e_c" type="number" min="0" step="any"></label><label>Bílkoviny, g<input id="e_p" type="number" min="0" step="any"></label><label>Tuky, g<input id="e_f" type="number" min="0" step="any"></label></div><details><summary>Ostatní nutrienty</summary><div class="form" id="e_more"></div></details>

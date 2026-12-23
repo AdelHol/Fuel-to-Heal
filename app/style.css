@@ -105,6 +105,7 @@ p {
   font-size: clamp(18px, 2.6vw, 23px);
   margin: 6px auto 0;
 }
+#km,
 #of {
   font-size: 16px;
   margin: 4px auto 0;
@@ -509,6 +510,16 @@ td:last-child {
     font-size: 14px;
     padding-inline: 2px;
     letter-spacing: 0;
+  }
+  .top .nav {
+    gap: 4px;
+  }
+  .top button {
+    padding: 9px 8px;
+    font-size: 14px;
+  }
+  .form select {
+    padding-inline: 6px;
   }
   .seg button {
     font-size: 15px;

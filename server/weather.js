@@ -19,10 +19,10 @@ const get = async (u) => {
   if (!r.ok) throw new Error('weather ' + r.status);
   return r.json();
 };
-// Vrátí null, když místo neexistuje nebo pro den předpověď není.
+// Neznámé místo vrátí { miss: 'place' }, den bez předpovědi null.
 async function forecast(place, date) {
   const g = (await get(`${GEO}/v1/search?count=1&language=cs&name=${encodeURIComponent(place)}`)).results?.[0];
-  if (!g) return null;
+  if (!g) return { miss: 'place' };
   const d = (
     await get(
       `${API}/v1/forecast?latitude=${g.latitude}&longitude=${g.longitude}&timezone=auto&forecast_days=16` +

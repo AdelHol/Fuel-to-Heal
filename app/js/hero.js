@@ -148,8 +148,10 @@ function drawHero(jump) {
             : 'kcal chybělo ' + sc.to;
   $('big').textContent = big;
   $('sub').textContent = sub;
-  $('of').textContent = t
-    ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' && sc.km ? `, ${(sc.km * Math.min(1, kcal / need)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km` : ''}`
+  $('of').textContent = t ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal` : '';
+  $('km').hidden = !(t && sc.km);
+  $('km').textContent = sc.km
+    ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km`
     : '';
   // V simulaci má řádek místo pořád, aby obrázek neposkočil.
   $('alk').hidden = !(t && (alk > 0 || sim));

@@ -141,7 +141,10 @@ document.addEventListener('click', async (ev) => {
     await addMeals([F[D.q]], 'db', day);
     b.disabled = false;
   }
-  if (D.pd) del('plans', D.pd);
+  if (D.pd) {
+    const x = plans.find((v) => v.id === D.pd);
+    if (x && (await del('plans', x.id))) toast('Smazáno.', () => put('plans', x.id, strip(x)));
+  }
   if (D.day) {
     day = D.day;
     go();

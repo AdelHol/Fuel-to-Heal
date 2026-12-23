@@ -24,6 +24,9 @@ const addMonths = (k, n) => {
   return key(new Date(y, m - 1 + n, Math.min(d, last)));
 };
 const signed = (v) => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + nf(Math.abs(v));
+// Naplánovaný trénink, který se ještě počítá do celkových kalorií.
+const openPlans = (k) => (k < now() ? [] : train(k).pl.filter((p) => !p.hit));
+const planText = (p) => `${T[p.g][0]} ${p.min} min, v plánu, asi ${nf(p.use)} kcal`;
 const okBal = (b) => b.bal > -50;
 // Dnešek ještě neskončil, záporné číslo proto není varování.
 const balCls = (b, k) => (b.bal == null ? '' : okBal(b) ? 'yes' : k === now() ? 'wait' : 'low');
@@ -63,7 +66,13 @@ function drawBalances(len) {
     l
       .map(
         (b) =>
-          `<li><span>${dt(b.k).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}<small>přijaté ${b.logged ? nf(b.inn) : '–'}, celkové ${b.total ? nf(b.total) : '–'}, aktivní ${nf(b.act)} kcal${b.done.map((a) => '<br>' + actText(a)).join('')}</small></span><button data-cal="${b.k}" class="${balCls(b, b.k)}">${b.bal == null ? 'bez jídla' : signed(b.bal)}</button></li>`,
+          `<li><span>${dt(b.k).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}<small>přijaté ${b.logged ? nf(b.inn) : '–'}, celkové ${b.total ? nf(b.total) : '–'}, aktivní ${nf(b.act)} kcal${b.done.map((a) => '<br>' + actText(a)).join('')}${openPlans(
+            b.k,
+          )
+            .map((p) => '<br>' + planText(p))
+            .join(
+              '',
+            )}</small></span><button data-cal="${b.k}" class="${balCls(b, b.k)}">${b.bal == null ? 'bez jídla' : signed(b.bal)}</button></li>`,
       )
       .join('') || '<li><span>V tomto měsíci zatím nic není.</span></li>';
 }
@@ -106,6 +115,9 @@ function drawCalendar() {
       ib &&
         `<li><span>InBody<small>${[`${cz(num(ib.w))} kg`, ib.smm && `svaly ${cz(num(ib.smm))} kg`, ib.bf && `tuk ${cz(num(ib.bf))} %`].filter(Boolean).join(', ')}</small></span></li>`,
       ...tr.map((a) => `<li><span>${T[a.g][0]}<small>${actText(a).slice(T[a.g][0].length + 1)}</small></span></li>`),
+      ...openPlans(calSel).map(
+        (p) => `<li><span>${T[p.g][0]}<small>${planText(p).slice(T[p.g][0].length + 1)}</small></span></li>`,
+      ),
       inPeriod(calSel) && '<li><span>Menstruace</span></li>',
     ].filter(Boolean);
   $('calday').textContent = dt(calSel).toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -148,6 +160,8 @@ $('ckf').onsubmit = async (ev) => {
 function ckFinish(c) {
   ckNow = c;
   $('cd_name').textContent = ckName(c);
+  $('cd_date').max = now();
+  $('cd_date').value = c.date > now() ? now() : c.date;
   $('cd_res').value = '';
   $('cd_next').value = c.rep ? addMonths(c.date > now() ? c.date : now(), c.rep) : '';
   $('ckd').showModal();
@@ -155,8 +169,10 @@ function ckFinish(c) {
 $('cdf').onsubmit = async (ev) => {
   ev.preventDefault();
   const c = ckNow,
-    next = $('cd_next').value;
-  if (!(await put('checks', c.id, { ...strip(c), done: true, res: $('cd_res').value.trim() }))) return;
+    next = $('cd_next').value,
+    date = $('cd_date').value;
+  if (!isD(date) || date > now()) return;
+  if (!(await put('checks', c.id, { ...strip(c), date, done: true, res: $('cd_res').value.trim() }))) return;
   if (isD(next)) await put('checks', uid(), { ...strip(c), date: next });
   $('ckd').close();
 };

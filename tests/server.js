@@ -340,7 +340,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
         await p.setViewportSize({ width, height });
         for (const share of [0.05, 0.5, 1, 1.3]) {
           await slide('simfood', need * share);
-          if (share === 0.5 && i) assert.match(await p.textContent('#of'), /km$/);
+          if (share === 0.5 && i) assert.match(await p.textContent('#km'), /km$/);
           if (share === 1) assert.equal(await p.textContent('#big'), i ? 'Cíl' : 'Vrchol');
           const [feet, tabs] = await p.evaluate(() => [
             document.querySelector('#h_fig').getBoundingClientRect().bottom,
@@ -403,6 +403,10 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       draw();
     });
     await p.click('.tabs [data-t=telo]');
+    await p.click('.tabs [data-t=dnes]');
+    await p.evaluate(() => scrollTo(0, 0));
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-dnes.png') });
+    await p.click('.tabs [data-t=telo]');
     await p.click('#trylook');
     assert.equal(await p.getAttribute('[data-sc="2"]', 'aria-pressed'), 'true');
     await p.click('#simopen');
@@ -422,6 +426,37 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.waitForFunction(() => /hotovo: v normě/.test(document.querySelector('#callist').textContent));
     assert.equal(await p.locator('#cknext li').count(), 1);
     assert(await p.isHidden('#due'));
+    // Kontrola splněná před termínem se zapíše na dnešek.
+    await p.evaluate(() =>
+      put('checks', 'early', { date: shift(now(), 1), type: 'dxa', note: '', rep: 0, done: false }),
+    );
+    await p.click('#cknext [data-ckdone="early"]');
+    assert.equal(await p.inputValue('#cd_date'), await p.evaluate(() => now()));
+    await p.click('#cdf [type=submit]');
+    await p.waitForFunction(() => checks.find((c) => c.id === 'early').date === now());
+    // Plán počítaný do celku je vidět i v kalendáři a smazání jde vrátit.
+    await p.evaluate(() => put('plans', 'pl', { date: now(), g: 'run', min: 45 }));
+    for (const id of ['#callist', '#ballist'])
+      await p.waitForFunction((q) => /45 min, v plánu, asi/.test(document.querySelector(q).textContent), id);
+    await p.click('.tabs [data-t=trenink]');
+    await p.click('[data-pd="pl"]');
+    await p.waitForFunction(() => !plans.length);
+    await p.click('#toast button');
+    await p.waitForFunction(() => plans.length === 1);
+    await p.evaluate(() => del('plans', 'pl'));
+    // Vlastní potravina: nemožné živiny neprojdou, nesedící kalorie chtějí potvrdit.
+    await p.evaluate(() => openNew(''));
+    for (const [k, v] of Object.entries({ name: 'Zkouška', kcal: 100, c: 90, p: 90, f: 90 }))
+      await p.fill('#n_' + k, String(v));
+    await p.click('#nf .main');
+    assert.match(await p.textContent('#n_msg'), /270 g/);
+    for (const k of ['p', 'f']) await p.fill('#n_' + k, '0');
+    await p.click('#nf .main');
+    assert.match(await p.textContent('#n_msg'), /ulož znovu/);
+    await p.click('#nf .main');
+    await p.waitForFunction(() => !document.querySelector('#nd').open);
+    await p.evaluate(() => document.querySelectorAll('dialog[open]').forEach((d) => d.close()));
+    await p.click('.tabs [data-t=kalendar]');
     assert.deepEqual(
       await p.evaluate(() => [addMonths('2026-11-30', 3), addMonths('2026-01-31', 1), addMonths('2026-12-31', 12)]),
       ['2027-02-28', '2026-02-28', '2027-12-31'],

@@ -179,11 +179,26 @@ async function lookUp(code) {
   $('n_msg').textContent = 'Nalezeno v Open Food Facts. Údaje píšou dobrovolníci, porovnej je s obalem a ulož.';
 }
 $('newfood').onclick = () => openNew('');
+let oddFood = '';
 $('nf').onsubmit = async (ev) => {
   ev.preventDefault();
   const code = $('n_code').value.replace(/\D/g, ''),
     x = { name: $('n_name').value.trim(), code };
   for (const k of ef) x[k] = MK.includes(k) ? nn($('n_' + k).value) : num($('n_' + k).value);
+  const sum = x.c + x.p + x.f,
+    calc = 4 * x.c + 4 * x.p + 9 * x.f;
+  if (sum > 101)
+    return void ($('n_msg').textContent =
+      `Sacharidy, bílkoviny a tuky dávají ${nf(sum)} g, na 100 g to nejde. Zkontroluj čísla.`);
+  // Alkohol a polyoly součet mění, proto jen upozornění a druhé klepnutí uloží.
+  const sig = [x.kcal, sum, calc].join();
+  if (Math.abs(x.kcal - calc) > Math.max(40, calc * 0.3) && oddFood !== sig) {
+    oddFood = sig;
+    $('n_msg').textContent =
+      `Podle živin vychází asi ${nf(calc)} kcal, zapsáno je ${nf(x.kcal)}. Zkontroluj to. Když to sedí, ulož znovu.`;
+    return;
+  }
+  oddFood = '';
   if (await put('foods', code || uid(), x)) {
     $('nd').close();
     choose(x);

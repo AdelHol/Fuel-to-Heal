@@ -127,11 +127,12 @@ $('cytoday').onclick = async () => {
 };
 $('cyf').onsubmit = async (ev) => {
   ev.preventDefault();
+  $('cyerr').textContent = '';
   const a = $('cya').value,
     b = $('cyb').value;
   if (b && (b < a || gapd(a, b) > 14))
-    return ($('cystat').textContent = 'Konec musí být po začátku, nejvýš o dva týdny.');
-  if (a > now()) return ($('cystat').textContent = 'Začátek nemůže být v budoucnu.');
+    return ($('cyerr').textContent = 'Konec musí být po začátku, nejvýš o dva týdny.');
+  if (a > now()) return ($('cyerr').textContent = 'Začátek nemůže být v budoucnu.');
   if (await addCy(a, b)) {
     $('cyf').reset();
     toast('Uloženo.');

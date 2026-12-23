@@ -55,7 +55,7 @@ function drawToday() {
         : '') +
       (meanNeed(day) ? `<tr><td>Tvůj průměrný výdej za 14 dní</td><td>${nf(meanNeed(day))} kcal</td></tr>` : '') +
       (t.ea ? `<tr><td>Energetická dostupnost, když ho pokryješ</td><td>${nf(t.ea)} kcal/kg</td></tr>` : '')
-    : '<tr><td>Doplň údaje v nastavení.</td><td></td></tr>';
+    : '<tr><td>Doplň údaje v Tělo, část Ručně.</td><td></td></tr>';
 }
 const unk = (k) => meals.filter((m) => m.date === day && m[k] == null).length;
 $('ask').onclick = async () => {

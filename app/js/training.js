@@ -37,6 +37,7 @@ $('wxf').onsubmit = async (ev) => {
           `Najdi na webu předpověď počasí pro místo ${JSON.stringify(place)} na den ${d}. Vrať pouze JSON {"min":number,"max":number,"text":string}: nejnižší a nejvyšší teplota ve °C a česky pár slov o obloze, srážkách a větru. Když předpověď pro tento den nenajdeš, vrať {"text":""}. Nic neodhaduj.`,
           { webSearch: true, cache: false },
         );
+    if (r?.miss) return msg('Tohle místo jsem nenašla. Zkontroluj název.');
     const a = parseFloat(r?.min),
       b = parseFloat(r?.max);
     if (!r?.text || !isFinite(a) || !isFinite(b) || a < -45 || b > 50 || a > b)
@@ -57,8 +58,9 @@ $('wxf').onsubmit = async (ev) => {
         ? 'Teď je moc požadavků, zkus to za chvíli.'
         : 'Počasí se nepovedlo načíst, zkus to znovu.',
     );
+  } finally {
+    $('wxb').disabled = false;
   }
-  $('wxb').disabled = false;
 };
 $('addplan').onclick = async () => {
   const m = num($('pmin').value);
