@@ -8,7 +8,12 @@ function status() {
 }
 function drawFrame() {
   const isNow = day === now(),
-    name = dt(day).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }),
+    name = dt(day).toLocaleDateString(
+      loc(),
+      matchMedia('(max-width: 600px)').matches
+        ? { weekday: 'short', day: 'numeric', month: 'short' }
+        : { weekday: 'long', day: 'numeric', month: 'long' },
+    ),
     { t, gap, goal } = status();
   for (const x of TABS) $(x).hidden = x !== tab;
   document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab));
@@ -71,6 +76,7 @@ function fillSet() {
 function openSet() {
   btab = 'hand';
   show('telo');
+  $('s_msg').previousElementSibling.scrollIntoView({ block: 'start' });
 }
 // Barvy se ukládají k ostatnímu vzhledu, takže jsou stejné na telefonu i na počítači.
 function drawThemes() {
@@ -82,6 +88,17 @@ function drawThemes() {
     .join('');
   document.querySelectorAll('[data-md]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.md === mode));
 }
+// Na telefonu jsou tlačítka z hlavičky v nabídce.
+$('menu').onclick = () => {
+  $('menulang').textContent = lang === 'en' ? 'Čeština' : 'English';
+  $('menud').showModal();
+};
+$('menud').addEventListener('click', (ev) => {
+  const id = ev.target.closest('[data-open]')?.dataset.open;
+  if (!id) return;
+  $('menud').close();
+  $(id).click();
+});
 $('opentheme').onclick = () => {
   drawThemes();
   $('themed').showModal();

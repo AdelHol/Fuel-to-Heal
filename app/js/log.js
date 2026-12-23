@@ -119,7 +119,10 @@ async function find() {
     $('more').hidden = false;
   }
   $('res').innerHTML =
-    hits.map(foodRow).join('') || '<li><span>Nic jsem nenašla. Zkus jiný název, nebo jídlo popiš níže.</span></li>';
+    hits.map(foodRow).join('') ||
+    (window.claude?.local?.phone
+      ? '<li><span>Nic jsem nenašla. Zkus jiný název, velké databáze, nebo potravinu přidej přes Vlastní.</span></li>'
+      : '<li><span>Nic jsem nenašla. Zkus jiný název, nebo jídlo popiš níže.</span></li>');
 }
 let ft;
 $('q').oninput = () => {

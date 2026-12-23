@@ -155,11 +155,11 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     );
     await p.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
     await p.goto(root, { waitUntil: 'domcontentloaded' });
-    await p.click('#openset');
+    await p.evaluate(() => $('openset').click());
     for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30, bf: 20 })) await p.fill('#s_' + k, String(v));
     await p.selectOption('#s_s', 'f');
     await p.click('#setf [type=submit]');
-    await p.click('#openlinks');
+    await p.evaluate(() => $('openlinks').click());
     const stat = (re) =>
       p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#links .gstat').textContent), re);
     await stat('Vlož klíč');
@@ -202,7 +202,10 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.fill('#p_time', '02:00');
     assert.equal(await p.inputValue('#p_meal'), 's3');
     await p.click('#pf .main');
-    await p.locator('#logged li', { hasText: '02:00' }).locator('[data-e]').click();
+    // Hláška s „Vrátit zpět“ chvíli překrývá spodek stránky, řádek je proto potřeba posunout doprostřed.
+    const late = p.locator('#logged li', { hasText: '02:00' }).locator('[data-e]');
+    await late.evaluate((e) => e.scrollIntoView({ block: 'center' }));
+    await late.click();
     await p.selectOption('#e_meal', 'd');
     await p.fill('#e_time', '19:15');
     await p.click('#edf .main');
@@ -486,7 +489,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert(await p.isVisible('#alk'));
     await p.waitForTimeout(500);
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-hora-alk.png') });
-    await p.click('#simopen');
+    await p.click('#simclose');
     assert.equal(await p.textContent('#of'), before);
     // Výběr avatara a motivu v Tělo se uloží a platí na Dnes i v simulaci.
     await p.click('.tabs [data-t=telo]');
@@ -531,7 +534,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.match(await p.textContent('#of'), /^Ukázka: /);
     await slide('simfood', 1200);
     assert.equal(await mode(), 'climb');
-    await p.click('#simopen');
+    await p.click('#simclose');
     await p.evaluate(() => {
       set = window.keep;
       draw();
@@ -543,7 +546,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('.tabs [data-t=telo]');
     await p.click('#trylook');
     assert.equal(await p.getAttribute('[data-sc="2"]', 'aria-pressed'), 'true');
-    await p.click('#simopen');
+    await p.click('#simclose');
     const alk = await p.evaluate(() =>
       [
         { name: 'Pivo', kcal: 215, c: 17.5, p: 2.5, f: 0 },
@@ -670,7 +673,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#weather').textContent), re);
     await wxText('Počasí Praha: -4 až 1 °C, sněžení, srážky 2,4 mm, vítr do 18 km/h');
     assert(await p.isVisible('#wxom'));
-    await p.click('#openlinks');
+    await p.evaluate(() => $('openlinks').click());
     assert.match(await p.textContent('#links'), /Open-Meteo.*Nalezen v tomto počítači/s);
     await p.screenshot({ path: path.join(os.tmpdir(), 'server-links2.png') });
     await p.click('#links [data-x]');
@@ -705,7 +708,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
             .forEach((e) => ATTRS.forEach((x) => e.hasAttribute(x) && out.push(e.getAttribute(x))));
           return out.filter((t) => CZECH.test(t) && !own.test(t));
         });
-    await p.click('#lang');
+    await p.evaluate(() => $('lang').click());
     for (const t of ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj']) {
       await p.click(`.tabs [data-t=${t}]`);
       await p.waitForTimeout(60);
@@ -727,7 +730,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       () => document.querySelector('[data-t=trenink]').textContent === 'Activity' && look.lang === 'en',
     );
     assert.equal(await p.evaluate(() => JSON.stringify(meals)), stored);
-    await p.click('#lang');
+    await p.evaluate(() => $('lang').click());
     await p.waitForFunction(() => look.lang === 'cs');
     assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj/);
     assert.match(await p.textContent('#calc'), /Cíl dne/);
@@ -780,7 +783,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     srv = await start();
     await p.goto(root, { waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#meals').textContent));
-    await p.click('#openlinks');
+    await p.evaluate(() => $('openlinks').click());
     await stat('^Připojeno');
     await p.click('#gforget');
     await stat('Vlož klíč');

@@ -17,9 +17,9 @@ Denní přehled: co je snědeno, kolik energie a živin ještě chybí do celéh
 3. **Přidej si aplikaci na plochu.**
    - iPhone: otevři odkaz v Safari, klepni na Sdílet a vyber **Přidat na plochu**.
    - Android: otevři odkaz v Chromu, klepni na ⋮ a vyber **Přidat na plochu** nebo **Instalovat aplikaci**.
-4. **Vyplň Moje údaje:** váhu, výšku, věk, pohlaví pro výpočet a jak se hýbeš mimo trénink. Teprve z nich se počítá denní cíl. Tělesný tuk a bazální výdej z InBody jsou nepovinné a výpočet zpřesní.
+4. **Vyplň Moje údaje** (na telefonu pod **⋯**): váhu, výšku, věk, pohlaví pro výpočet a jak se hýbeš mimo trénink. Teprve z nich se počítá denní cíl. Tělesný tuk a bazální výdej z InBody jsou nepovinné a výpočet zpřesní.
 5. **Máš výsledek z InBody?** V **Tělo > InBody** nahraj fotku, PDF nebo CSV. Soubor se čte přímo v tvém zařízení. Čísla porovnej s výsledkem a klepni na **Uložit měření**.
-6. **Vyber si vzhled.** Nahoře v **Barvy** je zelená, modrá a červená, každá světlá i tmavá. Postavičku a motiv najdeš v **Tělo > Ručně**.
+6. **Vyber si vzhled.** V **Barvy** (na telefonu vpravo nahoře pod **⋯**) je zelená, modrá a červená, každá světlá i tmavá. Postavičku a motiv najdeš v **Tělo > Ručně**.
 
 ## Každý den
 
@@ -90,7 +90,7 @@ Kopie je veřejná, stejně jako tento projekt. Vidět je v ní jen kód a výsl
 
 - Každý účet vidí jen svoje zápisy, hlídají to [pravidla databáze](cloud/firestore.rules).
 - Data jsou uložená u Googlu ve Firebase. Kdo projekt ve Firebase spravuje, se k nim technicky dostat může. Zapisuj jen to, s čím ti to nevadí.
-- Všechno svoje si stáhneš v **Propojení > Záloha**. O smazání účtu napiš tomu, kdo ti aplikaci poslal.
+- Všechno svoje si stáhneš v **Propojení > Záloha** (na telefonu pod **⋯**). O smazání účtu napiš tomu, kdo ti aplikaci poslal.
 - Hledání potravin posílá hledaný text do [Open Food Facts](https://world.openfoodfacts.org) a počasí název místa do [Open-Meteo](https://open-meteo.com).
 
 ## Pro vývoj

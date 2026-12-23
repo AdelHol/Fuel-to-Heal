@@ -270,7 +270,7 @@ const srv = http.createServer((q, r) => {
     assert.match(sup[3], /Z toho doplňky 28 mg/);
     assert.deepEqual(sup.slice(6), ['50', 100, 10]);
     // Šest barevných kombinací, výběr se uloží k účtu i do telefonu.
-    await a.click('#opentheme');
+    await a.evaluate(() => $('opentheme').click());
     for (const [t, m] of ['green', 'navy', 'red'].flatMap((t) => [
       [t, 'dark'],
       [t, 'light'],
@@ -283,7 +283,7 @@ const srv = http.createServer((q, r) => {
           await a.evaluate((x) => show(x), x);
           await a.screenshot({ path: `${process.env.SHOTS}/${t}-${m}-${x}.png`, fullPage: true });
         }
-        await a.click('#opentheme');
+        await a.evaluate(() => $('opentheme').click());
       }
     }
     await a.waitForFunction(() => look.theme === 'red' && look.mode === 'light');
@@ -340,7 +340,7 @@ const srv = http.createServer((q, r) => {
     );
     fake.close();
     // Záloha obsahuje, co je zapsané.
-    await a.click('#openlinks');
+    await a.evaluate(() => $('openlinks').click());
     const [file] = await Promise.all([a.waitForEvent('download'), a.click('#backup')]);
     assert.match(fs.readFileSync(await file.path(), 'utf8'), /Oběd z telefonu/);
     await a.click('#links [data-x]');
@@ -363,7 +363,7 @@ const srv = http.createServer((q, r) => {
       { timeout: 40000 },
     );
 
-    await a.click('#openlinks');
+    await a.evaluate(() => $('openlinks').click());
     await a.waitForFunction(() => /uložené na serveru/.test($('syncst').textContent));
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/ucet.png' });
     await a.click('#logout');

@@ -191,7 +191,7 @@ function drawHero(jump) {
   $('alk').textContent = only
     ? `Z alkoholu je víc než třetina energie, doplň jídlo`
     : `Z alkoholu ${nf(alk)} kcal, doplň i jídlo`;
-  $('simopen').hidden = !t && !setKnown;
+  $('simopen').hidden = !!sim || (!t && !setKnown);
   $('simbox').hidden = !sim;
   document.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.sc === scene));
   $('hero').classList.toggle('small', tab !== 'dnes');
@@ -217,9 +217,13 @@ $('simopen').onclick = () => {
     $('simfood').value = sim.food;
     $('simalk').value = sim.alk;
   }
-  $('simopen').textContent = sim ? 'Zpět na skutečnost' : 'Simulace';
   drawHero();
   if (sim) $('simbox').scrollIntoView({ block: innerHeight < 1000 ? 'end' : 'nearest' });
+};
+$('simclose').onclick = () => {
+  sim = null;
+  drawHero();
+  scrollTo({ top: 0 });
 };
 $('simfood').oninput = $('simalk').oninput = () => {
   sim = { ...sim, food: num($('simfood').value), alk: num($('simalk').value) };
@@ -227,7 +231,6 @@ $('simfood').oninput = $('simalk').oninput = () => {
 };
 function simOff() {
   sim = null;
-  $('simopen').textContent = 'Simulace';
 }
 $('simsc').onclick = (ev) => {
   const v = ev.target.dataset.sc;

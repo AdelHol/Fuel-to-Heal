@@ -63,6 +63,7 @@ function drawBalances(len) {
     .filter((k) => k <= now())
     .map((k) => ({ k, ...balance(k) }))
     .filter((b) => b.logged || b.done.length);
+  $('balall').hidden = l.length <= 7;
   $('ballist').innerHTML =
     l
       .map(
@@ -77,6 +78,8 @@ function drawBalances(len) {
       )
       .join('') || '<li><span>V tomto měsíci zatím nic není.</span></li>';
 }
+// Na telefonu je vidět jen posledních sedm dní, zbytek se rozbalí.
+$('balall').onclick = () => $('ballist').classList.add('all');
 const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : ''),
   ckHtml = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + own(c.note) : '');
 const inPeriod = (k) => cyc.some((c) => k >= c.date && k <= (isD(c.end) ? c.end : c.date));

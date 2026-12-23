@@ -58,7 +58,7 @@ const mock = (saved) => {
       await p.addInitScript(mock, saved);
       await p.goto('http://localhost:8124/', { waitUntil: 'domcontentloaded' });
       await p.waitForTimeout(400);
-      await p.click('#openlinks');
+      await p.evaluate(() => $('openlinks').click());
       const stat = () => p.innerText('#links .gstat');
       assert.match(await stat(), /potřebuje tvoje povolení/);
       if (saved) {
