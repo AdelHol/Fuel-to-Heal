@@ -8,8 +8,7 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 - `app/js/`: logika podle oblastí, soubory se načítají v pořadí z `index.html` a sdílejí proměnné
   - `core.js` pomocné funkce, stav a ukládání, `main.js` záložky, dny a nastavení, `sources.js` načtení databáze, `garmin.js` propojení s Garminem
   - `target.js` výpočet denního cíle, `foods.js` seznamy potravin
-- **Tělo**: Ručně (údaje pro výpočet, bolest), InBody (soubor nebo ručně, historie), Z Garminu (váha, regenerace, cyklus)
-- **Kalendář**: plán kontrolních měření, InBody, tréninky a menstruace po dnech
+  - `hero.js` hora, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj
 - `app/foods.json`: výrobky prodávané v Česku s čárovými kódy
 - `app/basic.json`: 150 základních potravin
 - `scripts/`: příprava obou seznamů
@@ -22,7 +21,8 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 | Dnes | Kolik mi chybí, co jsem snědla a čím to doplnit |
 | Jídlo | Zápis: hledání, čárový kód, popis, fotka, Kalorické tabulky |
 | Trénink | Aktivity z Garminu, plán a počasí |
-| Tělo | Regenerace, bolest a menstruační cyklus |
+| Tělo | Ručně (údaje pro výpočet, bolest), InBody (soubor nebo ručně, historie), Z Garminu (váha, regenerace, cyklus) |
+| Kalendář | Plán kontrolních měření, InBody, tréninky a menstruace po dnech |
 | Vývoj | Pokrytí výdeje za 14 dní a jak se počítá |
 
 ## Jak aplikace běží
