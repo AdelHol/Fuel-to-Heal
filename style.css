@@ -879,7 +879,9 @@ li.chod button {
   }
 }
 /* Verze do telefonu nemá Clauda ani Garmin, jejich ovládání se schová. */
-.phone :is([data-ai], [data-g]) {
+.phone [data-ai],
+.phone [data-garmin],
+.phone:not(.garmin) [data-g] {
   display: none !important;
 }
 .phone .tiles {

@@ -51,10 +51,18 @@ const GARMIN_ERR = {
   rate_limited: 'Garmin teď omezuje počet dotazů, zkus to za chvíli.',
   offline: 'Aplikace na tomto počítači neběží. Spusť ji znovu.',
   empty: 'Garmin odpověděl, ale za posledních 30 dní neposlal žádný trénink.',
-  later: 'V téhle verzi Garmin zatím není. Trénink zapiš ručně v Aktivitě.',
+  later: 'Garmin ještě není připojený. Trénink zatím zapisuj ručně v Aktivitě.',
   unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
 };
-let garminBody = null;
+let garminBody = null,
+  gCode = '';
+// V telefonu data přicházejí samy každou hodinu. Když se zastaví, musí to být vidět, výdej by vyšel nízko.
+function phoneGarmin(when) {
+  if (!garminAt) return gCode ? 'Garmin se nepodařilo načíst. ' + (GARMIN_ERR[gCode] || '') : GARMIN_ERR.later;
+  return Date.now() - garminAt > 26 * 36e5
+    ? `Pozor, Garmin se naposledy načetl ${when}. Novější tréninky dopiš ručně, jinak výdej vyjde nízko.`
+    : `Garmin načtený ${when}. Nové tréninky přibývají každou hodinu.`;
+}
 function drawGarmin() {
   const when = garminAt
       ? new Date(garminAt).toLocaleString(loc(), {
@@ -64,11 +72,13 @@ function drawGarmin() {
           minute: '2-digit',
         })
       : '',
-    text = garminBusy
-      ? 'Načítám Garmin…'
-      : live
-        ? `Připojeno, načteno ${when}.${garminMissing.length ? ` Garmin neposlal: ${garminMissing.join(', ')}.` : ''}`
-        : (when ? `Data uložená ${when}. ` : '') + (garminErr || 'Načítám Garmin…');
+    text = window.claude?.local?.phone
+      ? phoneGarmin(when)
+      : garminBusy
+        ? 'Načítám Garmin…'
+        : live
+          ? `Připojeno, načteno ${when}.${garminMissing.length ? ` Garmin neposlal: ${garminMissing.join(', ')}.` : ''}`
+          : (when ? `Data uložená ${when}. ` : '') + (garminErr || 'Načítám Garmin…');
   document.querySelectorAll('.gstat').forEach((x) => (x.textContent = text));
   document.querySelectorAll('[data-garmin]').forEach((b) => {
     b.textContent = live ? 'Načíst znovu' : 'Připojit Garmin';
@@ -119,7 +129,18 @@ function garminSave() {
     .catch(() => (savedKey = ''));
 }
 function garminSaved(d) {
-  const saved = (d.acts || []).filter((a) => T[a.g]);
+  const saved = (d.acts || []).map((a) => ({ ...a, g: a.g || grp(a.type) })).filter((a) => T[a.g]);
+  if (window.claude?.local?.phone) {
+    gActs = saved;
+    well = trimWell(d.well || {});
+    garminBody = d.body || null;
+    garminAt = d.at || 0;
+    gCode = d.err || '';
+    document.documentElement.classList.toggle('garmin', garminAt > 0);
+    document.querySelector('[data-b=garmin]').textContent = garminAt ? 'Z Garminu' : 'Cyklus';
+    drawGarmin();
+    return draw();
+  }
   well = trimWell({ ...(d.well || {}), ...well });
   if (live) {
     const has = new Set(acts.map((a) => a.date + a.time));

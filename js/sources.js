@@ -10,8 +10,15 @@ function loadSince(k) {
 }
 // Bez Garminu je ručně zapsaný trénink do dneška odcvičený, počítá se tedy i zpětně. Pozdější je plán.
 function splitHand() {
-  acts = handLog.filter((p) => p.date <= now()).map((p) => ({ ...p, kcal: 0, time: '', hand: true }));
-  plans = handLog.filter((p) => p.date > now());
+  // Záznam z Garminu nahradí jeden ruční zápis stejného sportu v tentýž den, aby se nepočítal dvakrát.
+  const free = [...gActs],
+    twin = (p) => {
+      const i = free.findIndex((a) => a.date === p.date && a.g === p.g);
+      return i >= 0 && free.splice(i, 1).length > 0;
+    },
+    open = handLog.filter((p) => p.date > now() || twin(p));
+  acts = [...gActs, ...handLog.filter((p) => !open.includes(p)).map((p) => ({ ...p, kcal: 0, time: '', hand: true }))];
+  plans = open;
 }
 (async () => {
   sample = await claude.use('sample');
