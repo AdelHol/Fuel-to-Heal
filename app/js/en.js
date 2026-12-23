@@ -1035,6 +1035,8 @@ const EN_FOOD = {
 };
 Object.assign(EN, EN_FOOD);
 Object.assign(EN, {
+  'Najednou jde zapsat nejvýš 5 000 g.': 'You can log at most 5,000 g at once.',
+  'Zkontroluj počet.': 'Check the number.',
   Snídaně: 'Breakfast',
   'Dopolední svačina': 'Morning snack',
   Oběd: 'Lunch',

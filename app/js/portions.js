@@ -62,7 +62,19 @@ const CHOD = {
 };
 const clock = (t) => String(t.getHours()).padStart(2, '0') + ':' + String(t.getMinutes()).padStart(2, '0'),
   chodAt = (h) =>
-    h < '10:00' ? 'b' : h < '11:30' ? 's1' : h < '14:30' ? 'l' : h < '17:30' ? 's2' : h < '21:00' ? 'd' : 's3';
+    h < '04:00'
+      ? 's3'
+      : h < '10:00'
+        ? 'b'
+        : h < '11:30'
+          ? 's1'
+          : h < '14:30'
+            ? 'l'
+            : h < '17:30'
+              ? 's2'
+              : h < '21:00'
+                ? 'd'
+                : 's3';
 for (const [id, none] of [
   ['p_meal', ''],
   ['e_meal', '<option value="">Nezařazeno</option>'],

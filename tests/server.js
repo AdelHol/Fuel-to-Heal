@@ -195,6 +195,23 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     );
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
 
+    // Zápis s desetinnými čísly jde upravit, změní se jen čas a chod.
+    await p.click('#res li');
+    await p.selectOption('#p_unit', 'g');
+    await p.fill('#p_n', '64.5');
+    await p.fill('#p_time', '02:00');
+    assert.equal(await p.inputValue('#p_meal'), 's3');
+    await p.click('#pf .main');
+    await p.locator('#logged li', { hasText: '02:00' }).locator('[data-e]').click();
+    await p.selectOption('#e_meal', 'd');
+    await p.fill('#e_time', '19:15');
+    await p.click('#edf .main');
+    await p.waitForFunction(() => /Večeře.*19:15, 6[45] g/.test(document.querySelector('#logged').textContent));
+    await p.click('#res li');
+    await p.fill('#p_n', '900');
+    await p.click('#pf .main');
+    assert.match(await p.textContent('#p_per'), /nejvýš 5 000 g/);
+    await p.click('#pd [data-x]');
     // Velké databáze: nález se zapíše, uloží mezi vlastní potraviny a příště se najde rovnou.
     assert.match(await p.textContent('#res'), /Rohlík/);
     await p.fill('#q', 'ovesny napoj zkusebni');

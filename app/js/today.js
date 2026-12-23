@@ -90,6 +90,7 @@ function openEd(m) {
   edit = m;
   $('e_name').value = shownName(m.name);
   $('e_meal').value = CHOD[m.meal] ? m.meal : '';
+  $('e_time').value = m.at ? clock(new Date(m.at)) : '';
   $('e_g').value = r1(m.g);
   $('e_g').parentElement.hidden = !m.g;
   ef.forEach((k) => ($('e_' + k).value = r1(m[k])));
@@ -106,6 +107,8 @@ $('edf').onsubmit = async (ev) => {
   if (v.name === shownName(edit.name)) v.name = edit.name;
   ef.forEach((k) => (v[k] = MK.includes(k) ? nn($('e_' + k).value) : num($('e_' + k).value)));
   v.meal = $('e_meal').value;
+  const h = $('e_time').value;
+  if (h && (!edit.at || h !== clock(new Date(edit.at)))) v.at = atTime(edit.date, h);
   if (edit.g) v.g = num($('e_g').value) || edit.g;
   if (await put('meals', edit.id, { ...strip(edit), ...v })) $('ed').close();
 };

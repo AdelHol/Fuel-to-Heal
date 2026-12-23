@@ -829,7 +829,15 @@ li.chod span {
 .lines select {
   padding-inline: 8px;
 }
-#p_unit {
+#p_unit,
+#p_meal,
+#e_meal {
   font-size: 15px;
   letter-spacing: -0.8px;
+}
+li.chod {
+  flex-wrap: nowrap;
+}
+#edf .form {
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }

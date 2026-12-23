@@ -15,7 +15,8 @@ async function addMeals(items, src, d) {
         ...Object.fromEntries(MK.map((k) => [k, nn(x[k])])),
         g: nn(x.g),
         src,
-        ...(x.meal ? { meal: x.meal } : {}),
+        // Popis, fotka a návrhy dostanou chod podle času zápisu, převzatý jídelníček čas nezná.
+        ...(x.meal || src !== 'kt' ? { meal: x.meal || chodAt(clock(new Date())) } : {}),
         at: x.at ?? Date.now() + i,
       }))
     ) {
@@ -179,7 +180,8 @@ $('pf').onsubmit = async (ev) => {
   ev.preventDefault();
   const g = pGrams();
   if (!(g > 0)) return;
-  const o = { ...scale(pick, Math.min(5000, g)), meal: $('p_meal').value, at: atTime(day, $('p_time').value) };
+  if (g > 5000) return void ($('p_per').textContent = 'Najednou jde zapsat nejvýš 5 000 g. Zkontroluj počet.');
+  const o = { ...scale(pick, g), meal: $('p_meal').value, at: atTime(day, $('p_time').value) };
   if (pick.brand) o.name += ', ' + pick.brand;
   if (await addMeals([o], 'db', day)) {
     // Nález z velké databáze se uloží mezi vlastní potraviny, příště se najde hned a i bez internetu.
