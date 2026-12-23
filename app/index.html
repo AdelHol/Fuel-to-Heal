@@ -53,6 +53,7 @@
  <div class="card"><h2>Délka cyklů</h2><div id="lens"></div>
   <h2 style="margin-top:24px">Záznamy</h2><form id="cyf" class="form"><label>Začátek<input id="cya" type="date" required></label><label>Konec, nepovinné<input id="cyb" type="date"></label><button>Uložit</button></form><ul id="cyl" style="margin-top:12px"></ul>
   <p class="note" style="margin-top:12px">Aplikace nepředpovídá plodné dny a neslouží jako antikoncepce.</p></div></div>
+<div class="card" style="margin-top:20px"><h2>Složení těla</h2><div id="ibnow"></div><ul id="iblist"></ul><div class="row"><button id="ibadd">Přidat InBody</button></div></div>
 </div></section>
 <section class="band" id="vyvoj" hidden><div class="in"><div class="card"><h2>Pokrytí výdeje za 14 dní</h2><p id="hist"></p><div class="days" id="days"></div>
 <p class="note" style="margin-top:14px">Nízký sloupec může znamenat i nedopsaný den. Klepnutím den otevřeš.</p>
@@ -67,12 +68,13 @@
 <li><span><b>Kalorické tabulky</b><small>Automatické stahování jejich podmínky zakazují. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
 <li><span><b>Počasí</b><small id="wxsrc">Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
 </ul><div class="row"><button type="button" data-x>Zavřít</button></div></dialog>
-<dialog id="setd"><form id="setf" method="dialog"><h2>Nastavení</h2><div class="form">
+<dialog id="setd"><form id="setf" method="dialog"><h2>Nastavení</h2><p class="note" id="s_msg" role="status">Vyplň údaje ručně, nebo nahraj fotku celého výsledku InBody a čísla se doplní.</p><div class="row" style="margin-bottom:14px"><label class="btn">Načíst InBody z fotky<input id="ibshot" type="file" accept="image/*" class="fi" multiple></label></div><div class="form">
 <label>Váha, kg<input id="s_w" type="number" min="30" max="200" step="any" required></label><label>Výška, cm<input id="s_h" type="number" min="120" max="220" required></label><label>Věk<input id="s_a" type="number" min="14" max="100" required></label>
 <label>Pohlaví pro výpočet<select id="s_s" required><option value="">Vyber</option><option value="f">Žena</option><option value="m">Muž</option></select></label>
 <label>Tělesný tuk, %<input id="s_bf" type="number" min="5" max="60" step="any" placeholder="nepovinné"></label>
 <label>Den mimo trénink<select id="s_n"><option value="1.4">Většinou sedím</option><option value="1.5" selected>Dost chodím</option><option value="1.65">Celý den na nohou</option></select></label>
 <label>Základ od odborníka, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné, bez tréninku"></label></div>
+<details id="ibmore"><summary>Celé měření InBody, nepovinné</summary><div class="form" id="ibform"></div></details>
 <div class="row"><button class="main" type="submit">Uložit</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 
 <dialog id="ed"><form id="edf" method="dialog"><h2>Jídlo</h2><label>Název<input id="e_name" required maxlength="160"></label><div class="form" style="margin-top:12px">
@@ -92,6 +94,7 @@
 <script src="js/kt.js"></script>
 <script src="js/training.js"></script>
 <script src="js/body.js"></script>
+<script src="js/inbody.js"></script>
 <script src="js/trend.js"></script>
 <script src="js/garmin.js"></script>
 <script src="js/main.js"></script>

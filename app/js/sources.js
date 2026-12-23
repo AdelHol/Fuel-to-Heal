@@ -46,6 +46,10 @@
     });
   }, bad);
   sub('meals', (v) => (meals = v));
+  db.collection(col('body')).onSnapshot((s) => {
+    bodies = s.docs.map((x) => x.data()).filter((x) => isD(x.date));
+    draw();
+  }, bad);
   db.collection(col('cycle')).onSnapshot((s) => {
     cyc = s.docs.map((x) => x.data()).filter((x) => isD(x.date));
     cyKnown = true;

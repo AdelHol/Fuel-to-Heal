@@ -29,6 +29,7 @@ function draw() {
   drawToday();
   drawTraining();
   drawBody();
+  drawInbody();
   drawTrend();
 }
 function show(x) {
@@ -48,6 +49,7 @@ const route = () => {
 addEventListener('hashchange', route);
 function openSet() {
   if (set) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
+  ibReset();
   $('setd').showModal();
 }
 $('openlinks').onclick = () => $('links').showModal();
@@ -56,7 +58,9 @@ $('setf').onsubmit = async (ev) => {
   ev.preventDefault();
   const v = { s: $('s_s').value };
   for (const k of ['w', 'h', 'a', 'bf', 'n', 'b']) v[k] = num($('s_' + k).value);
-  if (await put('settings', 'main', v)) $('setd').close();
+  const m = ibRead(v);
+  if (m === false) return;
+  if ((await put('settings', 'main', v)) && (!m || (await put('body', m.date, m)))) $('setd').close();
 };
 $('prev').onclick = () => {
   day = shift(day, -1);
@@ -92,6 +96,10 @@ document.addEventListener('click', async (ev) => {
     const x = cyc.find((c) => c.date === D.cd);
     if (x && (await del('cycle', D.cd)))
       toast('Smazáno.', () => put('cycle', x.date, { date: x.date, end: x.end || null }));
+  }
+  if (D.ib) {
+    const x = bodies.find((m) => m.date === D.ib);
+    if (x && (await del('body', D.ib))) toast('Smazáno.', () => put('body', x.date, x));
   }
   if ('x' in D) b.closest('dialog').close();
   if (D.e) openEd(meals.find((m) => m.id === D.e));

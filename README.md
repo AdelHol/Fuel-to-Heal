@@ -44,6 +44,7 @@ Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kal
 
 **Na claude.ai** jako artifact: uložená data (`db`), Garmin přes konektor Running Workout (`mcp`) a Claude (`sample`) poskytuje claude.ai přes `claude.use(...)`. Ve vlastní verzi stejné rozhraní nabízí `app/js/local.js`.
 
+- `app/js/inbody.js`: měření InBody z fotky nebo ručně, historie v záložce Tělo
 - `server/server.js`: stránka, ukládání dat a klíče
 - `server/garmin.js`: Garmin Personal API
 - `server/claude.js`: čtení fotek a textů přes Claude Code
