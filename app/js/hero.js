@@ -45,7 +45,7 @@ function onCourse(mode, share, food, alk) {
     bar(440, mini(food), 411, 6, FOOD_C) +
     (alk ? bar(mini(food), mini(share), 411, 6, ALK_C) : '') +
     `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
-  return [600, mode === 'fly' ? 150 : ROAD_Y + 6];
+  return mode === 'fly' ? [728, 210] : [600, ROAD_Y + 6];
 }
 function paintHero({ kcal, alk, need, isNow }) {
   const mode = heroMode(kcal, need, isNow),
@@ -146,9 +146,10 @@ function drawHero(jump) {
   $('of').textContent = t
     ? `${sim ? 'Simulace: ' : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' && sc.km ? `, ${(sc.km * Math.min(1, kcal / need)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km` : ''}`
     : '';
-  $('alk').hidden = !(t && alk > 0);
-  $('alk').textContent =
-    `Z toho ${nf(alk)} kcal je z alkoholu. Energii mají, ale svaly ani regeneraci nenakrmí, tak doplň i jídlo.`;
+  // V simulaci má řádek místo pořád, aby obrázek neposkočil.
+  $('alk').hidden = !(t && (alk > 0 || sim));
+  $('alk').style.visibility = alk > 0 ? '' : 'hidden';
+  $('alk').textContent = `Z alkoholu ${nf(alk)} kcal, doplň i jídlo`;
   $('simopen').hidden = !t;
   $('simbox').hidden = !sim;
   document.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.sc === scene));

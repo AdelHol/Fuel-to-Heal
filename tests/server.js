@@ -316,12 +316,23 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     }
     assert.match(await p.textContent('#sub'), /letíš/);
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-den.png') });
-    // Každý den jeden sport, po pěti dnech znovu první.
-    const order = await p.evaluate(() => [0, 1, 2, 3, 4, 5].map((n) => sceneOf(shift(now(), n))));
-    assert.equal(new Set(order.slice(0, 5)).size, 5);
-    assert.equal(order[5], order[0]);
+    // Denně se střídá hora a maraton, ostatní sporty se zkouší bez výběru.
+    const order = await p.evaluate(() => [0, 1, 2, 3].map((n) => sceneOf(shift(now(), n))));
+    assert.deepEqual([...order].sort(), [0, 0, 1, 1]);
+    assert(order[0] !== order[1] && order[0] === order[2]);
+    await p.click('[data-sc="1"]');
+    assert.equal(await p.getAttribute('[data-sc="1"]', 'aria-pressed'), 'true');
+    for (const alk of [0, 500]) {
+      await slide('simalk', alk);
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.screenshot({ path: path.join(os.tmpdir(), `v-maraton-${alk}.png`), fullPage: true });
+    }
+    await slide('simalk', 0);
     for (const i of [0, 1, 2, 3, 4]) {
-      await p.click(`[data-sc="${i}"]`);
+      await p.evaluate((n) => {
+        sim.scene = n;
+        drawHero(true);
+      }, i);
       for (const [width, height] of [
         [1200, 900],
         [390, 844],

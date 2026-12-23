@@ -491,14 +491,14 @@ td:last-child {
   /* Záložky mají dvě řady, hora se posune nad ně, aby byl tábor vidět. */
   .hero:not(.small) {
     background:
-      linear-gradient(#234a2d, #234a2d) bottom / 100% 88px no-repeat,
+      linear-gradient(#234a2d, #234a2d) bottom / 100% 108px no-repeat,
       linear-gradient(#13233f, #234a78 52%, #6ba7cb 88%);
   }
   .hero:not(.small) #plate {
-    bottom: 84px;
+    bottom: 104px;
   }
   .hero:not(.small) #sum {
-    padding-bottom: 456px;
+    padding-bottom: 476px;
   }
   .tabs {
     display: grid;

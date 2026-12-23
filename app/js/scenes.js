@@ -1,4 +1,4 @@
-// Motivy dne: každý den jeden sport. Hora je vidět celá, ostatní tratě ubíhají ze strany.
+// Motivy dne: jeden den, jeden sport, viz ROTATION. Hora je vidět celá, ostatní tratě ubíhají ze strany.
 const TRACK = 2400,
   ROAD_Y = 346;
 const WING =
@@ -36,9 +36,9 @@ const label = (x, y, t, c = '#13233f', s = 20) =>
 const START = `<path d="M127 ${ROAD_Y - 92}h6v96h-6z" fill="#f4f9fc"/><path d="M90 ${ROAD_Y - 96}h80v30h-80z" fill="#ffd95a"/>${label(130, ROAD_Y - 75, 'START')}`;
 // Cílová brána, pruh zezelená po doplnění celého výdeje.
 const GATE = `<path d="M${TRACK - 92} ${ROAD_Y - 186}h10v190h-10zM${TRACK + 82} ${ROAD_Y - 186}h10v190h-10z" fill="#f4f9fc"/><path id="h_flag" d="M${TRACK - 92} ${ROAD_Y - 192}h184v34h-184z"/>${label(TRACK, ROAD_Y - 167, 'CÍL', '#13233f', 28)}${[...Array(46)].map((_, i) => `<path d="M${TRACK - 92 + (i % 23) * 8} ${ROAD_Y - 158 + (i > 22 ? 8 : 0)}h8v8h-8z" fill="${i % 2 ? '#f4f9fc' : '#13233f'}"/>`).join('')}`;
-// Cedule s ujetou vzdáleností po čtvrtinách trati, nad hlavou panáčka.
-const posts = (km, h) =>
-  [0.25, 0.5, 0.75]
+// Cedule s ujetou vzdáleností, obvykle po čtvrtinách trati, nad hlavou panáčka.
+const posts = (km, h, at = [0.25, 0.5, 0.75]) =>
+  at
     .map((q) => {
       const x = q * TRACK;
       return `<path d="M${x - 3} ${ROAD_Y - h}h6v${h - 6}h-6z" fill="#f4f9fc"/><path d="M${x - 44} ${ROAD_Y - h - 28}h88v28h-88z" fill="#f4f9fc"/>${label(x, ROAD_Y - h - 8, (q * km).toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km')}`;
@@ -81,10 +81,11 @@ const SCENES = [
     say: { camp: 'je v táboře pod horou', climb: 'stoupá na horu', goal: 'stojí na vrcholu', fly: 'letí nad horou' },
   },
   {
-    name: 'Běh',
+    name: 'Maraton',
     km: 42.2,
+    marks: [10, 20, 30, 40].map((k) => k / 42.2),
     film: (a) => film(RUN, 4, a, 'foot'),
-    say: { camp: 'čeká na startu běhu', climb: 'běží závod', goal: 'doběhl do cíle', fly: 'letí nad cílem' },
+    say: { camp: 'čeká na startu maratonu', climb: 'běží maraton', goal: 'doběhl do cíle', fly: 'letí nad cílem' },
     far: () => every(-100, 1700, 150, (x, i) => tri(x, 210 + (i % 3) * 14, 170, 90, '#5585ad')),
     mid: () => every(-100, 2300, 84, house) + band(288, 60, '#4d8050'),
     near: () =>
@@ -166,8 +167,9 @@ for (const s of SCENES) {
   s.legs = s.trail.slice(1).map((q, i) => Math.hypot(q[0] - s.trail[i][0], q[1] - s.trail[i][1]));
   s.len = s.legs.reduce((a, b) => a + b);
 }
-// Každý den má svůj motiv, při návratu na stejný den zůstane stejný.
-const sceneOf = (k) => ((gapd('2026-12-23', k) % SCENES.length) + SCENES.length) % SCENES.length;
+// Motivy v denním střídání, zatím hora a maraton. Všechny sporty: [0, 1, 2, 3, 4].
+const ROTATION = [0, 1],
+  sceneOf = (k) => ROTATION[((gapd('2026-12-23', k) % ROTATION.length) + ROTATION.length) % ROTATION.length];
 const FIG = '<g id="h_fig" shape-rendering="crispEdges"><g id="h_move"></g></g>';
 function mountain(s) {
   return `<g class="mt">${SKY}
@@ -177,7 +179,7 @@ function mountain(s) {
  <g class="mt"><g shape-rendering="crispEdges"><path d="M598 34h4v48h-4z" fill="#f4f9fc"/><path id="h_flag" d="M602 34h34v8h-8v8h8v8h-34z"/></g><g id="h_camp" transform="translate(520 404)">${CAMP}</g>${FIG}</g>`;
 }
 function course(s) {
-  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.post || 122)}${GATE}</g><g id="h_path"></g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
+  return `${GROUND}<g class="mt">${SKY}<g id="w_far">${s.far()}</g><g id="w_mid">${s.mid()}</g><g id="w_near">${s.near()}<g shape-rendering="crispEdges">${START}${posts(s.km, s.post || 122, s.marks)}${GATE}</g><g id="h_path"></g><g id="h_camp" transform="translate(-160 ${ROAD_Y + 2})">${CAMP}</g></g>${FIG}
  <path d="M0 398H1200V430H0z" fill="#234a2d"/><g id="h_mini"></g></g>`;
 }
 const scenery = (i) => (SCENES[i].trail ? mountain(SCENES[i]) : course(SCENES[i]));
