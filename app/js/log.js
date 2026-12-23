@@ -52,13 +52,7 @@ async function est(input, opts, src) {
       $(src === 'kt' ? 'kttext' : 'food').value = '';
     } else say('Zápis se neuložil.');
   } catch (e) {
-    say(
-      e?.code === 'rate_limited'
-        ? 'Teď je moc požadavků, zkus to za chvíli.'
-        : e?.code === 'claude_login'
-          ? 'Claude Code v tomto počítači není přihlášený. Spusť v Terminálu claude a přihlas se.'
-          : 'Odhad se nepovedl. Zkus to znovu nebo potravinu najdi v seznamu.',
-    );
+    say(why(e, 'Odhad se nepovedl. Zkus to znovu nebo potravinu najdi v seznamu.'));
   }
   busy = false;
   $('addtext').disabled = $('ktadd').disabled = false;
@@ -88,7 +82,7 @@ $('photo').onchange = async (ev) => {
       'photo',
     );
   } catch (e) {
-    say('Fotku se nepodařilo otevřít.');
+    say(why(e, 'Fotku se nepodařilo otevřít.'));
   }
 };
 const foodRow = (x, i) =>
@@ -217,7 +211,7 @@ $('etik').onchange = async (ev) => {
       }
     m(n ? 'Opsáno. Porovnej čísla s obalem a ulož.' : 'Tabulku jsem na fotce nepřečetla. Zkus ji vyfotit zblízka.');
   } catch (e) {
-    m('Čtení se nepovedlo, zkus to znovu nebo čísla opiš.');
+    m(why(e, 'Čtení se nepovedlo, zkus to znovu nebo čísla opiš.'));
   }
 };
 const script = (u) =>

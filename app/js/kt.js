@@ -39,6 +39,6 @@ $('shot').onchange = async (ev) => {
       'kt',
     );
   } catch (e) {
-    say('Snímek se nepodařilo otevřít.');
+    say(why(e, 'Snímek se nepodařilo otevřít.'));
   }
 };

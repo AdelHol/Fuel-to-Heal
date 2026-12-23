@@ -137,19 +137,48 @@ async function del(c, id) {
 }
 const nn = (v) => (v == null || v === '' ? null : num(v));
 const strip = ({ id, ...v }) => v;
-const small = (f) =>
-  new Promise((ok, no) => {
-    const u = URL.createObjectURL(f),
-      i = new Image();
-    i.onload = () => {
-      const s = Math.min(1, 2000 / Math.max(i.width, i.height)),
-        c = document.createElement('canvas');
-      c.width = i.width * s;
-      c.height = i.height * s;
-      c.getContext('2d').drawImage(i, 0, 0, c.width, c.height);
-      URL.revokeObjectURL(u);
-      c.toBlob((b) => (b ? ok(b) : no()), 'image/jpeg', 0.88);
-    };
-    i.onerror = no;
-    i.src = u;
-  });
+// Načte obrázek ze souboru. Když ho jeden způsob neotevře, zkusí druhý.
+const picture = (f) =>
+  createImageBitmap(f).catch(
+    () =>
+      new Promise((ok, no) => {
+        const u = URL.createObjectURL(f),
+          i = new Image();
+        i.onload = () => (URL.revokeObjectURL(u), ok(i));
+        i.onerror = () => (URL.revokeObjectURL(u), no({ code: 'image_rejected' }));
+        i.src = u;
+      }),
+  );
+const crop = (i, y, h, max) => {
+  const s = Math.min(1, max / Math.max(i.width, h)),
+    c = document.createElement('canvas');
+  c.width = Math.round(i.width * s);
+  c.height = Math.round(h * s);
+  c.getContext('2d').drawImage(i, 0, y, i.width, h, 0, 0, c.width, c.height);
+  return new Promise((ok, no) => c.toBlob((b) => (b ? ok(b) : no({ code: 'image_rejected' })), 'image/jpeg', 0.88));
+};
+const small = async (f) => {
+  const i = await picture(f);
+  return crop(i, 0, i.height, 2000);
+};
+// List na výšku rozdělí na dvě překrývající se půlky, aby drobná čísla zůstala po zmenšení čitelná.
+const halves = async (f) => {
+  const i = await picture(f);
+  if (i.height < i.width * 1.2 || i.height < 1200) return [await crop(i, 0, i.height, 2000)];
+  const h = Math.round(i.height * 0.55);
+  return [await crop(i, 0, h, 1600), await crop(i, i.height - h, h, 1600)];
+};
+// Srozumitelný důvod, proč Claude obrázek nebo text nepřečetl.
+const WHY = {
+  claude_login:
+    'Claude na tomto počítači není přihlášený. Otevři Terminál, spusť claude auth login, přihlas se a nahraj soubor znovu.',
+  claude_missing: 'V tomto počítači není Claude Code, bez něj soubory přečíst nejde.',
+  not_granted: 'Aplikace nemá povolené použít Claude. Obnov stránku a při dotazu klepni na Povolit.',
+  sampling_disabled: 'Claude teď není pro tvůj účet dostupný.',
+  images_unavailable: 'V tomhle okně nejde poslat obrázek. Otevři aplikaci v prohlížeči na claude.ai.',
+  image_rejected:
+    'Obrázek se nepodařilo otevřít. Může to být fotka z iPhonu ve formátu HEIC, i když se jmenuje .jpg. Udělej jejího zobrazení snímek obrazovky, nebo ji v Náhledu vyexportuj jako JPEG.',
+  rate_limited: 'Teď je moc požadavků nebo máš vyčerpaný limit Claude. Zkus to později.',
+  session_expired: 'Přihlášení vypršelo. Obnov stránku a přihlas se.',
+};
+const why = (e, or) => (Object.hasOwn(WHY, e?.code) ? WHY[e.code] : or + (e?.code ? ` (kód ${e.code})` : ''));

@@ -172,7 +172,7 @@ $('cyshot').onchange = async (ev) => {
         for (const d of ids) await del('cycle', d);
       });
   } catch (e) {
-    m('Snímek se nepodařilo přečíst. Zkus to znovu, nebo data zapiš ručně.');
+    m(why(e, 'Snímek se nepodařilo přečíst. Zkus to znovu, nebo data zapiš ručně.'));
   }
 };
 $('painf').onsubmit = (ev) => {

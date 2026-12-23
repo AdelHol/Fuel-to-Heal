@@ -203,6 +203,28 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('[data-b=inbody]');
     await p.setInputFiles('#ibshot', { name: 'x.docx', mimeType: 'application/msword', buffer: Buffer.from('x') });
     await ibSays('neumím');
+    // JPG bez typu, dlouhý list se pošle ve dvou částech; nečitelný obrázek a nepřihlášený Claude mají vlastní hlášku.
+    const jpg = await p.evaluate(async () => {
+      const c = document.createElement('canvas');
+      c.width = 1640;
+      c.height = 2310;
+      return c.toDataURL('image/jpeg').split(',')[1];
+    });
+    await p.evaluate(() => {
+      window.realAsk = sample;
+      sample = {
+        json: async (q, o) => {
+          window.sent = o.images.length;
+          throw { code: 'claude_login' };
+        },
+      };
+    });
+    await p.setInputFiles('#ibshot', { name: 'InBody.JPG', mimeType: '', buffer: Buffer.from(jpg, 'base64') });
+    await ibSays('claude auth login');
+    assert.equal(await p.evaluate(() => window.sent), 2);
+    await p.setInputFiles('#ibshot', { name: 'foto.jpg', mimeType: 'image/jpeg', buffer: Buffer.from('ftypheic') });
+    await ibSays('HEIC');
+    await p.evaluate(() => (sample = window.realAsk));
     const csv = Buffer.from('date,Weight(kg)\n20260115,61.5'),
       files = [
         { name: 'InBody.csv', mimeType: 'text/csv', buffer: csv },

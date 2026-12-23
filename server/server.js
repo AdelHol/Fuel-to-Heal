@@ -137,6 +137,7 @@ const server = http.createServer(async (q, r) => {
   } catch (e) {
     const code = e instanceof garmin.GarminError || e instanceof claude.ClaudeError ? e.code : 'error';
     if (code === 'error' && !e.status) console.error(e);
+    else if (code !== 'error') console.error(`${q.method} ${q.url.split('?')[0]}: ${code}`);
     if (!r.headersSent) r.writeHead(e.status || 502, { 'content-type': 'application/json' });
     r.end(JSON.stringify({ code }));
   }
