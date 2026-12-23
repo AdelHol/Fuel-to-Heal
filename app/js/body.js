@@ -59,11 +59,15 @@ function drawCycle() {
     [...Array(sp)]
       .map(
         (_, i) =>
-          `<rect x="${150 - sz / 2}" y="${28 - sz / 2}" width="${sz}" height="${sz}" transform="rotate(${(i / sp) * 360} 150 150)" fill="${!last || i >= n ? 'var(--track)' : i < bl ? 'var(--p)' : i === n - 1 ? 'var(--c)' : '#8d5068'}"/>`,
+          `<rect x="${150 - sz / 2}" y="${28 - sz / 2}" width="${sz}" height="${sz}" transform="rotate(${(i / sp) * 360} 150 150)" fill="${!last || i >= n ? 'var(--track)' : i < bl ? 'var(--p)' : i === n - 1 ? 'var(--c)' : 'var(--oldp)'}"/>`,
       )
       .join('') +
     `<g text-anchor="middle" fill="var(--ink)" font-family="Courier Prime,Courier New,monospace" font-size="18"><text x="150" y="166" font-size="${last ? 64 : 24}">${last ? n + '.' : 'Bez záznamu'}</text>${last ? '<text x="150" y="194">den cyklu</text>' : ''}</g>`;
   $('ring').setAttribute('aria-label', last ? n + '. den cyklu' : 'Zatím bez záznamu');
+  const len = (x) => `<b style="white-space:nowrap">${x} ${dny(x)}</b>`;
+  $('cyfacts').innerHTML = last
+    ? `<span>Od začátku poslední menstruace (${dm(last.date)})</span> ${len(n - 1)}<br><span>Poslední celý cyklus</span> ${ls.length ? len(ls[0].n) : '<span>zatím neznám, potřebuju dva začátky</span>'}`
+    : '';
   $('cymsg').textContent = !last
     ? 'Zapiš začátek poslední menstruace. Pravidelný cyklus je u RED-S jedním z hlavních znaků, že tělo má dost energie.'
     : hc

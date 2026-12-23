@@ -5,9 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<script src="js/theme.js"></script>
 </head><body>
 <section class="band hero" id="hero"><svg id="plate" viewBox="0 0 1200 430" preserveAspectRatio="xMidYMax slice" role="img"></svg><div class="in">
- <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Moje údaje</button><button id="lang" translate="no">EN</button></div></div>
+ <div class="top"><h1 id="title">Dnes</h1><div class="nav"><span class="nav" id="daynav"><button id="prev" aria-label="Předchozí den">‹</button><button id="today">Dnes</button><button id="next" aria-label="Další den">›</button></span><button id="openlinks">Propojení</button><button id="openset">Moje údaje</button><button id="opentheme">Barvy</button><button id="lang" translate="no">EN</button></div></div>
  <div id="sum"><div id="big"></div><p id="sub"></p><p id="of"></p><p id="km" hidden></p><p id="alk" hidden></p><button id="simopen" hidden>Simulace</button></div>
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Aktivita</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="kalendar">Kalendář</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
@@ -15,7 +16,7 @@
  <div class="card" id="simbox" hidden><div class="seg" id="simsc" role="group" aria-label="Motiv"><button data-sc="0">Hora</button><button data-sc="1">Maraton</button><button data-sc="2">Kolo</button></div><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
  <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
- <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div></div>
+ <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div><div id="vitbox" hidden><h2 class="next">Vitaminy a doplňky</h2><p class="note">Přidej, co užíváš, a každý den odškrtni, co sis vzala. Započítá se k nutrientům nahoře, energii nemění.</p><ul id="vits"></ul><p id="vitwarn" role="status"></p><div class="row"><button class="main" id="vitnew">+ Přidat doplněk</button><button id="vitall" hidden>Vzít všechno</button></div></div></div>
  <div class="two" style="margin-top:20px"><div class="card"><h2>Co jsi snědla</h2><ul id="meals"></ul><div class="row"><button class="main" data-t="jidlo">Zapsat jídlo</button></div></div>
  <div class="card"><h2>Čím to doplnit</h2><ul id="tips"></ul><div class="row" data-ai><button id="ask">Navrhnout jídlo na míru</button></div><p id="advice" translate="no" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
  <div class="card" style="margin-top:20px"><h2>Z čeho se cíl skládá</h2><table id="calc"></table></div>
@@ -68,7 +69,7 @@
 <div class="card"><h2>Garmin</h2><p class="note gstat" role="status">Načítám Garmin…</p><div class="row"><button data-garmin>Připojit Garmin</button><button id="glink">Propojení</button></div><div id="gbody" style="margin-top:16px"></div></div>
 <div class="card"><h2>Regenerace</h2><div id="rec">Čekám na Garmin.</div></div></div>
 <div class="card" id="recbox" style="margin-top:20px" data-g hidden><h2>Posledních 30 dní</h2><div class="seg" id="recseg" role="group" aria-label="Graf"></div><svg id="recchart" viewBox="0 0 600 160" role="img" aria-label="Graf posledních 30 dní"></svg><p id="recsay"></p><p class="note">Klepnutím do grafu otevřeš den.</p></div>
-<div class="two" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cymsg" style="margin-inline:auto"></p>
+<div class="two" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cyfacts"></p><p id="cymsg" style="margin-inline:auto"></p>
   <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn" data-ai>Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
   <p class="note" data-ai id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
   <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="cyhc">Užívám hormonální antikoncepci</label></div>
@@ -110,6 +111,8 @@
 <label>Název<input id="n_name" required maxlength="120"></label><div class="form" style="margin-top:12px"><label>Čárový kód<input id="n_code" inputmode="numeric" maxlength="14" placeholder="nepovinné"></label><label>Energie na 100 g, kcal<input id="n_kcal" type="number" min="0" max="900" step="any" required></label><label>Sacharidy, g<input id="n_c" type="number" min="0" max="100" step="any" required></label><label>Bílkoviny, g<input id="n_p" type="number" min="0" max="100" step="any" required></label><label>Tuky, g<input id="n_f" type="number" min="0" max="100" step="any" required></label></div><details><summary>Ostatní nutrienty na 100 g, nepovinné</summary><div class="form" id="n_more"></div></details>
 <div class="row"><button class="main" type="submit">Uložit potravinu</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Vrátit zpět</button></div>
+<dialog id="themed"><h2>Barvy</h2><div class="seg" id="modes" role="group" aria-label="Vzhled"><button data-md="dark">Tmavý</button><button data-md="light">Světlý</button></div><div class="seg" id="themes" role="group" aria-label="Barva"></div><div class="row"><button data-x>Zavřít</button></div></dialog>
+<dialog id="vd"><form id="vf"><h2>Vitamin nebo doplněk</h2><p class="note">Opiš z etikety množství v jednom kusu (tabletě, kapce, odměrce).</p><label>Název<input id="v_name" required maxlength="80"></label><div class="form" style="margin-top:12px"><label>Kusů denně<input id="v_n" type="number" min="1" max="20" step="1" inputmode="numeric" value="1"></label></div><div class="form" id="v_nut" style="margin-top:12px"></div><label style="margin-top:12px">Další látky<input id="v_other" maxlength="160" placeholder="Třeba: vitamin C 100 mg, omega-3 1 g"></label><p class="note" style="margin-top:8px">Další látky se jen zapíšou, denní cíl pro ně aplikace nemá.</p><p id="v_err" role="alert"></p><div class="row"><button class="main" type="submit">Uložit</button><button type="button" data-x>Zavřít</button><button type="button" id="v_del" hidden>Smazat</button></div></form></dialog>
 <script src="js/en.js"></script>
 <script src="js/lang.js"></script>
 <script src="js/core.js"></script>
@@ -120,6 +123,7 @@
 <script src="js/scenes.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/today.js"></script>
+<script src="js/supps.js"></script>
 <script src="js/log.js"></script>
 <script src="js/online.js"></script>
 <script src="js/sets.js"></script>

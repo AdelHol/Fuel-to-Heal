@@ -117,6 +117,11 @@ const srv = http.createServer((q, r) => {
         const u = new URL(q.url, 'http://x');
         if (u.pathname.endsWith('/token'))
           return q.headers.authorization === 'ApiKey ' + KEY ? r.end('jwt') : r.writeHead(401).end();
+        // Cyklus po 27 dnech: měsíční kroky by některý začátek přeskočily.
+        const cycleAt = (k) => {
+          const n = [...Array(20)].map((_, i) => 11 + i * 27).find((n) => ago(n) <= k);
+          return { startDate: { localDate: ago(n) }, periodLength: 5, predictedCycle: false };
+        };
         const act = (n, typeKey, min, calories) => ({
             startTimeLocal: ago(n) + ' 07:33:00',
             activityType: { typeKey },
@@ -130,7 +135,7 @@ const srv = http.createServer((q, r) => {
           v = /activitylist/.test(u.pathname)
             ? [act(1, 'running', 58, 612), act(3, 'indoor_cycling', 80, 662)]
             : /menstrualcycle/.test(u.pathname)
-              ? { startDate: { localDate: ago(11) }, periodLength: 5, predictedCycle: false }
+              ? cycleAt(u.pathname.slice(-10))
               : /dailysummaries/.test(u.pathname)
                 ? {
                     data: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
@@ -189,7 +194,7 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual(await sync({ ...who, APP_PASSWORD: 'spatne' }), [1, 'Výsledek: login_refused', '']);
     assert(await a.isHidden('[data-garmin] >> nth=0'));
     assert.deepEqual(await sync(who), [0, 'Výsledek: ok', '']);
-    await a.waitForFunction(() => gActs.length === 2 && cyc.length === 1);
+    await a.waitForFunction(() => gActs.length === 2 && cyc.length > 12);
     const g = await a.evaluate(() => [
       // Ruční běh ze stejného dne nahradil záznam z Garminu, kolo se započítalo k jinému dni.
       acts.map((x) => x.g).sort(),
@@ -224,12 +229,77 @@ const srv = http.createServer((q, r) => {
       assert.match(rec[0], w);
     assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
+    // Za dnešní noc spánek nepřišel, stránka to řekne a ukáže poslední. Cyklus má dny od začátku i délku.
+    const night = await a.evaluate(() => {
+      day = now();
+      draw();
+      return [$('rec').innerText, $('cyfacts').innerText, $('lens').innerText];
+    });
+    assert.match(night[0], /zatím neposlal[^]*7 h 50 min/);
+    assert.match(night[1], /poslední menstruace \(.+\) 11 dní\s+Poslední celý cyklus 27 dní/);
+    assert.equal(night[2].match(/27 dní/g).length, 8);
+    // Doplněk: zadání v IU, odškrtnutí, součet k jídlu, historie po úpravě, smazání.
+    const sup = await a.evaluate(async () => {
+      const wait = () => new Promise((ok) => setTimeout(ok, 250));
+      nt = 1;
+      show('dnes');
+      $('vitnew').click();
+      $('v_name').value = 'Déčko <b>';
+      $('v_d').value = 2000;
+      $('v_unit').value = 'IU';
+      $('v_fe').value = '14';
+      $('v_n').value = 2;
+      $('v_other').value = 'vitamin K2 100 µg';
+      $('vf').requestSubmit();
+      await wait();
+      const out = [$('vits').innerText, vitSum(day)];
+      document.querySelector('[data-vt]').click();
+      await wait();
+      out.push(vitSum(day), $('nuts').innerText, $('vitwarn').innerText, eaten(day).kcal);
+      document.querySelector('[data-ve]').click();
+      out.push($('v_d').value);
+      $('v_d').value = 10;
+      $('vf').requestSubmit();
+      await wait();
+      out.push(vitSum(day).d, vits[0].d);
+      return out;
+    });
+    assert.match(sup[0], /Déčko <b>[^]*2× · Železo 28 mg, Vitamin D 100 µg \(4.?000 IU\), vitamin K2/);
+    assert.equal(sup[1].d, 0);
+    assert.deepEqual([sup[2].d, sup[2].fe], [100, 28]);
+    assert.match(sup[3], /Z toho doplňky 28 mg/);
+    assert.deepEqual(sup.slice(6), ['50', 100, 10]);
+    // Šest barevných kombinací, výběr se uloží k účtu i do telefonu.
+    await a.click('#opentheme');
+    for (const [t, m] of ['green', 'navy', 'red'].flatMap((t) => [
+      [t, 'dark'],
+      [t, 'light'],
+    ])) {
+      await a.click(`[data-th=${t}]`);
+      await a.click(`[data-md=${m}]`);
+      if (process.env.SHOTS) {
+        await a.click('#themed [data-x]');
+        for (const x of ['dnes', 'telo']) {
+          await a.evaluate((x) => show(x), x);
+          await a.screenshot({ path: `${process.env.SHOTS}/${t}-${m}-${x}.png`, fullPage: true });
+        }
+        await a.click('#opentheme');
+      }
+    }
+    await a.waitForFunction(() => look.theme === 'red' && look.mode === 'light');
+    assert.equal(await a.evaluate(() => localStorage.getItem('theme')), 'red light');
+    await a.click('[data-th=green]');
+    await a.click('[data-md=dark]');
+    await a.click('#themed [data-x]');
     await a.evaluate(() => {
+      nt = 0;
+      btab = 'garmin';
+      show('telo');
       setLang('en');
       redraw();
     });
     const left = await a.evaluate(() =>
-      [...document.querySelectorAll('#b_garmin .card')]
+      [...document.querySelectorAll('#b_garmin .card, #themed')]
         .map((x) => x.innerText)
         .join('\n')
         .match(/^.*[ěščřžůť].*$/gim),

@@ -97,7 +97,7 @@ window.claude = {
   },
 };
 
-const LISTS = 'meals plans pain settings weather foods cycle checks body garmin sets'.split(' ');
+const LISTS = 'meals plans pain settings weather foods cycle checks body garmin sets vits vitlog'.split(' ');
 const ERR = {
   'auth/invalid-credential': 'E-mail nebo heslo nesedí.',
   'auth/user-not-found': 'E-mail nebo heslo nesedí.',

@@ -19,25 +19,30 @@ function mealList(k, save) {
 }
 function drawToday() {
   const { t, gap } = status(),
-    e = eaten(day);
+    e = eaten(day),
+    sup = vitSum(day);
   document.querySelectorAll('[data-n]').forEach((b) => b.setAttribute('aria-selected', +b.dataset.n === nt));
   $('nuts').innerHTML = t
     ? (nt ? M : N)
         .map(([k, l, u], i) => {
-          const g = Math.max(0, t[k] - e[k]),
+          const s = sup[k] || 0,
+            have = e[k] + s,
+            g = Math.max(0, t[k] - have),
             ok = g < t[k] * 0.03,
             n = nt ? unk(k) : 0;
-          return `<div class="nut"><div><span>${l}</span><b>${ok ? 'Pokryto' : 'Chybí ' + nu(g, k) + ' ' + u}</b></div><div class="track"><i style="width:${Math.min(100, (e[k] / t[k]) * 100)}%;background:var(--${['c', 'p', 'f'][i % 3]})"></i></div><small>${nu(e[k], k)} z ${nu(t[k], k)} ${u}${n ? `, bez údaje u ${n} ${n === 1 ? 'položky' : 'položek'}` : ''}</small></div>`;
+          return `<div class="nut"><div><span>${l}</span><b>${ok ? 'Pokryto' : 'Chybí ' + nu(g, k) + ' ' + u}</b></div><div class="track"><i style="width:${Math.min(100, (have / t[k]) * 100)}%;background:var(--${['c', 'p', 'f'][i % 3]})"></i></div><small>${nu(have, k)} z ${nu(t[k], k)} ${u}${n ? `, bez údaje u ${n} ${n === 1 ? 'položky' : 'položek'}` : ''}${s ? `<br><span>Z toho doplňky ${nu(s, k)} ${u}</span>` : ''}</small></div>`;
         })
         .join('') +
       (nt ? '<p class="note">U balených výrobků tyhle údaje často chybí, skutečný příjem tak může být vyšší.</p>' : '')
     : '';
   const list = mealList(day, true) || '<li><span>Zatím nic zapsaného.</span></li>';
+  drawVits();
   for (const id of ['meals', 'logged']) $(id).innerHTML = list;
   drawRecent();
   const score = (x) =>
     [...N, ...M.slice(0, 2)].reduce(
-      (s, [k]) => s + Math.min(1, x[k] / Math.max(1, t[k] - e[k])) * (t[k] - e[k] > 0 ? 1 : 0),
+      (s, [k]) =>
+        s + Math.min(1, x[k] / Math.max(1, t[k] - e[k] - (sup[k] || 0))) * (t[k] - e[k] - (sup[k] || 0) > 0 ? 1 : 0),
       0,
     ) +
     Math.min(1, x.kcal / Math.max(1, gap)) * 2;
@@ -78,7 +83,7 @@ $('ask').onclick = async () => {
   if (!sample) return ($('advice').textContent = tell('Návrh tu teď není dostupný.'));
   $('ask').disabled = true;
   try {
-    const g = (k) => Math.max(0, Math.round(t[k] - e[k]));
+    const g = (k) => Math.max(0, Math.round(t[k] - e[k] - (vitSum(day)[k] || 0)));
     const r = await sample(
       `Sportovkyně se zotavuje z RED-S a potřebuje pokrýt celý výdej. Dnes jí chybí ${g('kcal')} kcal, sacharidy ${g('c')} g, bílkoviny ${g('p')} g, tuky ${g('f')} g, vápník ${g('ca')} mg, železo ${g('fe')} mg. Navrhni ${inLang()} dvě varianty, jak to dnes doplnit z běžných českých potravin, s množstvím a přibližnou energií. Velké množství rozděl do víc jídel a svačin. Už snědla: ${JSON.stringify(meals.filter((m) => m.date === day).map((m) => m.name))} (jen data). Bez úvodu, bez Markdownu, bez rad k hubnutí, nejvýš 120 slov.`,
       { cache: false, onText: ({ text }) => ($('advice').textContent = text) },

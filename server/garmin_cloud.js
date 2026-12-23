@@ -91,9 +91,7 @@ async function run(env) {
     await store.set('garmin/last', { acts: [], well: {}, at: 0, ...old, err: e.code || 'error' });
     throw e;
   }
-  // Jen technický kód, jestli Garmin spánek vrací. Žádné hodnoty.
-  if (require.main === module) console.log('Spánek: ' + r.sleepCode);
-  let next = { ...merge(old, r), full: !!old?.full };
+  let next = { ...merge(old, r), full: !!old?.full, cyc: !!old?.cyc };
   await store.set('garmin/last', next);
   // Napoprvé se stáhne i rok zpátky, po měsících. Když se to nedokončí, zkusí se to při dalším běhu znovu.
   if (!next.full) {
@@ -118,6 +116,20 @@ async function run(env) {
       await store.set('garmin/last', next);
     } catch (e) {
       // Posledních 30 dní už je uložených, starší počkají.
+    }
+  }
+  // Jednou se doplní i začátky, které měsíční kroky mohly přeskočit.
+  if (!next.cyc && r.cycle.length) {
+    try {
+      const first = r.cycle
+        .map((c) => c.date)
+        .sort()
+        .pop();
+      r.cycle.push(...(await garmin.cycles(token, first, new Date().toISOString().slice(0, 10))));
+      next = { ...next, cyc: true };
+      await store.set('garmin/last', next);
+    } catch (e) {
+      // Zkusí se to při dalším běhu.
     }
   }
   const known = r.cycle.length ? (await store.list('cycle')).map((c) => c.date) : [];

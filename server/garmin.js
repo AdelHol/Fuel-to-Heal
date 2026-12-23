@@ -256,7 +256,14 @@ async function sync(token, back = 0) {
       sleep = l;
       if (missing.includes('spánek')) missing.splice(missing.indexOf('spánek'), 1);
     }
-  } else codes.sleep = 'ok';
+  } else {
+    codes.sleep = 'ok';
+    // Poslední noc se v souhrnu může objevit později než v denním přehledu.
+    if (!back && !readWellness(s)[to]?.slm) {
+      const x = await part('', `/sleep-service/sleep/dailySleep?date=${to}`);
+      if (x) sleep = [s, x];
+    }
+  }
   return {
     sleepCode: codes.sleep,
     acts: readActivities(a),
@@ -268,4 +275,23 @@ async function sync(token, back = 0) {
   };
 }
 
-module.exports = { sync, getToken, GarminError, readActivities, readWellness, readCycle };
+// Začátky cyklů za rok zpátky: ptá se vždy na den před posledním známým začátkem, takže se žádný nepřeskočí.
+async function cycles(token, start, today) {
+  const h = { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    out = [];
+  let at = start;
+  for (let i = 0; i < 16; i++) {
+    const [y, m, d] = at.split('-').map(Number),
+      k = iso(new Date(y, m - 1, d - 1));
+    if (gap(k, today) > 366) break;
+    const t = await call(`/periodichealth-service/menstrualcycle/summary/${k}`, h),
+      l = readCycle(t.trim() ? JSON.parse(t) : null, k);
+    if (!l.length) break;
+    out.push(...l);
+    at = l.map((c) => c.date).sort()[0];
+  }
+  return out;
+}
+const gap = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
+
+module.exports = { cycles, sync, getToken, GarminError, readActivities, readWellness, readCycle };
