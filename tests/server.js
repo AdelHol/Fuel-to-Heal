@@ -499,6 +499,9 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
         return [$('big').textContent, $('h_end').style.display, $('h_fig').style.display];
       };
       const out = [];
+      meals = [m('Vodka', 9000, 0)];
+      const cls = balCls(balance(now()), now());
+      if (cls === 'yes') throw Error('den jen z alkoholu není pokrytý');
       meals = [m('Pivo', 2000, 160), m('Vodka', 4000, 0), m('Káva', 2, 0)];
       out.push(look());
       meals = [m('Pivo', 400, 32)];
@@ -514,7 +517,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     });
     assert.deepEqual(only, [
       ['Konec', '', 'none'],
-      ['', ''],
+      ['none', ''],
       ['none', ''],
       ['none', ''],
     ]);

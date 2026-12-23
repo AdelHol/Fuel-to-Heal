@@ -177,7 +177,7 @@ const WHY = {
   sampling_disabled: 'Claude teď není pro tvůj účet dostupný.',
   images_unavailable: 'V tomhle okně nejde poslat obrázek. Otevři aplikaci v prohlížeči na claude.ai.',
   image_rejected:
-    'Obrázek se nepodařilo otevřít. Může to být fotka z iPhonu ve formátu HEIC, i když se jmenuje .jpg. Udělej jejího zobrazení snímek obrazovky, nebo ji v Náhledu vyexportuj jako JPEG.',
+    'Obrázek se nepodařilo otevřít. Může to být fotka z iPhonu ve formátu HEIC, i když se jmenuje .jpg. Otevři ji a udělej snímek obrazovky, nebo ji v Náhledu vyexportuj jako JPEG.',
   rate_limited: 'Teď je moc požadavků nebo máš vyčerpaný limit Claude. Zkus to později.',
   session_expired: 'Přihlášení vypršelo. Obnov stránku a přihlas se.',
 };

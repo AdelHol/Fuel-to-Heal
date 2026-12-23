@@ -63,9 +63,9 @@ function paintHero({ kcal, alk, need, isNow, only }) {
     q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
   $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
-  $('h_flag').parentNode.style.display = only && sc.trail ? 'none' : '';
-  $('h_end').style.display = only ? '' : 'none';
-  if ($('h_fans')) $('h_fans').style.display = only ? 'none' : '';
+  $('h_flag').parentNode.style.display = only && full && sc.trail ? 'none' : '';
+  $('h_end').style.display = only && full ? '' : 'none';
+  if ($('h_fans')) $('h_fans').style.display = only && full ? 'none' : '';
   $('h_fig').style.display = only && full ? 'none' : '';
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;

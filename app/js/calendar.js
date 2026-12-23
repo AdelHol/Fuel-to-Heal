@@ -29,7 +29,7 @@ const openPlans = (k) => (k < now() ? [] : train(k).pl.filter((p) => !p.hit));
 const planText = (p) => `${T[p.g][0]} ${p.min} min, v plánu, asi ${nf(p.use)} kcal`;
 const okBal = (b) => b.bal > -50;
 // Dnešek ještě neskončil, záporné číslo proto není varování.
-const balCls = (b, k) => (b.bal == null ? '' : okBal(b) ? 'yes' : k === now() ? 'wait' : 'low');
+const balCls = (b, k) => (b.bal == null ? '' : okBal(b) && !onlyAlcohol(k) ? 'yes' : k === now() ? 'wait' : 'low');
 const actText = (a) =>
   `${T[a.g][0]} ${a.min} min` + (intensity(a) ? `, ${intensity(a)} intenzita (tep ${a.hr})` : ', intenzita neznámá');
 // Tabulka jednoho dne. Den bez zapsaného jídla nemá bilanci, aby nevypadal jako velký schodek.

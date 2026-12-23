@@ -13,6 +13,6 @@ function drawTrend() {
     ).join('');
   const lg = H.filter((h) => h.b && h.k !== now());
   $('hist').textContent = lg.length
-    ? `Z ${lg.length} ${lg.length === 1 ? 'zapsaného dne' : 'zapsaných dní'} jsi celý výdej pokryla ${lg.filter((h) => h.r >= 0.97).length}×.`
+    ? `Z ${lg.length} ${lg.length === 1 ? 'zapsaného dne' : 'zapsaných dní'} jsi celý výdej pokryla ${lg.filter((h) => h.r >= 0.97 && !onlyAlcohol(h.k)).length}×.`
     : 'Sloupce přibydou s prvními zapsanými dny.';
 }
