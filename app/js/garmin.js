@@ -140,6 +140,7 @@ function garminSaved(d) {
     garminAt = d.at || 0;
     gCode = d.err || '';
     garminMissing = d.missing || [];
+    cyGuess = d.guess || [];
     document.documentElement.classList.toggle('garmin', garminAt > 0);
     document.querySelector('[data-b=garmin]').textContent = garminAt ? 'Z Garminu' : 'Cyklus';
     drawGarmin();

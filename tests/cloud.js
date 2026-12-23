@@ -111,16 +111,17 @@ const srv = http.createServer((q, r) => {
     });
     assert.deepEqual(train3, [true, true, 1, 1]);
     // Garmin přes hodinový běh: stáhne data, uloží je do účtu a telefon je ukáže. Výpis nesmí prozradit nic osobního.
+    let guessed = true;
     const ago = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv'),
       KEY = 'zkusebni-klic-pro-test-123456',
       fake = http.createServer((q, r) => {
         const u = new URL(q.url, 'http://x');
         if (u.pathname.endsWith('/token'))
           return q.headers.authorization === 'ApiKey ' + KEY ? r.end('jwt') : r.writeHead(401).end();
-        // Cyklus po 27 dnech: měsíční kroky by některý začátek přeskočily.
+        // Cyklus po 27 dnech: měsíční kroky by některý začátek přeskočily. Třetí je zatím jen odhad Garminu.
         const cycleAt = (k) => {
           const n = [...Array(20)].map((_, i) => 11 + i * 27).find((n) => ago(n) <= k);
-          return { startDate: { localDate: ago(n) }, periodLength: 5, predictedCycle: false };
+          return { startDate: { localDate: ago(n) }, periodLength: 5, predictedCycle: guessed && n === 65 };
         };
         const act = (n, typeKey, min, calories) => ({
             startTimeLocal: ago(n) + ' 07:33:00',
@@ -229,15 +230,27 @@ const srv = http.createServer((q, r) => {
       assert.match(rec[0], w);
     assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
+    await a.waitForFunction(() => cyGuess.length === 1);
     // Za dnešní noc spánek nepřišel, stránka to řekne a ukáže poslední. Cyklus má dny od začátku i délku.
     const night = await a.evaluate(() => {
       day = now();
       draw();
-      return [$('rec').innerText, $('cyfacts').innerText, $('lens').innerText];
+      return [$('rec').innerText, $('cyfacts').innerText, $('lens').innerText, $('cygap').innerText];
     });
     assert.match(night[0], /zatím neposlal[^]*7 h 50 min/);
     assert.match(night[1], /poslední menstruace \(.+\) 11 dní\s+Poslední celý cyklus 27 dní/);
-    assert.equal(night[2].match(/27 dní/g).length, 8);
+    // Odhad se nezapíše, ale začátky před ním ano, a stránka na mezeru upozorní.
+    assert.equal(night[2].match(/27 dní/g).length, 7);
+    assert.match(night[2], /54 dní/);
+    assert.match(night[3], /chybí zápis\. Garmin tam má jen nepotvrzený odhad/);
+    // Po potvrzení v Garminu se začátek doplní, smazaný záznam se nevrací.
+    guessed = false;
+    const gone = ago(92);
+    await a.evaluate((d) => del('cycle', d), gone);
+    assert.deepEqual(await sync({ ...who, CYCLE_EVERY: '1' }), [0, 'Výsledek: ok', '']);
+    await a.waitForFunction((d) => cyc.some((c) => c.date === d), ago(65));
+    assert.equal(await a.evaluate((d) => cyc.some((c) => c.date === d), gone), false);
+    await a.evaluate((d) => put('cycle', d, { date: d, end: null }), gone);
     // Doplněk: zadání v IU, odškrtnutí, součet k jídlu, historie po úpravě, smazání.
     const sup = await a.evaluate(async () => {
       const wait = () => new Promise((ok) => setTimeout(ok, 250));

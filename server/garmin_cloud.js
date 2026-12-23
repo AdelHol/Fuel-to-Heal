@@ -91,7 +91,13 @@ async function run(env) {
     await store.set('garmin/last', { acts: [], well: {}, at: 0, ...old, err: e.code || 'error' });
     throw e;
   }
-  let next = { ...merge(old, r), full: !!old?.full, cyc: !!old?.cyc };
+  let next = {
+    ...merge(old, r),
+    full: !!old?.full,
+    cycAt: old?.cycAt || 0,
+    guess: old?.guess || [],
+    seen: old?.seen || [],
+  };
   await store.set('garmin/last', next);
   // Napoprvé se stáhne i rok zpátky, po měsících. Když se to nedokončí, zkusí se to při dalším běhu znovu.
   if (!next.full) {
@@ -118,26 +124,27 @@ async function run(env) {
       // Posledních 30 dní už je uložených, starší počkají.
     }
   }
-  // Jednou se doplní i začátky, které měsíční kroky mohly přeskočit.
-  if (!next.cyc && r.cycle.length) {
+  const known = (await store.list('cycle')).map((c) => c.date);
+  // Jednou denně se projdou začátky cyklů za celý rok: měsíční kroky je mohly přeskočit a v Garminu jdou doplnit i zpětně.
+  if ((r.cycle.length || known.length) && Date.now() - next.cycAt > (env.CYCLE_EVERY || 20 * 36e5)) {
     try {
-      const first = r.cycle
-        .map((c) => c.date)
-        .sort()
-        .pop();
-      r.cycle.push(...(await garmin.cycles(token, first, new Date().toISOString().slice(0, 10))));
-      next = { ...next, cyc: true };
-      await store.set('garmin/last', next);
+      const x = await garmin.cycles(token, new Date().toISOString().slice(0, 10));
+      r.cycle.push(...x.list);
+      next = { ...next, cycAt: Date.now(), guess: x.guess };
     } catch (e) {
       // Zkusí se to při dalším běhu.
     }
   }
-  const known = r.cycle.length ? (await store.list('cycle')).map((c) => c.date) : [];
-  for (const c of r.cycle)
-    if (!known.some((d) => Math.abs(new Date(d) - new Date(c.date)) < 4 * DAY)) {
+  // Co už se jednou uložilo a v aplikaci bylo smazané, to se nevrací.
+  const seen = new Set(next.seen);
+  for (const c of r.cycle) {
+    if (!seen.has(c.date) && !known.some((d) => Math.abs(new Date(d) - new Date(c.date)) < 4 * DAY)) {
       known.push(c.date);
       await store.set('cycle/' + c.date, c);
     }
+    seen.add(c.date);
+  }
+  await store.set('garmin/last', { ...next, seen: [...seen] });
   return r.missing.includes('tréninky') ? 'no_activities' : 'ok';
 }
 module.exports = { run, merge };

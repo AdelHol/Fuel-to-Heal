@@ -275,22 +275,32 @@ async function sync(token, back = 0) {
   };
 }
 
+// Začátky, které Garmin jen odhadl a uživatelka je nepotvrdila. Do záznamů nepatří.
+const readGuess = (v, today) =>
+  [...objects(v)]
+    .filter((o) => (o.predictedCycle || o.predicted) && !o.pregnancyCycle)
+    .map((o) => dayOf(o.startDate || o.cycleStartDate))
+    .filter((d) => d && d <= today);
+
 // Začátky cyklů za rok zpátky: ptá se vždy na den před posledním známým začátkem, takže se žádný nepřeskočí.
-async function cycles(token, start, today) {
+// Odhad ani prázdná odpověď hledání nekončí, za nimi můžou být další skutečné záznamy.
+async function cycles(token, today) {
   const h = { Accept: 'application/json', Authorization: `Bearer ${token}` },
-    out = [];
-  let at = start;
-  for (let i = 0; i < 16; i++) {
-    const [y, m, d] = at.split('-').map(Number),
-      k = iso(new Date(y, m - 1, d - 1));
-    if (gap(k, today) > 366) break;
+    out = [],
+    guess = new Set();
+  let k = today;
+  for (let i = 0; i < 50 && gap(k, today) <= 366; i++) {
     const t = await call(`/periodichealth-service/menstrualcycle/summary/${k}`, h),
-      l = readCycle(t.trim() ? JSON.parse(t) : null, k);
-    if (!l.length) break;
+      v = t.trim() ? JSON.parse(t) : null,
+      g = readGuess(v, k),
+      l = readCycle(v, k).filter((c) => !g.includes(c.date)),
+      from = [...g, ...l.map((c) => c.date)].sort()[0],
+      [y, m, d] = (from || k).split('-').map(Number);
     out.push(...l);
-    at = l.map((c) => c.date).sort()[0];
+    g.forEach((x) => guess.add(x));
+    k = iso(new Date(y, m - 1, d - (from ? 1 : 10)));
   }
-  return out;
+  return { list: out, guess: [...guess].sort() };
 }
 const gap = (a, b) => Math.round((new Date(b) - new Date(a)) / 864e5);
 
