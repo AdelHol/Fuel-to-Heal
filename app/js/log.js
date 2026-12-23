@@ -292,7 +292,13 @@ async function readCode(b) {
     }
   } catch (e) {}
   try {
-    if (!window.ZXing) await script('https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js');
+    if (!window.ZXing)
+      await script(
+        // Verze do telefonu má čtečku u sebe, aby nic nestahovala od cizích.
+        window.claude?.local?.phone
+          ? 'vendor/zxing.js'
+          : 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',
+      );
     const u = URL.createObjectURL(b);
     try {
       const r = await new ZXing.BrowserMultiFormatReader(

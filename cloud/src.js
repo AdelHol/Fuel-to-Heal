@@ -23,6 +23,7 @@ import {
   onSnapshot,
   query,
   where,
+  getDocs,
   waitForPendingWrites,
   terminate,
   clearIndexedDbPersistence,
@@ -70,11 +71,19 @@ const later = { code: 'later' },
     callTool: () => Promise.reject(later),
     watchTool: (_, __, ___, h) => void setTimeout(() => h({ type: 'error', error: later })),
   };
+// Open Food Facts dovolí 10 hledání za minutu, častější dotazy počkají.
+let nextFind = 0;
+const spaced = async (q) => {
+  const wait = Math.max(0, nextFind - Date.now());
+  nextFind = Date.now() + wait + 6500;
+  await new Promise((ok) => setTimeout(ok, wait));
+  return find(q);
+};
 window.claude = {
   local: {
     phone: true,
     weather: forecast,
-    foods: find,
+    foods: spaced,
     food: product,
   },
   use: async (n) => {
@@ -85,13 +94,15 @@ window.claude = {
   },
 };
 
+const LISTS = 'meals plans pain settings weather foods cycle checks body garmin sets'.split(' ');
 const ERR = {
   'auth/invalid-credential': 'E-mail nebo heslo nesedí.',
   'auth/user-not-found': 'E-mail nebo heslo nesedí.',
   'auth/wrong-password': 'E-mail nebo heslo nesedí.',
   'auth/invalid-email': 'Tohle není platný e-mail.',
   'auth/email-already-in-use': 'Účet s tímhle e-mailem už existuje, přihlas se.',
-  'auth/weak-password': 'Heslo musí mít aspoň 6 znaků.',
+  'auth/weak-password': 'Heslo musí mít aspoň 12 znaků.',
+  'auth/password-does-not-meet-requirements': 'Heslo musí mít aspoň 12 znaků.',
   'auth/network-request-failed': 'Přihlášení potřebuje internet.',
   'auth/too-many-requests': 'Moc pokusů, zkus to za chvíli.',
   'auth/admin-restricted-operation': 'Nové účty jsou vypnuté.',
@@ -120,7 +131,11 @@ function loginBox() {
     run(async (m, p) => void (await signInWithEmailAndPassword(auth, m, p)))();
   };
   $('l_new').onclick = () =>
-    $('lf').reportValidity() && run(async (m, p) => void (await createUserWithEmailAndPassword(auth, m, p)))();
+    $('lf').reportValidity() &&
+    run(async (m, p) => {
+      if (p.length < 12) throw { code: 'auth/weak-password' };
+      await createUserWithEmailAndPassword(auth, m, p);
+    })();
   $('l_lost').onclick = () =>
     $('l_mail').reportValidity() &&
     run(async (m) => {
@@ -133,7 +148,8 @@ function accountRow() {
     .querySelector('#links ul')
     .insertAdjacentHTML(
       'afterbegin',
-      '<li><span><b>Účet</b><small id="syncst"></small></span><button type="button" id="logout">Odhlásit</button></li>',
+      '<li><span><b>Účet</b><small id="syncst"></small></span><button type="button" id="logout">Odhlásit</button></li>' +
+        '<li><span><b>Záloha</b><small>Soubor se vším, co máš zapsané. Obsahuje zdravotní údaje, ulož ho na bezpečné místo.</small></span><button type="button" id="backup">Stáhnout</button></li>',
     );
   const state = async () => {
     $('syncst').textContent = navigator.onLine
@@ -147,6 +163,18 @@ function accountRow() {
   addEventListener('online', state);
   addEventListener('offline', state);
   state();
+  $('backup').onclick = async () => {
+    const out = {};
+    for (const n of LISTS)
+      (await getDocs(collection(store, `data/users/${auth.currentUser.uid}/lists/${n}`))).forEach(
+        (d) => ((out[n] ??= {})[d.id] = unpack(d)),
+      );
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: 'application/json' }));
+    a.download = `fuel-to-heal-zaloha-${new Date().toLocaleDateString('sv')}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+  };
   $('logout').onclick = async () => {
     // Odhlášení smaže kopii v telefonu, proto musí být nejdřív všechno odeslané.
     const sent = await Promise.race([

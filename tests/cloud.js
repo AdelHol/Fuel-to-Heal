@@ -27,18 +27,22 @@ const srv = http.createServer((q, r) => {
   const url = `http://127.0.0.1:${srv.address().port}/`,
     b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' }),
     errors = [],
+    blocked = [],
+    hosts = new Set(),
     device = async () => {
       const c = await b.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 }),
         p = await c.newPage();
       p.setDefaultTimeout(8000);
       p.on('pageerror', (e) => errors.push(e.message));
+      p.on('console', (m) => /Content Security Policy/.test(m.text()) && blocked.push(m.text()));
+      p.on('request', (q) => hosts.add(new URL(q.url()).host));
       await p.goto(url, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('#login[open]');
       return [c, p];
     },
     sign = async (p, button, mail) => {
       await p.fill('#l_mail', mail);
-      await p.fill('#l_pass', 'zkouska-123');
+      await p.fill('#l_pass', 'zkouska-12345');
       await p.click(button);
     },
     meal = (p, id, name) =>
@@ -63,6 +67,39 @@ const srv = http.createServer((q, r) => {
     await sign(c, '#lf .main', 'zkouska@example.com');
     await sees(c, 'Oběd z telefonu');
     await c.waitForFunction(() => mine.some((x) => x.units?.[0]?.[1] === 50));
+
+    // Název s kódem se ukáže jako text a cizí skript ani cizí server prohlížeč nepustí.
+    await meal(a, 'x1', '<img src=x onerror="window.hacked=1"><b>Pokus</b>');
+    await sees(a, '<b>Pokus</b>');
+    assert.equal(await a.evaluate(() => window.hacked), undefined);
+    assert.deepEqual(blocked, []);
+    assert.equal(
+      await a.evaluate(() => {
+        const s = document.createElement('script');
+        s.textContent = 'window.hacked=1';
+        document.body.append(s);
+        return fetch('https://example.com/', { mode: 'no-cors' }).then(
+          () => 'odesláno',
+          () => String(window.hacked || 'zakázáno'),
+        );
+      }),
+      'zakázáno',
+    );
+    await a.evaluate(() => del('meals', 'x1'));
+    // Čárový kód přečte čtečka uložená v aplikaci.
+    await a.evaluate(() => (window.BarcodeDetector = undefined));
+    assert.match(
+      await a.evaluate(async () => {
+        await script('vendor/zxing.js');
+        return typeof ZXing.BrowserMultiFormatReader;
+      }),
+      /function/,
+    );
+    // Záloha obsahuje, co je zapsané.
+    await a.click('#openlinks');
+    const [file] = await Promise.all([a.waitForEvent('download'), a.click('#backup')]);
+    assert.match(fs.readFileSync(await file.path(), 'utf8'), /Oběd z telefonu/);
+    await a.click('#links [data-x]');
 
     // Bez signálu: zápis se ukáže hned, přežije zavření aplikace a po připojení dorazí na druhé zařízení.
     await a.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true));
@@ -105,6 +142,14 @@ const srv = http.createServer((q, r) => {
       owner,
     );
     assert.equal(got, 'permission-denied');
+    // Ani bez přihlášení se k datům nikdo nedostane.
+    const bare = await fetch(
+      `http://127.0.0.1:8080/v1/projects/demo-fuel/databases/(default)/documents/${owner}/lists/meals`,
+    );
+    assert.equal(bare.status, 403);
+    // Knihovna Firestore po výpadku zkouší obrázek na www.google.com, prohlížeč ho stejně nepustí.
+    const far = [...hosts].filter((h) => !/^127\.0\.0\.1|^$|example\.com|^www\.google\.com$/.test(h));
+    assert.deepEqual(far, []);
     assert.deepEqual(errors, []);
     console.log('Cloud OK');
   } finally {

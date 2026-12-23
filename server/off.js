@@ -37,7 +37,8 @@ function clean(p) {
     ...v,
   };
 }
-const headers = { 'user-agent': 'FoodDiary/1.0' };
+// Prohlížeč vlastní user-agent poslat nemá, dotaz by kvůli němu mohl odmítnout.
+const headers = typeof window === 'undefined' ? { 'user-agent': 'FoodDiary/1.0' } : {};
 // Hledání podle názvu mezi všemi výrobky na světě, jen na vyžádání kvůli limitu 10 dotazů za minutu.
 const SEARCH = process.env.OFF_SEARCH || 'https://search.openfoodfacts.org';
 async function find(q) {

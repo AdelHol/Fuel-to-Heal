@@ -9,6 +9,7 @@
     "test:cloud": "node tests/cloud.js"
   },
   "devDependencies": {
+    "@fontsource/courier-prime": "^5.3.1",
     "@zxing/library": "0.21.3",
     "esbuild": "^0.28.2",
     "firebase": "^13.5.1",
