@@ -48,6 +48,7 @@ function drawBody() {
     : '';
   drawCycle();
 }
+let cyGuess = [];
 function drawCycle() {
   const a = [...cyc].sort((x, y) => (x.date < y.date ? 1 : -1)),
     last = a.find((x) => x.date <= now()),
@@ -107,6 +108,13 @@ function drawCycle() {
           `<li><span>${dm(x.date)}${x.end ? ' až ' + dm(x.end) : ''}</span><button data-cd="${esc(x.date)}" aria-label="Smazat ${dm(x.date)}">Smazat</button></li>`,
       )
       .join('') || '<li><span>Zatím nic zapsaného.</span></li>';
+  // Dlouhá mezera bývá zapomenutý zápis. Datum se nedoplňuje samo, i odhad z Garminu musí potvrdit uživatelka.
+  const i = a.findIndex((x, i) => a[i + 1] && gapd(a[i + 1].date, x.date) > 45),
+    g = i < 0 ? '' : cyGuess.filter((d) => gapd(a[i + 1].date, d) > 14 && gapd(d, a[i].date) > 14).map(dm)[0];
+  $('cygap').innerHTML =
+    i < 0 || hc
+      ? ''
+      : `<span>Mezi ${dm(a[i + 1].date)} a ${dm(a[i].date)} chybí zápis.</span> ${g ? `<span>Garmin tam má jen nepotvrzený odhad začátku ${g}.</span> ` : ''}<span>Jestli menstruace přišla, doplň tady její začátek.</span>`;
   $('cyhc').checked = hc;
 }
 async function addCy(date, end) {
