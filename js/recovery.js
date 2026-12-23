@@ -74,6 +74,11 @@ function drawRec() {
       .filter((k) => k < day && recOf(k, 'slm') != null)
       .sort()
       .pop(),
+    // Den bez dat nabídne poslední den, který data má.
+    lastDay = Object.keys(well)
+      .filter((k) => k < day && RECS.some(([, ...r]) => r.some(([id]) => recOf(k, id) != null)))
+      .sort()
+      .pop(),
     noSleep =
       recOf(day, 'slm') != null
         ? ''
@@ -85,7 +90,11 @@ function drawRec() {
       (HRVS[w.hrvs] ? `<p class="note"><span>HRV podle Garminu</span> <b>${HRVS[w.hrvs]}</b></p>` : '') +
       '<p class="note">Průměr je z předchozích 30 dní. Hodnoty z hodinek jsou odhad, sleduj hlavně, jak se mění proti tvému obvyklému.</p>'
     : live || garminAt
-      ? noSleep || 'Pro tento den Garmin nic neposlal.'
+      ? '<p><span>Pro tento den Garmin nic neposlal.</span>' +
+        (lastDay
+          ? ` <span>Poslední data jsou z ${dm(lastDay)}.</span> <button data-rday="${lastDay}">Ukázat ten den</button>`
+          : '') +
+        '</p>'
       : 'Čekám na Garmin.';
   drawRecChart();
 }

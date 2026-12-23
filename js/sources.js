@@ -34,7 +34,6 @@ function splitHand() {
   // Verze s vlastním přihlášením Clauda nemá, jídlo se v ní hledá, skenuje nebo píše ručně.
   if (claude.local.phone) {
     document.documentElement.classList.add('phone');
-    document.querySelector('[data-b=garmin]').textContent = 'Cyklus';
     $('planask').innerHTML =
       '<b>Co máš za sebou nebo plánuješ?</b> Započítá se hned do výdeje dne, který máš otevřený.';
     document.querySelector('.gsrc').hidden = true;

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="version" content="b74e02c183d8">
+<html lang="cs"><head><meta charset="utf-8"><meta name="version" content="7ce78d4988ff">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org https://search.openfoodfacts.org https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="icon-192.png">
@@ -56,7 +56,7 @@
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
 </div></section>
 <section class="band" id="telo" hidden><div class="in">
-<div class="seg" role="tablist"><button role="tab" data-b="hand">Ručně</button><button role="tab" data-b="inbody">InBody</button><button role="tab" data-b="garmin">Z Garminu</button></div>
+<div class="seg" role="tablist"><button role="tab" data-b="hand">Ručně</button><button role="tab" data-b="inbody">InBody</button><button role="tab" data-b="cycle">Cyklus</button><button role="tab" data-b="garmin">Zdravotní data</button></div>
 <div id="b_hand"><div class="card" id="look" style="margin-bottom:20px"><h2>Můj panáček</h2><div id="avs" role="group" aria-label="Avatar"></div><h3>Motiv</h3><div class="seg" id="scs" role="group" aria-label="Motiv"></div><button id="trylook">Vyzkoušet v simulaci</button></div><div class="two">
 <div class="card"><h2>Moje údaje</h2><p class="note" id="s_msg" role="status">Z těchto údajů a z tréninků se počítá denní cíl.</p><form id="setf"><div class="form">
 <label>Váha, kg<input id="s_w" type="number" min="30" max="200" step="any" required></label><label>Výška, cm<input id="s_h" type="number" min="120" max="220" required></label><label>Věk<input id="s_a" type="number" min="14" max="100" required></label>
@@ -73,11 +73,11 @@
 <div class="card"><h2>Nové měření</h2><p>Nahraj výsledek jako PDF, fotku, snímek obrazovky nebo CSV, nebo hodnoty opiš níže.</p><div class="row" style="margin-bottom:14px"><label class="btn main">Nahrát soubor<input id="ibshot" type="file" accept="image/*,.heic,.heif,application/pdf,.pdf,.csv,.txt,text/csv,text/plain" class="fi" multiple></label></div><p class="note" id="ib_msg" role="status"></p>
 <form id="ibf"><div class="form" id="ibform"></div><label class="check"><input type="checkbox" id="ibuse" checked>Použít váhu a tuk pro výpočet cíle</label><div class="row"><button class="main" type="submit">Uložit měření</button></div></form></div>
 <div class="card"><h2>Složení těla</h2><div id="ibnow"></div><ul id="iblist"></ul></div></div></div>
-<div id="b_garmin" hidden><div class="two" data-g>
+<div id="b_garmin" hidden><div class="two">
 <div class="card"><h2>Garmin</h2><p class="note gstat" role="status">Načítám Garmin…</p><div class="row"><button data-garmin>Připojit Garmin</button><button id="glink">Propojení</button></div><div id="gbody" style="margin-top:16px"></div></div>
-<div class="card"><h2>Regenerace</h2><div id="rec">Čekám na Garmin.</div></div></div>
-<div class="card" id="recbox" style="margin-top:20px" data-g hidden><h2>Posledních 30 dní</h2><div class="seg" id="recseg" role="group" aria-label="Graf"></div><svg id="recchart" viewBox="0 0 600 160" role="img" aria-label="Graf posledních 30 dní"></svg><p id="recsay"></p><p class="note">Klepnutím do grafu otevřeš den.</p></div>
-<div class="two cycle" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cyfacts"></p><p id="cymsg" style="margin-inline:auto"></p>
+<div class="card" data-g><h2>Zdravotní data</h2><div id="rec">Čekám na Garmin.</div></div></div>
+<div class="card" id="recbox" style="margin-top:20px" data-g hidden><h2>Posledních 30 dní</h2><div class="seg" id="recseg" role="group" aria-label="Graf"></div><svg id="recchart" viewBox="0 0 600 160" role="img" aria-label="Graf posledních 30 dní"></svg><p id="recsay"></p><p class="note">Klepnutím do grafu otevřeš den.</p></div></div>
+<div id="b_cycle" hidden><div class="two cycle"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cyfacts"></p><p id="cymsg" style="margin-inline:auto"></p>
   <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn" data-ai>Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
   <p class="note" data-ai id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
   <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="cyhc">Užívám hormonální antikoncepci</label></div>
