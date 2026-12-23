@@ -492,6 +492,20 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     });
     assert(ms < 400, `překreslení trvá ${ms} ms`);
     if (process.env.TIMES) console.log('draw', Math.round(ms), 'ms');
+    // Každý avatar jde nakreslit ve všech pózách i věku, a výběr má překlad pro každého.
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const bad = [];
+        AVATARS.forEach((v, i) => {
+          if (!EN[v.name]) bad.push(v.name);
+          for (const pose of ['stand', 'cheer', 'walk', 'run', 'bike'])
+            for (const age of [0, 1, 2, 3])
+              if (/NaN|undefined/.test(person(i, age, pose, 4))) bad.push([v.name, pose, age]);
+        });
+        return bad;
+      }),
+      [],
+    );
     await p.click('[data-av="2"]');
     await p.waitForSelector('[data-av="2"][aria-pressed=true]');
     await p.click('[data-look="2"]');
