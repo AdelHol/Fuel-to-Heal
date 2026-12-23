@@ -73,7 +73,7 @@ function headOf(v, age, x, y) {
     ...top(v.cap || hair),
     ...(v.cap ? [[5, 1, 1, 1, v.cap]] : []),
     ...face,
-    ...(v.cut ? cuts[v.cut] : age ? [[1, 2, 1, 1.5, hair]] : []),
+    ...(v.cut ? cuts[v.cut] : age ? [[0, 2, 2, 2.5, hair]] : []),
   ]);
 }
 const LEGS_STAND = [

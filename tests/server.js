@@ -378,6 +378,22 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.evaluate(() => (document.querySelector('#toast').hidden = true));
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-look.png'), fullPage: true });
     assert.deepEqual(await p.evaluate(() => [sceneOf(now()), sceneOf(shift(now(), 1)), look.av]), [2, 2, 2]);
+    // Bez vyplněných údajů jede simulace na ukázkovém cíli.
+    await p.evaluate(() => {
+      window.keep = set;
+      set = null;
+      draw();
+    });
+    await p.click('#trylook');
+    assert.match(await p.textContent('#of'), /^Ukázka: /);
+    await slide('simfood', 1200);
+    assert.equal(await mode(), 'climb');
+    await p.click('#simopen');
+    await p.evaluate(() => {
+      set = window.keep;
+      draw();
+    });
+    await p.click('.tabs [data-t=telo]');
     await p.click('#trylook');
     assert.equal(await p.getAttribute('[data-sc="2"]', 'aria-pressed'), 'true');
     await p.click('#simopen');

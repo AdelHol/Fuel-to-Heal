@@ -1,4 +1,5 @@
 // Obrázek dne: panáček postupuje k cíli podle přijaté energie. Málo energie = tábor na startu, víc než výdej = letí.
+const DEMO = 2400;
 let scene = -1;
 // Lomená čára od začátku cesty po daný podíl, poslední bod je poloha panáčka.
 function trailTo(share) {
@@ -62,7 +63,7 @@ function paintHero({ kcal, alk, need, isNow }) {
   $('h_fig').dataset.mode = mode;
   $('h_fig').dataset.age = age;
   // Nohy jsou ve 12. řádku a střed těla ve 3. sloupci sítě.
-  const k = pose === 'fly' && !sc.trail ? 0.7 : 1,
+  const k = pose !== 'fly' || sc.trail ? 1 : sc.pose === 'bike' ? 0.6 : 0.7,
     av = look.av || 0;
   $('h_fig').setAttribute('transform', `translate(${x - 3.5 * size * k} ${y - 12 * size * k}) scale(${k})`);
   const want = [scene, pose, age, av].join();
@@ -118,7 +119,9 @@ function drawHero(jump) {
     $('plate').innerHTML = scenery(at);
   }
   const sc = SCENES[scene];
-  const t = target(day),
+  // Bez vyplněných údajů běží simulace na ukázkovém cíli.
+  const own = target(day),
+    t = own || (sim ? { kcal: DEMO } : null),
     isNow = day === now(),
     need = t?.kcal || 0,
     kcal = sim ? sim.food + sim.alk : eaten(day).kcal,
@@ -141,13 +144,13 @@ function drawHero(jump) {
   $('big').textContent = big;
   $('sub').textContent = sub;
   $('of').textContent = t
-    ? `${sim ? 'Simulace: ' : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' && sc.km ? `, ${(sc.km * Math.min(1, kcal / need)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km` : ''}`
+    ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' && sc.km ? `, ${(sc.km * Math.min(1, kcal / need)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km` : ''}`
     : '';
   // V simulaci má řádek místo pořád, aby obrázek neposkočil.
   $('alk').hidden = !(t && (alk > 0 || sim));
   $('alk').style.visibility = alk > 0 ? '' : 'hidden';
   $('alk').textContent = `Z alkoholu ${nf(alk)} kcal, doplň i jídlo`;
-  $('simopen').hidden = !t;
+  $('simopen').hidden = !t && !setKnown;
   $('simbox').hidden = !sim;
   document.querySelectorAll('[data-sc]').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.sc === scene));
   $('hero').classList.toggle('small', tab !== 'dnes');
@@ -164,7 +167,7 @@ $('simopen').onclick = () => {
   else {
     const e = eaten(day).kcal,
       a = alcohol(day),
-      top = Math.ceil((target(day).kcal * 1.5) / 100) * 100;
+      top = Math.ceil(((target(day)?.kcal || DEMO) * 1.5) / 100) * 100;
     sim = { food: Math.max(0, e - a), alk: a, scene };
     $('simfood').max = Math.max(top, sim.food);
     $('simalk').max = Math.max(1000, a);
