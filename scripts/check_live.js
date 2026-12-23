@@ -41,7 +41,7 @@ const CHECKS = {
       const r = await get(
         `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/${p}?key=${key}`,
       );
-      must(r.status === 403 || r.status === 400, `${p}: stav ${r.status}`);
+      must(r.status === 403, `${p}: stav ${r.status}`);
     }
   },
   'Přihlašování odpovídá': async () => {
