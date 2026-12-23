@@ -1,5 +1,10 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  Bazál: 'Basal',
+  'Pohyb a aktivita': 'Movement and activity',
+  'Celkem snědeno': 'Eaten in total',
+  'Je tu nová verze, načíst': 'New version ready, reload',
+  'Verze aplikace': 'App version',
   'cíl dne je splněný': 'your goal for the day is met',
   'Cíl dne je splněný.': 'Your goal for the day is met.',
   'Aktivita, o 20 % níž': 'Activity, 20 % lower',
@@ -615,13 +620,11 @@ const EN = {
 };
 // Pořadí rozhoduje, konkrétnější vzory jsou výš.
 const EN_RULES = [
+  ['z {#} g', 'of {0} g'],
   ['{#} kcal z {#} podle Garminu', '{0} kcal of {1} by Garmin'],
   ['1. cíl, bazál {#} kcal: ještě {#}', 'Goal 1, basal {0} kcal: {1} to go'],
   ['1. cíl, bazál {#} kcal: chybělo {#}', 'Goal 1, basal {0} kcal: {1} missing'],
-  [
-    'Bazál {#} kcal máš, to je jen první zastávka. Teď pohyb a aktivita.',
-    'You have your basal {0} kcal, that is only the first stop. Now movement and activity.',
-  ],
+  ['Bazál {#} kcal máš, teď pohyb a aktivita', 'Basal {0} kcal done, now movement and activity'],
   ['Z toho doplňky {#} {}', 'Of that supplements {0} {1}'],
   ['nad horní hranicí {#} {} za den.', 'above the upper level of {0} {1} per day.'],
   ['Poslední je z {}:', 'The latest is from {0}:'],

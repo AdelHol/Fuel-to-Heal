@@ -1084,3 +1084,105 @@ li.chod button {
 .sw-red {
   background: linear-gradient(90deg, #2a0b12 50%, #a3243b 50%);
 }
+#newver {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  transform: translateX(-50%);
+  z-index: 5;
+}
+#newver[hidden] {
+  display: none;
+}
+/* Značka na čáře živin: vlevo bazál, vpravo pohyb a aktivita. */
+.bar {
+  position: relative;
+}
+.bar em {
+  position: absolute;
+  top: -5px;
+  bottom: -5px;
+  width: 4px;
+  margin-left: -2px;
+  background: var(--ink);
+  outline: 2px solid var(--card);
+}
+.nut .halves {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 14px;
+  font-size: 15px;
+  color: var(--soft);
+}
+.halves b {
+  font-size: 17px;
+  color: var(--ink);
+}
+/* Telefon: hlavička na jeden řádek, seznamy s malými tlačítky vedle textu, části živin vedle sebe. */
+@media (max-width: 600px) {
+  .top .nav {
+    gap: 4px;
+  }
+  .top button {
+    font-size: 13px;
+    padding: 6px 5px;
+    min-width: 28px;
+  }
+  .istoday #today {
+    display: none;
+  }
+  .small .tabs {
+    margin-top: 22px;
+  }
+  .card {
+    padding: 14px;
+  }
+  h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  .nut .halves {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .halves > span > span:first-child {
+    display: block;
+  }
+  .halves > span:last-child {
+    text-align: right;
+  }
+  li:has(> [data-e]) {
+    flex-wrap: nowrap;
+  }
+  li > [data-e],
+  li > [data-d] {
+    font-size: 0;
+    width: 44px;
+    padding: 0;
+  }
+  li > [data-e]::before,
+  li > [data-d]::before {
+    content: '✎';
+    font-size: 20px;
+  }
+  li > [data-d]::before {
+    content: '✕';
+    font-size: 17px;
+  }
+  .rec td {
+    font-size: 15px;
+    padding: 6px 0 6px 8px;
+  }
+  .rec td:first-child {
+    width: 46%;
+    padding-left: 0;
+  }
+}
+@media (max-width: 374px) {
+  .top button {
+    font-size: 12px;
+    padding: 6px 4px;
+    min-width: 24px;
+  }
+}

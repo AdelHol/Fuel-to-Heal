@@ -68,6 +68,8 @@ function paintHero({ kcal, alk, need, isNow, only, first }) {
   if (q1) {
     const [a, b] = sc.trail ? trailTo(q1).at(-1) : [q1 * TRACK, ROAD_Y - 14];
     $('h_stop').setAttribute('transform', `translate(${a} ${b})`);
+    // Na hoře vlaje doleva, aby ji panáček nezakryl.
+    $('h_stopb').setAttribute('transform', sc.trail ? 'translate(-68 0)' : '');
     $('h_stopf').setAttribute('fill', kcal >= first ? '#ffd95a' : '#f4f9fc');
     if (!sc.trail) $('h_mini').innerHTML += `<path d="M${438 + 320 * q1} 404h4v18h-4z" fill="#f4f9fc"/>`;
   }
@@ -178,7 +180,7 @@ function drawHero(jump) {
   $('step').textContent =
     kcal < first
       ? `1. cíl, bazál ${nf(first)} kcal: ${day >= now() || sim ? 'ještě' : 'chybělo'} ${nf(first - kcal)}`
-      : `Bazál ${nf(first)} kcal máš, to je jen první zastávka. Teď pohyb a aktivita.`;
+      : `Bazál ${nf(first)} kcal máš, teď pohyb a aktivita`;
   $('km').hidden = !(t && sc.km);
   $('km').textContent = sc.km
     ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString(loc(), { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString(loc())} km`

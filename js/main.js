@@ -21,6 +21,7 @@ function drawFrame() {
           ? 'Dnes, ' + name
           : name[0].toUpperCase() + name.slice(1);
   $('daynav').hidden = ['vyvoj', 'kalendar'].includes(tab);
+  document.body.classList.toggle('istoday', isNow);
   $('next').disabled = day >= shift(now(), 1);
   $('first').hidden = !!set || !setKnown;
   $('dash').hidden = !set && setKnown;

@@ -30,7 +30,15 @@ function drawToday() {
             g = Math.max(0, t[k] - have),
             ok = g < t[k] * 0.03,
             n = nt ? unk(k) : 0;
-          return `<div class="nut"><div><span>${l}</span><b>${ok ? 'Pokryto' : 'Chybí ' + nu(g, k) + ' ' + u}</b></div><div class="track"><i style="width:${Math.min(100, (have / t[k]) * 100)}%;background:var(--${['c', 'p', 'f'][i % 3]})"></i></div><small>${nu(have, k)} z ${nu(t[k], k)} ${u}${n ? `, bez údaje u ${n} ${n === 1 ? 'položky' : 'položek'}` : ''}${s ? `<br><span>Z toho doplňky ${nu(s, k)} ${u}</span>` : ''}</small></div>`;
+          // Jedna čára, dvě části: do značky bazál, za ní běžný pohyb a aktivita. Dělí se stejně jako trasa na hoře.
+          const q = !nt && t.rmr < t.kcal ? t.rmr / t.kcal : 0,
+            first = t[k] * q,
+            half = (name, v, of) =>
+              `<span><span>${name}</span> <b>${nu(v, k)}</b> <span>z ${nu(of, k)} ${u}</span></span>`,
+            split = q
+              ? `<div class="halves">${half('Bazál', Math.min(have, first), first)}${half('Pohyb a aktivita', Math.max(0, Math.min(have, t[k]) - first), t[k] - first)}</div>`
+              : '';
+          return `<div class="nut"><div><span>${l}</span><b>${ok ? 'Pokryto' : 'Chybí ' + nu(g, k) + ' ' + u}</b></div><div class="bar"><div class="track"><i style="width:${Math.min(100, (have / t[k]) * 100)}%;background:var(--${['c', 'p', 'f'][i % 3]})"></i></div>${q ? `<em style="left:${q * 100}%"></em>` : ''}</div>${split}<small>${q ? '<span>Celkem snědeno</span> ' : ''}<span>${nu(have, k)} z ${nu(t[k], k)} ${u}${n ? `, bez údaje u ${n} ${n === 1 ? 'položky' : 'položek'}` : ''}</span>${s ? `<br><span>Z toho doplňky ${nu(s, k)} ${u}</span>` : ''}</small></div>`;
         })
         .join('') +
       (nt ? '<p class="note">U balených výrobků tyhle údaje často chybí, skutečný příjem tak může být vyšší.</p>' : '')
