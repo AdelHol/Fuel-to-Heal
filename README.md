@@ -86,3 +86,7 @@ python3 scripts/add_packs.py cz.tsv app/foods.json
 - Open Food Facts, licence [ODbL](https://opendatacommons.org/licenses/odbl/1-0/)
 - USDA National Nutrient Database, Release 28, volné dílo
 - [PDF.js](https://mozilla.github.io/pdf.js/) 3.11.174 v `app/vendor/`, licence Apache 2.0
+
+## Garmin v telefonu
+
+`.github/workflows/garmin.yml` každou hodinu spustí `server/garmin_cloud.js`: stáhne posledních 30 dní z Garmin Personal API a uloží je do účtu v aplikaci. Potřebuje tři tajné hodnoty v Settings > Secrets and variables > Actions: `GARMIN_KEY`, `APP_EMAIL` a `APP_PASSWORD`. Bez nich běh skončí hned a nic nedělá. Výpis běhu je veřejný, proto obsahuje jen kód výsledku. InBody čte `app/js/inread.js` přímo v zařízení (test `npm run test:inbody`).

@@ -497,6 +497,7 @@ const EN = {
     'Garmin answered, but sent no workout for the last 30 days.',
   'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.':
     'Garmin cannot be read here. Open the app while signed in to claude.ai.',
+  'Garmin se nepodařilo načíst.': 'Garmin could not be loaded.',
   'Garmin se nepodařilo načíst, zkus to znovu.': 'Garmin could not be loaded, try again.',
   // Dialogy a hlášky
   Název: 'Name',
@@ -543,6 +544,11 @@ const EN_RULES = [
   ['{#} z {#} mg', '{0} of {1} mg'],
   ['{#} z {#} µg', '{0} of {1} µg'],
   ['S {#} g, B {#} g, T {#} g', 'C {0} g, P {1} g, F {2} g'],
+  [
+    'Pozor, Garmin se naposledy načetl {}. Novější tréninky dopiš ručně, jinak výdej vyjde nízko.',
+    'Careful, Garmin last loaded {0}. Enter newer training by hand, otherwise your expenditure will come out too low.',
+  ],
+  ['Garmin načtený {}. Nové tréninky přibývají každou hodinu.', 'Garmin loaded {0}. New training arrives every hour.'],
   ['Z alkoholu je {#} % energie.', '{0} % of the energy is from alcohol.'],
   ['{} průměr {#} %, zapsáno {#} z {#} dní', '{0} average {1} %, logged {2} of {3} days'],
   ['{} bez zápisu', '{0} nothing logged'],
@@ -1122,8 +1128,8 @@ Object.assign(EN, {
   'Čísla opiš z tabulky výživových hodnot na obalu.': 'Copy the numbers from the nutrition table on the pack.',
   'Čísla opiš z tabulky výživových hodnot na obalu. Příště už potravinu najdeš.':
     'Copy the numbers from the nutrition table on the pack. Next time you will find the food.',
-  'V téhle verzi Garmin zatím není. Trénink zapiš ručně v Aktivitě.':
-    'Garmin is not in this version yet. Log training by hand in Activity.',
+  'Garmin ještě není připojený. Trénink zatím zapisuj ručně v Aktivitě.':
+    'Garmin is not connected yet. For now, enter training by hand in Activity.',
 });
 // Míry a porce.
 Object.assign(EN, {

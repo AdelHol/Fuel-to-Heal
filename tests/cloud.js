@@ -1,7 +1,7 @@
 // Verze s vlastním přihlášením proti emulátoru Firebase (vyžaduje Javu a firebase-tools, viz README).
 // Dva prohlížeče jednoho účtu, zápis bez signálu, cizí účet a otevření aplikace bez signálu.
 const { chromium } = require('playwright-core'),
-  { execFileSync } = require('child_process'),
+  { execFile, execFileSync } = require('child_process'),
   assert = require('assert'),
   fs = require('fs'),
   http = require('http'),
@@ -110,6 +110,87 @@ const srv = http.createServer((q, r) => {
       return [b.total - rest > 300, b.act > 300, acts.length, plans.length];
     });
     assert.deepEqual(train3, [true, true, 1, 1]);
+    // Garmin přes hodinový běh: stáhne data, uloží je do účtu a telefon je ukáže. Výpis nesmí prozradit nic osobního.
+    const ago = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv'),
+      KEY = 'zkusebni-klic-pro-test-123456',
+      fake = http.createServer((q, r) => {
+        const u = new URL(q.url, 'http://x');
+        if (u.pathname.endsWith('/token'))
+          return q.headers.authorization === 'ApiKey ' + KEY ? r.end('jwt') : r.writeHead(401).end();
+        const act = (n, typeKey, min, calories) => ({
+            startTimeLocal: ago(n) + ' 07:33:00',
+            activityType: { typeKey },
+            duration: min * 60,
+            calories,
+          }),
+          v = /activitylist/.test(u.pathname)
+            ? [act(1, 'running', 58, 612), act(3, 'indoor_cycling', 80, 662)]
+            : /menstrualcycle/.test(u.pathname)
+              ? { cycles: [{ startDate: ago(11), periodLength: 5 }] }
+              : /dailysummaries/.test(u.pathname)
+                ? [{ calendarDate: ago(1), restingHeartRate: 53, totalKilocalories: 2450, activeKilocalories: 700 }]
+                : null;
+        v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
+      });
+    await new Promise((ok) => fake.listen(0, '127.0.0.1', ok));
+    const sync = (extra) =>
+      new Promise((ok) =>
+        execFile(
+          'node',
+          [path.join(__dirname, '../server/garmin_cloud.js')],
+          {
+            env: {
+              PATH: process.env.PATH,
+              FB_CONFIG: dir + '/config.js',
+              AUTH_BASE: 'http://127.0.0.1:9099/identitytoolkit.googleapis.com',
+              STORE_BASE: 'http://127.0.0.1:8080',
+              GARMIN_BASE: 'http://127.0.0.1:' + fake.address().port,
+              ...extra,
+            },
+          },
+          (e, out, err) => ok([e?.code || 0, out.trim(), err]),
+        ),
+      );
+    const who = { GARMIN_KEY: KEY, APP_EMAIL: mail, APP_PASSWORD: 'zkouska-12345' };
+    assert.deepEqual(await sync({}), [0, 'Výsledek: not_set', '']);
+    assert.deepEqual(await sync({ ...who, APP_PASSWORD: 'spatne' }), [1, 'Výsledek: login_refused', '']);
+    assert(await a.isHidden('[data-garmin] >> nth=0'));
+    assert.deepEqual(await sync(who), [0, 'Výsledek: ok', '']);
+    await a.waitForFunction(() => gActs.length === 2 && cyc.length === 1);
+    const g = await a.evaluate(() => [
+      // Ruční běh ze stejného dne nahradil záznam z Garminu, kolo se započítalo k jinému dni.
+      acts.map((x) => x.g).sort(),
+      train(shift(now(), -1)).all.map((x) => Math.round(x.kcal)),
+      balance(shift(now(), -1)).act,
+      document.querySelector('#garmin').textContent,
+      document.querySelector('[data-b=garmin]').textContent,
+    ]);
+    assert.deepEqual(g[0], ['ride', 'run']);
+    assert.deepEqual(g[1], [612]);
+    assert.equal(g[2], 700);
+    assert.match(g[3], /^Garmin načtený .*každou hodinu\.$/);
+    assert.equal(g[4], 'Z Garminu');
+    if (process.env.SHOTS) {
+      await a.evaluate(() => show('trenink'));
+      await a.screenshot({ path: process.env.SHOTS + '/garmin.png', fullPage: true });
+      await a.evaluate(() => show('dnes'));
+    }
+    // Odmítnutý klíč uložené tréninky nesmaže. Staré načtení se přizná.
+    assert.deepEqual(await sync({ ...who, GARMIN_KEY: 'jiny-klic-ktery-neplati' }), [1, 'Výsledek: key_invalid', '']);
+    await a.waitForFunction(() => gCode === 'key_invalid' && gActs.length === 2);
+    assert.match(
+      await a.evaluate(() => {
+        const keep = garminAt;
+        garminAt = Date.now() - 30 * 36e5;
+        drawGarmin();
+        const t = document.querySelector('#garmin').textContent;
+        garminAt = keep;
+        drawGarmin();
+        return t;
+      }),
+      /^Pozor, Garmin se naposledy načetl/,
+    );
+    fake.close();
     // Záloha obsahuje, co je zapsané.
     await a.click('#openlinks');
     const [file] = await Promise.all([a.waitForEvent('download'), a.click('#backup')]);

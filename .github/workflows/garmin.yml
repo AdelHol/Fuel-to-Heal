@@ -1,0 +1,24 @@
+name: Garmin do telefonu
+on:
+  schedule:
+    - cron: '41 3-22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: garmin
+jobs:
+  garmin:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: node server/garmin_cloud.js
+        env:
+          TZ: Europe/Prague
+          GARMIN_KEY: ${{ secrets.GARMIN_KEY }}
+          APP_EMAIL: ${{ secrets.APP_EMAIL }}
+          APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
