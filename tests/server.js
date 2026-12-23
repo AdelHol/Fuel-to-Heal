@@ -345,6 +345,11 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       set.r = 700;
       const odd = target(now());
       set.r = keep;
+      // Aktivita se počítá z 80 %, celá jen po přepnutí. Běžný pohyb přes den v cíli zůstává vždy.
+      set.ak = 1;
+      const all = target(now());
+      delete set.ak;
+      if (Math.abs(t.ex - all.ex * 0.8) > 0.01 || all.base !== t.base || t.base <= t.rmr) throw Error('aktivita 80 %');
       return {
         rmr: t.rmr,
         base: t.base,
@@ -357,7 +362,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(parts.rmr, 1433);
     assert(Math.abs(parts.base - 1433 * parts.n) < 0.01);
     assert(parts.ib && !parts.odd);
-    assert.match(parts.calc, /z InBody 15\. 1\..*Běžný pohyb přes den.*Trénink.*Celý výdej/);
+    assert.match(parts.calc, /z InBody 15\. 1\..*Běžný pohyb přes den.*Aktivita, o 20 % níž.*Cíl dne.*počítala celá/);
     await p.click('.tabs [data-t=dnes]');
     await p.locator('#calc').screenshot({ path: path.join(os.tmpdir(), 'v-calc.png') });
     await p.click('.tabs [data-t=telo]');
@@ -722,7 +727,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#lang');
     await p.waitForFunction(() => look.lang === 'cs');
     assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj/);
-    assert.match(await p.textContent('#calc'), /Celý výdej/);
+    assert.match(await p.textContent('#calc'), /Cíl dne/);
 
     // Historie: starší záznamy se načtou, až když je potřeba, a úprava nezaokrouhlí, co se nezměnilo.
     await p.evaluate(async () => {
