@@ -7,6 +7,7 @@
     "test": "node tests/flow.js && node tests/garmin.js && node tests/server.js",
     "build:cloud": "node scripts/build_cloud.js",
     "test:cloud": "node tests/cloud.js",
+    "test:update": "npm run build:cloud && node tests/update.js",
     "test:inbody": "node tests/inbody.js"
   },
   "devDependencies": {

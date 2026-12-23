@@ -147,13 +147,18 @@ function loginBox() {
     })();
 }
 function accountRow() {
-  document
-    .querySelector('#links ul')
-    .insertAdjacentHTML(
-      'afterbegin',
-      '<li><span><b>Účet</b><small id="syncst"></small></span><button type="button" id="logout">Odhlásit</button></li>' +
-        '<li><span><b>Záloha</b><small>Soubor se vším, co máš zapsané. Obsahuje zdravotní údaje, ulož ho na bezpečné místo.</small></span><button type="button" id="backup">Stáhnout</button></li>',
-    );
+  document.querySelector('#links ul').insertAdjacentHTML(
+    'afterbegin',
+    '<li><span><b>Účet</b><small id="syncst"></small></span><button type="button" id="logout">Odhlásit</button></li>' +
+      '<li><span><b>Záloha</b><small>Soubor se vším, co máš zapsané. Obsahuje zdravotní údaje, ulož ho na bezpečné místo.</small></span><button type="button" id="backup">Stáhnout</button></li><li><span><b>Verze aplikace</b><small>' +
+      new Date(BUILT).toLocaleString('cs-CZ', {
+        day: 'numeric',
+        month: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit',
+      }) +
+      '</small></span></li>',
+  );
   const state = async () => {
     $('syncst').textContent = navigator.onLine
       ? 'Ukládám na server…'
@@ -191,8 +196,34 @@ function accountRow() {
     location.reload();
   };
 }
+// Nová verze se načte sama. Když už je na stránce něco rozepsané, počká na klepnutí, aby se text neztratil.
+// Uložené zápisy čekají v telefonu, takže je nové načtení neohrozí.
+function updates() {
+  const w = navigator.serviceWorker;
+  if (!w) return;
+  let touched = false;
+  addEventListener('input', () => (touched = true), true);
+  w.addEventListener('message', (e) => {
+    if (!e.data?.version) return;
+    e.ports[0]?.postMessage('ok');
+    // Stránka už může být z nové verze.
+    if (e.data.version === document.querySelector('meta[name=version]')?.content) return;
+    if (!touched && !document.querySelector('dialog[open]:not(#login)')) return location.reload();
+    $('newver').hidden = false;
+  });
+  w.startMessages();
+  $('newver').onclick = () => location.reload();
+  w.register('sw.js', { updateViaCache: 'none' })
+    .then((reg) => {
+      const look = () => document.visibilityState === 'visible' && reg.update().catch(() => {});
+      // Aplikace na ploše zůstává otevřená i dny, proto se ptá i při návratu do ní.
+      document.addEventListener('visibilitychange', look);
+      setInterval(look, 30 * 60000);
+    })
+    .catch(() => {});
+}
 addEventListener('DOMContentLoaded', () => {
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  updates();
   loginBox();
   if (!cfg) {
     $('l_msg').textContent = 'Chybí nastavení databáze.';

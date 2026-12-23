@@ -43,7 +43,13 @@ require('esbuild').buildSync({
   format: 'iife',
   target: 'es2021',
   outfile: path.join(dist, 'js/cloud.js'),
-  define: { 'process.env': '{}' },
+  define: {
+    'process.env': '{}',
+    // Čas posledního zápisu do repozitáře, v aplikaci je vidět v Propojení jako verze.
+    BUILT: JSON.stringify(
+      require('child_process').execFileSync('git', ['log', '-1', '--format=%cI'], { cwd: root }).toString().trim(),
+    ),
+  },
 });
 const index = path.join(dist, 'index.html'),
   put = (s, a, b) => {
@@ -88,6 +94,11 @@ html = put(
   '<script src="js/core.js">',
   '<script src="js/config.js"></script>\n<script src="js/cloud.js"></script>\n<script src="js/core.js">',
 );
+html = put(
+  html,
+  '<div id="toast"',
+  '<button id="newver" class="main" hidden>Je tu nová verze, načíst</button>\n<div id="toast"',
+);
 fs.writeFileSync(index, html);
 const files = fs
     .readdirSync(dist, { recursive: true, withFileTypes: true })
@@ -96,11 +107,16 @@ const files = fs
     .sort(),
   hash = crypto.createHash('sha256');
 files.forEach((f) => hash.update(f).update(fs.readFileSync(path.join(dist, f))));
+const version = hash.digest('hex').slice(0, 12);
+fs.writeFileSync(
+  index,
+  html.replace('<meta charset="utf-8">', `<meta charset="utf-8"><meta name="version" content="${version}">`),
+);
 fs.writeFileSync(
   path.join(dist, 'sw.js'),
   fs
     .readFileSync(at('cloud/sw.js'), 'utf8')
-    .replace('__VERSION__', hash.digest('hex').slice(0, 12))
+    .replace('__VERSION__', version)
     .replace('__FILES__', JSON.stringify(['./', ...files.filter((f) => !/^vendor\/(ocr|pdf)/.test(f))])),
 );
 console.log('dist: ' + files.length + ' souborů');

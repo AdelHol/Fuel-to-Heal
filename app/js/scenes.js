@@ -246,7 +246,7 @@ const sceneOf = (k) =>
 const FIG =
   '<ellipse id="h_shadow" ry="4" fill="#0d1a2e" opacity=".32"/><g id="h_fig" shape-rendering="crispEdges"><g id="h_move"></g></g>';
 // První cíl na trase: bazální výdej. Je to jen zastávka, cíl dne je až na konci.
-const STOP = `<g id="h_stop" shape-rendering="crispEdges"><path d="M-2 -50h4v50h-4z" fill="#f4f9fc"/><path id="h_stopf" d="M2 -50h64v22h-64z"/>${label(34, -34, '1. cíl', '#13233f', 15)}</g>`;
+const STOP = `<g id="h_stop" shape-rendering="crispEdges"><path d="M-2 -50h4v50h-4z" fill="#f4f9fc"/><g id="h_stopb"><path id="h_stopf" d="M2 -50h64v22h-64z"/>${label(34, -34, '1. cíl', '#13233f', 15)}</g></g>`;
 function mountain(s) {
   return `<g class="mt">${SKY}
  ${peak(170, 170, 210, 230, '#6f9cc0', '', 3)}${peak(1080, 170, 220, 230, '#6f9cc0', '', 4)}${peak(400, 130, 230, 270, '#5585ad', '#d5e4f0', 5)}${peak(835, 140, 230, 260, '#5585ad', '#d5e4f0', 6)}
