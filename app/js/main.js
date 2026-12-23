@@ -143,9 +143,10 @@ document.addEventListener('click', async (ev) => {
   }
   if (D.h) choose(hits[D.h]);
   if (D.nc) openNew(D.nc);
-  if (D.g) {
-    $('p_g').value = D.g;
-    pSum();
+  if (D.hs) {
+    hist = D.hs;
+    $('q').value = '';
+    drawRecent();
   }
   if (D.q) {
     b.disabled = true;

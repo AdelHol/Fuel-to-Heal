@@ -15,7 +15,8 @@ async function addMeals(items, src, d) {
         ...Object.fromEntries(MK.map((k) => [k, nn(x[k])])),
         g: nn(x.g),
         src,
-        at: Date.now() + i,
+        ...(x.meal ? { meal: x.meal } : {}),
+        at: x.at ?? Date.now() + i,
       }))
     ) {
       for (const u of ids) await del('meals', u);
@@ -87,8 +88,11 @@ $('photo').onchange = async (ev) => {
     say(why(e, 'Fotku se nepodařilo otevřít.'));
   }
 };
-const foodRow = (x, i) =>
-  `<li><span>${named(x.name)}${x.brand ? ', ' + esc(x.brand) : ''}<small>na 100 g: ${nf(x.kcal)} kcal, S ${nf(x.c)} g, B ${nf(x.p)} g, T ${nf(x.f)} g</small>${x.src ? `<small>Zdroj: ${esc(x.src)}</small>` : ''}</span><button data-h="${i}">Vybrat</button></li>`;
+const foodRow = (x, i) => {
+  const [u] = portions(x),
+    name = x.name + (x.brand ? ', ' + x.brand : '');
+  return `<li><span>${named(x.name)}${x.brand ? ', ' + esc(x.brand) : ''}<small>${nf((x.kcal * u[1]) / 100)} kcal, ${portion(u)}</small>${x.src ? `<small>Zdroj: ${esc(x.src)}</small>` : ''}</span><button class="plus" data-h="${i}" aria-label="Přidat ${esc(name)}">+</button></li>`;
+};
 async function find() {
   const raw = $('q').value.trim();
   if (!raw) return drawRecent();
@@ -119,29 +123,63 @@ $('q').oninput = () => {
   ft = setTimeout(find, 180);
 };
 $('q').onfocus = () => shop();
+// Klepnout jde na celý řádek, nejen na plus.
+$('res').onclick = (ev) => {
+  if (!ev.target.closest('button')) ev.target.closest('li')?.querySelector('.plus')?.click();
+};
+// Detail potraviny: velikost porce krát počet, „gramy“ znamenají přesné množství.
+const pGrams = () => num($('p_n').value) * ($('p_unit').value === 'g' ? 1 : num($('p_unit').value));
 const pSum = () => {
-  const g = num($('p_g').value),
-    o = scale(pick, g);
-  $('p_sum').textContent = `${nf(o.kcal)} kcal, sacharidy ${nf(o.c)} g, bílkoviny ${nf(o.p)} g, tuky ${nf(o.f)} g`;
+  const o = scale(pick, pGrams()),
+    e = [o.c * 4, o.f * 9, o.p * 4],
+    all = e[0] + e[1] + e[2],
+    pc = e.map((v) => (all ? Math.round((v / all) * 100) : 0));
+  $('p_kcal').textContent = nf(o.kcal);
+  $('p_cl').textContent = lang === 'en' ? 'Carbs' : 'Sacharidy';
+  let from = 0;
+  $('p_ring').style.background = all
+    ? `conic-gradient(${e.map((v, i) => `var(--${'cfp'[i]}) ${from}% ${(from += (v / all) * 100)}%`).join(',')})`
+    : 'var(--track)';
+  ['c', 'f', 'p'].forEach((k, i) => {
+    $('p_' + k + 'pc').textContent = pc[i] + ' %';
+    $('p_' + k).textContent = o[k].toLocaleString(loc(), { maximumFractionDigits: 1 }) + ' g';
+  });
 };
 function choose(x) {
   pick = x;
-  $('p_name').textContent = x.name + (x.brand ? ', ' + x.brand : '');
+  $('p_name').innerHTML = named(x.name) + (x.brand ? ', ' + esc(x.brand) : '');
   $('p_per').textContent = MK.some((k) => x[k] == null)
     ? 'U téhle potraviny chybí část ostatních nutrientů. Energie a hlavní živiny jsou kompletní.'
     : '';
-  const s = x.s || 100;
-  $('p_g').value = s;
-  $('p_quick').innerHTML = [...new Set([s, 50, 100, 150, 200, 250])]
-    .map((g) => `<button type="button" data-g="${g}">${g.toLocaleString(loc())} g</button>`)
-    .join('');
+  $('p_unit').innerHTML =
+    portions(x)
+      .map((u) => `<option value="${u[1]}">${portion(u)}</option>`)
+      .join('') + '<option value="g">Zadat v gramech</option>';
+  $('p_unit').selectedIndex = 0;
+  $('p_n').value = 1;
+  $('p_nl').textContent = 'Počet porcí';
+  $('p_time').value = clock(new Date());
+  $('p_meal').value = chodAt($('p_time').value);
+  pUnit = $('p_unit').value;
   pSum();
   $('pd').showModal();
 }
-$('p_g').oninput = pSum;
+let pUnit = '';
+$('p_unit').onchange = () => {
+  const g = $('p_unit').value === 'g';
+  // Při přepnutí na gramy zůstane stejné množství, jinak se začne od jedné porce.
+  $('p_n').value = g ? r1(num($('p_n').value) * num(pUnit)) : 1;
+  $('p_nl').textContent = g ? 'Kolik gramů' : 'Počet porcí';
+  pUnit = $('p_unit').value;
+  pSum();
+};
+$('p_n').oninput = pSum;
+$('p_time').onchange = () => ($('p_meal').value = chodAt($('p_time').value));
 $('pf').onsubmit = async (ev) => {
   ev.preventDefault();
-  const o = scale(pick, num($('p_g').value));
+  const g = pGrams();
+  if (!(g > 0)) return;
+  const o = { ...scale(pick, Math.min(5000, g)), meal: $('p_meal').value, at: atTime(day, $('p_time').value) };
   if (pick.brand) o.name += ', ' + pick.brand;
   if (await addMeals([o], 'db', day)) {
     // Nález z velké databáze se uloží mezi vlastní potraviny, příště se najde hned a i bez internetu.

@@ -179,8 +179,20 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#links [data-x]');
     await p.click('.tabs [data-t=jidlo]');
     await p.fill('#q', 'rohlik');
-    await p.click('[data-h]');
+    await p.waitForFunction(() => /^Rohlík/.test(document.querySelector('#res li').textContent));
+    assert.match(await p.textContent('#res li'), /Rohlík, bílé pečivo\d+ kcal, 1 kus \(43 g\)/);
+    await p.click('#res li');
+    // Dva kusy k obědu ve 12:30, pak stejné množství v gramech.
+    await p.fill('#p_n', '2');
+    await p.fill('#p_time', '12:30');
+    assert.equal(await p.inputValue('#p_meal'), 'l');
+    await p.selectOption('#p_unit', 'g');
+    assert.equal(await p.inputValue('#p_n'), '86');
+    assert.match(await p.innerText('#p_sum'), /kcal[^]*%[^]*Sacharidy[^]*Tuky[^]*Bílkoviny/);
     await p.click('#pf .main');
+    await p.waitForFunction(() =>
+      /Oběd.*Rohlík, bílé pečivo12:30, 86 g/.test(document.querySelector('#logged').textContent),
+    );
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
 
     // Velké databáze: nález se zapíše, uloží mezi vlastní potraviny a příště se najde rovnou.

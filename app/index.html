@@ -24,14 +24,15 @@
  <div class="card"><h2>Najít potravinu</h2>
   <label for="q">Název nebo čárový kód</label>
   <input id="q" type="search" autocomplete="off" placeholder="Třeba: tvaroh, rohlík, 8594…">
-  <p id="reslab" class="note" style="margin-top:10px" hidden>Často a naposledy</p>
+  <div class="tiles"><label class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>Čárový kód</span><input id="bar" type="file" accept="image/*" class="fi" capture="environment"></label><label class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><span>Fotka jídla</span><input id="photo" type="file" accept="image/*" class="fi" multiple></label><button id="describe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>Popsat</span></button><button id="newfood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8"/></svg><span>Vlastní</span></button></div>
+  <div class="seg" role="tablist"><button role="tab" data-hs="last">Historie</button><button role="tab" data-hs="mine">Moje potraviny</button></div>
+  <h3 id="reslab" hidden>Často a naposledy</h3>
   <ul id="res" aria-live="polite"></ul>
   <button id="more" style="margin-bottom:10px" hidden>Hledat ve velkých databázích</button><p id="moremsg" class="note" role="status"></p>
-  <div class="row"><label class="btn">Vyfotit čárový kód<input id="bar" type="file" accept="image/*" class="fi" capture="environment"></label><button id="newfood">Přidat vlastní potravinu</button></div>
-  <h2 class="next">Popsat nebo vyfotit</h2>
+  <h2 class="next">Popsat jídlo</h2>
   <label for="food">Co jsi jedla</label>
   <textarea id="food" rows="3" placeholder="Třeba: ovesná kaše s banánem a hrstí ořechů, dva rohlíky se šunkou"></textarea>
-  <div class="row"><button class="main" id="addtext">Zapsat popis</button><label class="btn">Fotka jídla<input id="photo" type="file" accept="image/*" class="fi" multiple></label></div>
+  <div class="row"><button class="main" id="addtext">Zapsat popis</button></div>
   <p class="note" style="margin-top:10px">Text v poli se k fotce přidá jako upřesnění, třeba „pánev s lžící oleje, rýže 250 g“.</p>
   <h2 class="next">Převzít z Kalorických tabulek</h2>
   <label for="kttext">Zkopírovaný jídelníček</label>
@@ -97,9 +98,12 @@
 <dialog id="ckd"><form id="cdf" method="dialog"><h2 id="cd_name"></h2><div class="form"><label>Kdy proběhlo<input id="cd_date" type="date" required></label><label>Výsledek nebo poznámka<input id="cd_res" maxlength="300" placeholder="nepovinné"></label><label>Další termín<input id="cd_next" type="date"></label></div><div class="row"><button class="main" type="submit">Hotovo</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 
 <dialog id="ed"><form id="edf" method="dialog"><h2>Jídlo</h2><label>Název<input id="e_name" required maxlength="160"></label><div class="form" style="margin-top:12px">
-<label>Množství, g<input id="e_g" type="number" min="1" max="5000" inputmode="decimal"></label><label>Energie, kcal<input id="e_kcal" type="number" min="0" max="9000" required></label><label>Sacharidy, g<input id="e_c" type="number" min="0" step="any"></label><label>Bílkoviny, g<input id="e_p" type="number" min="0" step="any"></label><label>Tuky, g<input id="e_f" type="number" min="0" step="any"></label></div><details><summary>Ostatní nutrienty</summary><div class="form" id="e_more"></div></details>
+<label>Chod<select id="e_meal"></select></label><label>Množství, g<input id="e_g" type="number" min="1" max="5000" inputmode="decimal"></label><label>Energie, kcal<input id="e_kcal" type="number" min="0" max="9000" required></label><label>Sacharidy, g<input id="e_c" type="number" min="0" step="any"></label><label>Bílkoviny, g<input id="e_p" type="number" min="0" step="any"></label><label>Tuky, g<input id="e_f" type="number" min="0" step="any"></label></div><details><summary>Ostatní nutrienty</summary><div class="form" id="e_more"></div></details>
 <div class="row"><button class="main" type="submit">Uložit</button><button type="button" data-x>Zavřít</button></div></form></dialog>
-<dialog id="pd"><form id="pf" method="dialog"><h2 id="p_name"></h2><p class="note" id="p_per"></p><label>Snědla jsem, g<input id="p_g" type="number" min="1" max="5000" step="any" inputmode="decimal" required></label><div class="row" id="p_quick"></div><p id="p_sum" aria-live="polite" style="margin-top:14px;font-weight:600"></p><div class="row"><button class="main" type="submit">Přidat</button><button type="button" data-x>Zavřít</button></div></form></dialog>
+<dialog id="pd"><form id="pf" method="dialog"><h2 id="p_name"></h2><p class="note" id="p_per"></p>
+<div class="lines"><label><span>Velikost porce</span><select id="p_unit"></select></label><label><span id="p_nl">Počet porcí</span><input id="p_n" type="number" min="0.1" max="5000" step="any" inputmode="decimal" required></label><label><span>Čas</span><input id="p_time" type="time" required></label><label><span>Chod</span><select id="p_meal"></select></label></div>
+<div class="macro" id="p_sum"><div id="p_ring"><div><b id="p_kcal"></b>kcal</div></div><div style="color:var(--c)"><span id="p_cpc"></span><b id="p_c"></b><small id="p_cl" translate="no">Sacharidy</small></div><div style="color:var(--f)"><span id="p_fpc"></span><b id="p_f"></b><small>Tuky</small></div><div style="color:var(--p)"><span id="p_ppc"></span><b id="p_p"></b><small>Bílkoviny</small></div></div>
+<div class="row"><button class="main" type="submit">Přidat</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 <dialog id="nd"><form id="nf" method="dialog"><h2>Vlastní potravina</h2><p class="note" id="n_msg" role="status">Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš.</p><div class="row" style="margin-bottom:14px"><label class="btn">Vyfotit etiketu<input id="etik" type="file" accept="image/*" class="fi" capture="environment"></label></div>
 <label>Název<input id="n_name" required maxlength="120"></label><div class="form" style="margin-top:12px"><label>Čárový kód<input id="n_code" inputmode="numeric" maxlength="14" placeholder="nepovinné"></label><label>Energie na 100 g, kcal<input id="n_kcal" type="number" min="0" max="900" step="any" required></label><label>Sacharidy, g<input id="n_c" type="number" min="0" max="100" step="any" required></label><label>Bílkoviny, g<input id="n_p" type="number" min="0" max="100" step="any" required></label><label>Tuky, g<input id="n_f" type="number" min="0" max="100" step="any" required></label></div><details><summary>Ostatní nutrienty na 100 g, nepovinné</summary><div class="form" id="n_more"></div></details>
 <div class="row"><button class="main" type="submit">Uložit potravinu</button><button type="button" data-x>Zavřít</button></div></form></dialog>
@@ -108,6 +112,7 @@
 <script src="js/lang.js"></script>
 <script src="js/core.js"></script>
 <script src="js/target.js"></script>
+<script src="js/portions.js"></script>
 <script src="js/foods.js"></script>
 <script src="js/figures.js"></script>
 <script src="js/scenes.js"></script>

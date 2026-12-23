@@ -13,14 +13,22 @@ function drawToday() {
         .join('') +
       (nt ? '<p class="note">U balených výrobků tyhle údaje často chybí, skutečný příjem tak může být vyšší.</p>' : '')
     : '';
-  const ms = meals.filter((m) => m.date === day).sort((a, b) => (a.at || 0) - (b.at || 0));
+  const ms = meals.filter((m) => m.date === day).sort((a, b) => (a.at || 0) - (b.at || 0)),
+    row = (m) =>
+      `<li><span>${named(m.name)}<small>${CHOD[m.meal] && m.at ? clock(new Date(m.at)) + ', ' : ''}${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
+    part = (k, l) => {
+      const a = ms.filter((m) => (CHOD[m.meal] ? m.meal : '') === k);
+      return a.length && l
+        ? `<li class="chod"><b>${l}</b><span>${nf(a.reduce((s, m) => s + num(m.kcal), 0))} kcal</span></li>` +
+            a.map(row).join('')
+        : a.map(row).join('');
+    };
+  // Jídla bez zvoleného chodu mají nadpis, jen když už nějaký chod zapsaný je.
   const list =
-    ms
-      .map(
-        (m) =>
-          `<li><span>${named(m.name)}<small>${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
-      )
-      .join('') || '<li><span>Zatím nic zapsaného.</span></li>';
+    Object.entries(CHOD)
+      .map(([k, l]) => part(k, l))
+      .join('') + part('', ms.some((m) => CHOD[m.meal]) ? 'Nezařazeno' : '') ||
+    '<li><span>Zatím nic zapsaného.</span></li>';
   for (const id of ['meals', 'logged']) $(id).innerHTML = list;
   drawRecent();
   const score = (x) =>
@@ -81,6 +89,7 @@ const r1 = (v) => (v == null ? '' : Math.round(v * 10) / 10);
 function openEd(m) {
   edit = m;
   $('e_name').value = shownName(m.name);
+  $('e_meal').value = CHOD[m.meal] ? m.meal : '';
   $('e_g').value = r1(m.g);
   $('e_g').parentElement.hidden = !m.g;
   ef.forEach((k) => ($('e_' + k).value = r1(m[k])));
@@ -96,6 +105,7 @@ $('edf').onsubmit = async (ev) => {
   // Přeložený název základní potraviny se uloží zpátky česky.
   if (v.name === shownName(edit.name)) v.name = edit.name;
   ef.forEach((k) => (v[k] = MK.includes(k) ? nn($('e_' + k).value) : num($('e_' + k).value)));
+  v.meal = $('e_meal').value;
   if (edit.g) v.g = num($('e_g').value) || edit.g;
   if (await put('meals', edit.id, { ...strip(edit), ...v })) $('ed').close();
 };

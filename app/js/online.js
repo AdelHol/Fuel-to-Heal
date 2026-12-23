@@ -87,16 +87,35 @@ function recent(n = 8) {
     .sort((a, b) => b.n - age(b.m.date) / 3 - (a.n - age(a.m.date) / 3))
     .slice(0, n)
     .map(({ m }) => {
-      const x = { name: m.name, s: r1(m.g) };
+      const x = { name: m.name, last: r1(m.g) };
       for (const k of ef) x[k] = m[k] == null ? null : (m[k] * 100) / m.g;
       return x;
     });
 }
+// Než je z čeho vybírat, nabídnou se běžné potraviny.
+const POPULAR = [
+  ...['Káva černá', 'Rohlík, bílé pečivo', 'Vejce vařené', 'Banán', 'Ovesné vločky', 'Bílý jogurt'],
+  ...['Kuřecí prsa, pečená', 'Rýže bílá, vařená', 'Jahody', 'Chléb žitný'],
+];
+let hist = 'last';
 function drawRecent() {
+  document.querySelectorAll('[data-hs]').forEach((b) => b.setAttribute('aria-selected', b.dataset.hs === hist));
   if ($('q').value.trim()) return;
-  hits = recent();
+  const own = hist === 'mine',
+    last = own ? [] : recent();
+  hits = own
+    ? [...mine].sort((a, b) => a.name.localeCompare(b.name, 'cs'))
+    : last.length
+      ? last
+      : POPULAR.map((n) => BASIC.find((x) => x.name === n)).filter(Boolean);
   $('more').hidden = true;
-  $('moremsg').textContent = '';
-  $('reslab').hidden = !hits.length;
+  $('moremsg').textContent =
+    own && !hits.length ? 'Zatím tu nic není. Uloží se sem vlastní potraviny a nálezy z velkých databází.' : '';
+  $('reslab').textContent = last.length ? 'Často a naposledy' : 'Nejčastější';
+  $('reslab').hidden = own || !hits.length;
   $('res').innerHTML = hits.map(foodRow).join('');
 }
+$('describe').onclick = () => {
+  $('food').scrollIntoView({ block: 'center' });
+  $('food').focus();
+};
