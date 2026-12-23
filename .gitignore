@@ -5,3 +5,7 @@ data/
 dist/
 *-debug.log
 .firebase/
+# Klíče a zálohy s osobními daty
+*service-account*.json
+*firebase-adminsdk*.json
+*zaloha*.json
