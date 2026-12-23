@@ -54,6 +54,14 @@ Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kal
 - `server/off.js`: dohledání čárového kódu, který v seznamu chybí
 - `server/weather.js`: předpověď z Open-Meteo
 
+## Verze do telefonu s vlastním přihlášením
+
+`cloud/` přidává ke stejné aplikaci přihlášení a databázi Firebase. Zápisy fungují i bez signálu, odešlou se po připojení. `cloud/firestore.rules` pustí každý účet jen k vlastním datům. Zatím není nasazená a chybí v ní Garmin a čtení fotek.
+
+1. Nastavení projektu z Firebase vlož do `cloud/config.js`.
+2. `npm run build:cloud` sestaví aplikaci do `dist/`, `firebase deploy` ji nahraje.
+3. Test proti emulátoru: `firebase emulators:exec --project demo-fuel --only auth,firestore "npm run test:cloud"`.
+
 ## Test
 
 ```

@@ -1,0 +1,187 @@
+// Verze s vlastním přihlášením: data jsou ve Firestore a kopie v telefonu, takže zápis funguje i bez signálu.
+// Nabízí stejné služby jako claude.ai, zbytek aplikace je společný.
+import { initializeApp } from 'firebase/app';
+import {
+  getAuth,
+  connectAuthEmulator,
+  onAuthStateChanged,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  signOut,
+} from 'firebase/auth';
+import {
+  initializeFirestore,
+  persistentLocalCache,
+  persistentMultipleTabManager,
+  connectFirestoreEmulator,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  onSnapshot,
+  query,
+  where,
+  waitForPendingWrites,
+  terminate,
+  clearIndexedDbPersistence,
+} from 'firebase/firestore';
+import { find, product } from '../server/off.js';
+import { forecast } from '../server/weather.js';
+
+const cfg = window.FIREBASE,
+  $ = (i) => document.getElementById(i);
+let auth, store, signedIn;
+const ready = new Promise((ok) => (signedIn = ok));
+// Záznam se ukládá jako text, protože Firestore neumí pole v poli. Datum zůstává zvlášť kvůli výběru období.
+const pack = (v) => ({ j: JSON.stringify(v), ...(v.date ? { date: v.date } : {}) }),
+  unpack = (s) => JSON.parse(s.data().j);
+// Bez signálu se zápis potvrdí hned z kopie v telefonu, server ho dostane později. Odmítnutí se ohlásí.
+const send = (p) => {
+  p.catch(() => window.toast?.('Server zápis odmítl. Přihlas se prosím znovu.'));
+  return Promise.resolve();
+};
+const db = {
+  doc: (p) => ({
+    set: async (v) => send(setDoc(doc(store, p), pack(v))),
+    delete: async () => send(deleteDoc(doc(store, p))),
+    onSnapshot: (f, bad) =>
+      onSnapshot(
+        doc(store, p),
+        (s) => f({ exists: s.exists(), data: () => (s.exists() ? unpack(s) : undefined), metadata: s.metadata }),
+        bad,
+      ),
+  }),
+  collection: (p) => {
+    let q = collection(store, p);
+    const o = {
+      where: (...a) => ((q = query(q, where(...a))), o),
+      onSnapshot: (f, bad) =>
+        onSnapshot(q, (s) => f({ docs: s.docs.map((d) => ({ id: d.id, data: () => unpack(d) })) }), bad),
+    };
+    return o;
+  },
+};
+// Garmin potřebuje klíč na serveru, do stránky nepatří. V téhle verzi zatím není.
+const later = { code: 'later' },
+  mcp = {
+    callTool: () => Promise.reject(later),
+    watchTool: (_, __, ___, h) => void setTimeout(() => h({ type: 'error', error: later })),
+  };
+window.claude = {
+  local: {
+    phone: true,
+    weather: forecast,
+    foods: find,
+    food: product,
+  },
+  use: async (n) => {
+    if (n === 'mcp') return mcp;
+    if (n !== 'db' && n !== 'user') return null;
+    const u = await ready;
+    return n === 'db' ? db : { id: async () => u.uid };
+  },
+};
+
+const ERR = {
+  'auth/invalid-credential': 'E-mail nebo heslo nesedí.',
+  'auth/user-not-found': 'E-mail nebo heslo nesedí.',
+  'auth/wrong-password': 'E-mail nebo heslo nesedí.',
+  'auth/invalid-email': 'Tohle není platný e-mail.',
+  'auth/email-already-in-use': 'Účet s tímhle e-mailem už existuje, přihlas se.',
+  'auth/weak-password': 'Heslo musí mít aspoň 6 znaků.',
+  'auth/network-request-failed': 'Přihlášení potřebuje internet.',
+  'auth/too-many-requests': 'Moc pokusů, zkus to za chvíli.',
+  'auth/admin-restricted-operation': 'Nové účty jsou vypnuté.',
+};
+function loginBox() {
+  document.body.insertAdjacentHTML(
+    'beforeend',
+    `<dialog id="login"><form id="lf" method="dialog"><h2>Přihlášení</h2>
+<p class="note">Po přihlášení uvidíš stejnou historii v telefonu i na počítači.</p>
+<div class="form"><label>E-mail<input id="l_mail" type="email" autocomplete="username" required></label><label>Heslo<input id="l_pass" type="password" autocomplete="current-password" minlength="6" required></label></div>
+<p class="note" id="l_msg" role="status"></p>
+<div class="row"><button class="main" type="submit">Přihlásit</button><button type="button" id="l_new">Založit účet</button><button type="button" id="l_lost">Zapomenuté heslo</button></div></form></dialog>`,
+  );
+  const say = (t) => ($('l_msg').textContent = t),
+    run = (f) => async () => {
+      say('Chvíli počkej…');
+      try {
+        say((await f($('l_mail').value.trim(), $('l_pass').value)) || '');
+      } catch (e) {
+        say(ERR[e.code] || 'Nepovedlo se to, zkus to znovu.');
+      }
+    };
+  $('login').addEventListener('cancel', (e) => e.preventDefault());
+  $('lf').onsubmit = (e) => {
+    e.preventDefault();
+    run(async (m, p) => void (await signInWithEmailAndPassword(auth, m, p)))();
+  };
+  $('l_new').onclick = () =>
+    $('lf').reportValidity() && run(async (m, p) => void (await createUserWithEmailAndPassword(auth, m, p)))();
+  $('l_lost').onclick = () =>
+    $('l_mail').reportValidity() &&
+    run(async (m) => {
+      await sendPasswordResetEmail(auth, m);
+      return 'Pokud účet existuje, přijde ti e-mail na změnu hesla.';
+    })();
+}
+function accountRow() {
+  document
+    .querySelector('#links ul')
+    .insertAdjacentHTML(
+      'afterbegin',
+      '<li><span><b>Účet</b><small id="syncst"></small></span><button type="button" id="logout">Odhlásit</button></li>',
+    );
+  const state = async () => {
+    $('syncst').textContent = navigator.onLine
+      ? 'Ukládám na server…'
+      : 'Bez signálu. Zápisy čekají v telefonu a odešlou se později.';
+    if (!navigator.onLine) return;
+    await waitForPendingWrites(store);
+    $('syncst').textContent = 'Všechno je uložené na serveru.';
+  };
+  $('openlinks').addEventListener('click', state);
+  addEventListener('online', state);
+  addEventListener('offline', state);
+  state();
+  $('logout').onclick = async () => {
+    // Odhlášení smaže kopii v telefonu, proto musí být nejdřív všechno odeslané.
+    const sent = await Promise.race([
+      waitForPendingWrites(store).then(() => true),
+      new Promise((ok) => setTimeout(ok, 4000, false)),
+    ]);
+    if (!sent) return void ($('syncst').textContent = 'Nejdřív se připoj k internetu, některé zápisy ještě čekají.');
+    await signOut(auth);
+    await terminate(store);
+    await clearIndexedDbPersistence(store).catch(() => {});
+    location.reload();
+  };
+}
+addEventListener('DOMContentLoaded', () => {
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  loginBox();
+  if (!cfg) {
+    $('l_msg').textContent = 'Chybí nastavení databáze.';
+    return $('login').showModal();
+  }
+  const app = initializeApp(cfg);
+  auth = getAuth(app);
+  store = initializeFirestore(app, {
+    localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
+  });
+  if (cfg.emulator) {
+    connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true });
+    connectFirestoreEmulator(store, '127.0.0.1', 8080);
+  }
+  let was = false;
+  onAuthStateChanged(auth, (u) => {
+    if (!u) return was || $('login').open || $('login').showModal();
+    if (was) return;
+    was = true;
+    $('login').close();
+    accountRow();
+    navigator.storage?.persist?.();
+    signedIn(u);
+  });
+});

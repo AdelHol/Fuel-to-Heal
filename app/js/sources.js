@@ -19,6 +19,12 @@ function loadSince(k) {
     '<p class="note" id="wxom" hidden>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0</p>',
   );
   draw();
+  // Verze s vlastním přihlášením Clauda nemá, jídlo se v ní hledá, skenuje nebo píše ručně.
+  if (claude.local.phone) {
+    document.querySelector('.gsrc').hidden = true;
+    document.querySelector('#links [data-garmin]').hidden = true;
+    return;
+  }
   $('wxsrc')
     .closest('li')
     .insertAdjacentHTML(

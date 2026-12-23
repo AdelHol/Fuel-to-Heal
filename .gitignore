@@ -2,3 +2,6 @@ node_modules/
 *.tsv
 .env
 data/
+dist/
+*-debug.log
+.firebase/

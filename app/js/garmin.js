@@ -51,6 +51,7 @@ const GARMIN_ERR = {
   rate_limited: 'Garmin teď omezuje počet dotazů, zkus to za chvíli.',
   offline: 'Aplikace na tomto počítači neběží. Spusť ji znovu.',
   empty: 'Garmin odpověděl, ale za posledních 30 dní neposlal žádný trénink.',
+  later: 'V téhle verzi Garmin zatím není. Trénink zapiš ručně v Aktivitě.',
   unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
 };
 let garminBody = null;
@@ -189,7 +190,7 @@ function garminKeyBox() {
     saved(true);
   };
 }
-const garminSaveKey = window.claude?.local ? garminKeyBox() : null;
+const garminSaveKey = window.claude?.local?.garmin ? garminKeyBox() : null;
 (async () => {
   mcp = await claude.use('mcp');
   if (!mcp) throw { code: 'unsupported' };

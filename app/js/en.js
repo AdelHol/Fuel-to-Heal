@@ -1061,6 +1061,40 @@ Object.assign(EN, {
   cyklus: 'cycle',
   váha: 'weight',
 });
+// Přihlášení ve verzi pro telefon.
+Object.assign(EN, {
+  Přihlášení: 'Sign in',
+  'Po přihlášení uvidíš stejnou historii v telefonu i na počítači.':
+    'Once signed in, you see the same history on your phone and computer.',
+  'E-mail': 'E-mail',
+  Heslo: 'Password',
+  Přihlásit: 'Sign in',
+  'Založit účet': 'Create account',
+  'Zapomenuté heslo': 'Forgot password',
+  'Chvíli počkej…': 'One moment…',
+  'Nepovedlo se to, zkus to znovu.': 'That did not work, try again.',
+  'Pokud účet existuje, přijde ti e-mail na změnu hesla.':
+    'If the account exists, you will get an e-mail to change the password.',
+  'E-mail nebo heslo nesedí.': 'Wrong e-mail or password.',
+  'Tohle není platný e-mail.': 'This is not a valid e-mail.',
+  'Účet s tímhle e-mailem už existuje, přihlas se.': 'An account with this e-mail exists, sign in.',
+  'Heslo musí mít aspoň 6 znaků.': 'The password needs at least 6 characters.',
+  'Přihlášení potřebuje internet.': 'Signing in needs an internet connection.',
+  'Moc pokusů, zkus to za chvíli.': 'Too many attempts, try again later.',
+  'Nové účty jsou vypnuté.': 'New accounts are turned off.',
+  'Chybí nastavení databáze.': 'The database is not set up.',
+  Účet: 'Account',
+  Odhlásit: 'Sign out',
+  'Ukládám na server…': 'Saving to the server…',
+  'Všechno je uložené na serveru.': 'Everything is saved on the server.',
+  'Bez signálu. Zápisy čekají v telefonu a odešlou se později.':
+    'Offline. Entries wait on the phone and are sent later.',
+  'Nejdřív se připoj k internetu, některé zápisy ještě čekají.':
+    'Connect to the internet first, some entries are still waiting.',
+  'Server zápis odmítl. Přihlas se prosím znovu.': 'The server refused the entry. Please sign in again.',
+  'V téhle verzi Garmin zatím není. Trénink zapiš ručně v Aktivitě.':
+    'Garmin is not in this version yet. Log training by hand in Activity.',
+});
 // Míry a porce.
 Object.assign(EN, {
   'Pokrytí výdeje': 'Expenditure covered',
