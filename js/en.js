@@ -32,7 +32,12 @@ const EN = {
   'na vrchol': 'to the summit',
   'do cíle': 'to the finish',
   'celý výdej je pokrytý': 'your full expenditure is covered',
-  'jen alkohol tělo nevyživí': 'alcohol alone does not feed your body',
+  'alkohol tělo nevyživí, doplň jídlo': 'alcohol does not feed your body, add food',
+  'Z alkoholu je víc než třetina energie, doplň jídlo': 'More than a third of the energy is from alcohol, add food',
+  'Čtu InBody přímo v zařízení, soubor se nikam neposílá. Fotka může trvat i minutu…':
+    'Reading InBody on your device, the file is not sent anywhere. A photo can take up to a minute…',
+  'Pozor, složky těla nedávají dohromady váhu, některé číslo je asi přečtené špatně.':
+    'Careful, the body parts do not add up to the weight, one of the numbers was probably misread.',
   'kcal nad výdejem, letíš': 'kcal above expenditure, you are flying',
   'vyplň údaje v záložce Tělo': 'fill in your data in the Body tab',
   načítám: 'loading',

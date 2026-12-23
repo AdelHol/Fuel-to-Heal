@@ -22,6 +22,9 @@ function alcoholOf(m) {
   return rest > Math.max(5, num(m.kcal) * 0.15) ? rest : 0;
 }
 const alcohol = (k) => meals.filter((m) => m.date === k).reduce((s, m) => s + alcoholOf(m), 0);
+// Energie z alkoholických nápojů i s jejich cukrem, a jestli je to víc než třetina všeho přijatého.
+const drinks = (k) => meals.filter((m) => m.date === k && alcoholOf(m) > 0).reduce((s, m) => s + num(m.kcal), 0);
+const tooMuch = (drink, all) => drink > 0 && drink > all / 3 + 0.01;
 // Den jen z alkoholu: alkoholické nápoje a k nim nejvýš 50 kcal z čehokoli jiného.
 const onlyAlcohol = (k) => {
   const ms = meals.filter((m) => m.date === k),
