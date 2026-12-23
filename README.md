@@ -60,7 +60,7 @@ Garmin dává každému klíč jen k jeho vlastním datům. Aby tvůj klíč ani
    GitHub je uloží zašifrované a znovu je neukáže, ani tobě.
 5. **Zapni stahování.** Otevři **Actions**. Když se GitHub zeptá, potvrď spuštění workflows. Vlevo vyber **Garmin do telefonu** a klepni na **Enable workflow**, v kopiích je totiž pravidelné spouštění vypnuté. Workflow **Denní kontrola aplikace** nech vypnuté, to patří původnímu projektu.
 6. **Spusť to poprvé.** Na stejné stránce klepni na **Run workflow**. Poprvé se stahuje i rok zpátky, trvá to asi minutu.
-7. **Zkontroluj aplikaci.** V **Tělo > Z Garminu** má být čas načtení a v **Aktivitě** tvoje tréninky.
+7. **Zkontroluj aplikaci.** V **Tělo > Zdravotní data** má být čas načtení a v **Aktivitě** tvoje tréninky.
 
 ### Když to nejde
 

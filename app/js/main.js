@@ -62,7 +62,7 @@ function show(x) {
 const route = () => {
   const h = location.hash.slice(1),
     x = OLD[h] || h;
-  if (h === 'cyklus') btab = 'garmin';
+  if (h === 'cyklus') btab = 'cycle';
   tab = TABS.includes(x) ? x : 'dnes';
   draw();
 };

@@ -238,7 +238,7 @@ const { chromium } = require('playwright-core');
       await p.click('.tabs [data-t=trenink]');
       await sh('T');
       await p.click('.tabs [data-t=telo]');
-      await p.click('[data-b=garmin]');
+      await p.click('[data-b=cycle]');
       L.push('CY0 ' + (await p.innerText('#cymsg')));
       await p.setInputFiles('#cyshot', __dirname + '/ean.png');
       await W(600);

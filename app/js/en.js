@@ -1,6 +1,7 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
   Nabídka: 'Menu',
+  'Ukázat ten den': 'Show that day',
   'Jestli menstruace přišla, doplň tady její začátek.': 'If your period did come, add its start date here.',
   'Nic jsem nenašla. Zkus jiný název, velké databáze, nebo potravinu přidej přes Vlastní.':
     'Nothing found. Try another name, the large databases, or add the food with Custom.',
@@ -288,7 +289,7 @@ const EN = {
   // Tělo
   Ručně: 'Manual',
   InBody: 'InBody',
-  'Z Garminu': 'From Garmin',
+  'Zdravotní data': 'Health data',
   'Můj panáček': 'My figure',
   Avatar: 'Avatar',
   'Vyzkoušet v simulaci': 'Try it in the simulation',
@@ -633,6 +634,7 @@ const EN = {
 };
 // Pořadí rozhoduje, konkrétnější vzory jsou výš.
 const EN_RULES = [
+  ['Poslední data jsou z {}.', 'The latest data are from {0}.'],
   ['Mezi {} a {} chybí zápis.', 'There is no record between {0} and {1}.'],
   ['Garmin tam má jen nepotvrzený odhad začátku {}.', 'Garmin only has an unconfirmed estimated start there, {0}.'],
   ['z {#} g', 'of {0} g'],

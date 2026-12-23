@@ -171,6 +171,8 @@ const srv = http.createServer((q, r) => {
     await tap('[data-b=inbody]');
     await p.waitForSelector('#b_inbody:not([hidden])');
     await tap('[data-b=garmin]');
+    await text('#b_garmin', /Garmin ještě není připojený/);
+    await tap('[data-b=cycle]');
     await tap('#cytoday');
     await p.waitForFunction(() => cyc.length === 1);
     await p.waitForSelector('#cyl', { state: 'hidden' });

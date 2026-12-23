@@ -28,13 +28,12 @@ $('look').onclick = async (ev) => {
 };
 function drawBody() {
   drawLook();
-  // Muži cyklus nemají. Bez Garminu jim v poslední části nic nezbývá, tak se skryje.
-  const man = set?.s === 'm',
-    empty = man && document.documentElement.classList.contains('phone') && !garminAt;
+  // Muži cyklus nemají.
+  const man = set?.s === 'm';
   document.body.classList.toggle('man', man);
-  document.querySelector('[data-b=garmin]').hidden = empty;
-  if (empty && btab === 'garmin') btab = 'hand';
-  for (const x of ['hand', 'inbody', 'garmin']) $('b_' + x).hidden = x !== btab;
+  document.querySelector('[data-b=cycle]').hidden = man;
+  if (man && btab === 'cycle') btab = 'hand';
+  for (const x of ['hand', 'inbody', 'cycle', 'garmin']) $('b_' + x).hidden = x !== btab;
   document.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-selected', b.dataset.b === btab));
   $('gbody').innerHTML = garminBody
     ? `<p>Váha z Garminu <b>${cz(garminBody.w)} kg</b>${garminBody.bf ? `, tuk ${cz(garminBody.bf)} %` : ''}, ${dm(garminBody.date)}</p><button id="guse">Použít pro výpočet cíle</button>`

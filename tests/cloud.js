@@ -203,6 +203,7 @@ const srv = http.createServer((q, r) => {
       balance(shift(now(), -1)).act,
       document.querySelector('#garmin').textContent,
       document.querySelector('[data-b=garmin]').textContent,
+      document.querySelector('[data-b=garmin]').hidden,
     ]);
     // Spánek, HRV, stres a kroky jsou v Tělo s vlastním průměrem a grafem.
     const rec = await a.evaluate(() => {
@@ -231,17 +232,32 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
     await a.waitForFunction(() => cyGuess.length === 1);
-    // Za dnešní noc spánek nepřišel, stránka to řekne a ukáže poslední. Cyklus má dny od začátku i délku.
+    // Když spánek nepřijde, stránka to řekne a ukáže poslední. Cyklus má dny od začátku i délku.
     const night = await a.evaluate(() => {
       day = now();
       draw();
-      return [$('rec').innerText, $('cyfacts').innerText, $('lens').innerText, $('cygap').innerText];
+      // Den s údaji, ale bez spánku.
+      const y = shift(now(), -1),
+        full = well[y];
+      day = y;
+      well[y] = { ...full, slm: null, sleep: '' };
+      draw();
+      const health = $('rec').innerText;
+      well[y] = full;
+      day = shift(now(), 1);
+      draw();
+      const none = $('rec').innerText;
+      day = now();
+      btab = 'cycle';
+      draw();
+      return [health, $('cyfacts').innerText, $('lens').innerText, $('cygap').innerText, none];
     });
-    assert.match(night[0], /zatím neposlal[^]*7 h 50 min/);
+    assert.match(night[0], /zatím neposlal[^]*Poslední je z[^]*Kroky/);
     assert.match(night[1], /poslední menstruace \(.+\) 11 dní\s+Poslední celý cyklus 27 dní/);
     // Odhad se nezapíše, ale začátky před ním ano, a stránka na mezeru upozorní.
     assert.equal(night[2].match(/27 dní/g).length, 7);
     assert.match(night[2], /54 dní/);
+    assert.match(night[4], /nic neposlal\. Poslední data jsou z/);
     assert.match(night[3], /chybí zápis\. Garmin tam má jen nepotvrzený odhad/);
     // Po potvrzení v Garminu se začátek doplní, smazaný záznam se nevrací.
     guessed = false;
@@ -312,7 +328,7 @@ const srv = http.createServer((q, r) => {
       redraw();
     });
     const left = await a.evaluate(() =>
-      [...document.querySelectorAll('#b_garmin .card, #themed')]
+      [...document.querySelectorAll('#b_garmin .card, #themed'), ($('b_cycle').hidden = false) || $('b_cycle')]
         .map((x) => x.innerText)
         .join('\n')
         .match(/^.*[ěščřžůť].*$/gim),
@@ -328,7 +344,7 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual(g[1], [612]);
     assert.equal(g[2], 700);
     assert.match(g[3], /^Garmin načtený .*každou hodinu\. Garmin neposlal: váha\.$/);
-    assert.equal(g[4], 'Z Garminu');
+    assert.deepEqual(g.slice(4), ['Zdravotní data', false]);
     if (process.env.SHOTS) {
       await a.evaluate(() => show('trenink'));
       await a.screenshot({ path: process.env.SHOTS + '/garmin.png', fullPage: true });
@@ -427,7 +443,7 @@ const srv = http.createServer((q, r) => {
         t.ex === t.exAll && t.ex > 0,
         t.fe,
         legend,
-        document.querySelector('[data-b=garmin]').hidden,
+        document.querySelector('[data-b=cycle]').hidden,
         $('ring').getClientRects().length,
         $('garmin').textContent,
       ];
