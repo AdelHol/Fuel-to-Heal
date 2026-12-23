@@ -69,13 +69,23 @@ function drawRec() {
             .join('')
       : '';
   }).join('');
+  // Chybějící noc se přizná a ukáže se poslední známá, jinak spánek ze stránky beze slova zmizí.
+  const lastNight = Object.keys(well)
+      .filter((k) => k < day && recOf(k, 'slm') != null)
+      .sort()
+      .pop(),
+    noSleep =
+      recOf(day, 'slm') != null
+        ? ''
+        : `<p><b>Spánek</b><br><span>Za tuhle noc ho Garmin zatím neposlal.</span>${lastNight ? ` <span>Poslední je z ${dm(lastNight)}:</span> <b>${recVal(recOf(lastNight, 'slm'), 'min')}</b> <button data-rday="${lastNight}">Ukázat tu noc</button>` : ''}</p>`;
   $('rec').innerHTML = groups
-    ? `<table class="rec"><thead><tr><td></td><td>Tento den</td><td>Tvůj průměr</td></tr></thead><tbody>${groups}</tbody></table>` +
+    ? noSleep +
+      `<table class="rec"><thead><tr><td></td><td>Tento den</td><td>Tvůj průměr</td></tr></thead><tbody>${groups}</tbody></table>` +
       (w.from && w.to ? `<p class="note"><span>Spánek od–do</span> <b>${esc(w.from)}–${esc(w.to)}</b></p>` : '') +
       (HRVS[w.hrvs] ? `<p class="note"><span>HRV podle Garminu</span> <b>${HRVS[w.hrvs]}</b></p>` : '') +
       '<p class="note">Průměr je z předchozích 30 dní. Hodnoty z hodinek jsou odhad, sleduj hlavně, jak se mění proti tvému obvyklému.</p>'
     : live || garminAt
-      ? 'Pro tento den Garmin nic neposlal.'
+      ? noSleep || 'Pro tento den Garmin nic neposlal.'
       : 'Čekám na Garmin.';
   drawRecChart();
 }
@@ -116,6 +126,13 @@ function drawRecChart() {
   $('recsay').innerHTML =
     `<b>${dm(k)}: ${recVal(recOf(k, recg), unit, dec)}</b><br><span>Průměr za 30 dní</span> <b>${recVal(mean, unit, dec)}</b><br><span>Rozmezí</span> <b>${recVal(lo0, unit, dec)} – ${recVal(hi0, unit, dec)}</b>`;
 }
+$('rec').onclick = (ev) => {
+  const d = ev.target.closest('[data-rday]')?.dataset.rday;
+  if (d) {
+    day = d;
+    draw();
+  }
+};
 $('recbox').onclick = (ev) => {
   const g = ev.target.closest('[data-rg]')?.dataset.rg,
     d = ev.target.dataset.rd;

@@ -73,6 +73,7 @@ function splitHand() {
         }
       },
       pain: (v) => (pains = v),
+      vitlog: (v) => (vitlog = v.filter((x) => Array.isArray(x.items))),
       weather: (v) => (wx = Object.fromEntries(v.map((x) => [x.date, x]))),
     }).map(([n, f]) =>
       db
@@ -95,6 +96,10 @@ function splitHand() {
     sets = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => Array.isArray(x.items));
     drawRecent();
   }, bad);
+  db.collection(col('vits')).onSnapshot((s) => {
+    vits = s.docs.map((x) => ({ ...x.data(), id: x.id })).sort((a, b) => (a.id < b.id ? -1 : 1));
+    draw();
+  }, bad);
   db.collection(col('checks')).onSnapshot((s) => {
     checks = s.docs.map((x) => ({ ...x.data(), id: x.id })).filter((x) => isD(x.date));
     draw();
@@ -114,6 +119,7 @@ function splitHand() {
   }, bad);
   db.doc(col('settings') + '/look').onSnapshot((s) => {
     look = s.exists ? { ...s.data() } : {};
+    if (look.theme || look.mode) setTheme(look.theme, look.mode);
     if (look.lang && setLang(look.lang)) return redraw();
     draw();
   }, bad);

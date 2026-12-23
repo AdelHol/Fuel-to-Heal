@@ -1,5 +1,38 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  Barvy: 'Colours',
+  Barva: 'Colour',
+  Vzhled: 'Appearance',
+  Tmavý: 'Dark',
+  Světlý: 'Light',
+  Zelená: 'Green',
+  Modrá: 'Navy blue',
+  Červená: 'Red',
+  // Doplňky, spánek a cyklus
+  'Vitaminy a doplňky': 'Vitamins and supplements',
+  'Přidej, co užíváš, a každý den odškrtni, co sis vzala.': 'Add what you take and tick it off each day.',
+  'Započítá se k nutrientům nahoře, energii nemění.':
+    'It counts towards the nutrients above and does not change your energy.',
+  'Zatím žádný doplněk.': 'No supplements yet.',
+  '✓ Vzala jsem': '✓ Taken',
+  Vzít: 'Take',
+  'Vzít všechno': 'Take all',
+  '+ Přidat doplněk': '+ Add supplement',
+  'Vitamin nebo doplněk': 'Vitamin or supplement',
+  'Opiš z etikety množství v jednom kusu (tabletě, kapce, odměrce).':
+    'Copy the amount per piece (tablet, drop, scoop) from the label.',
+  'Kusů denně': 'Pieces per day',
+  'Další látky': 'Other substances',
+  'Třeba: vitamin C 100 mg, omega-3 1 g': 'For example: vitamin C 100 mg, omega-3 1 g',
+  'Další látky se jen zapíšou, denní cíl pro ně aplikace nemá.':
+    'Other substances are only noted, the app has no daily target for them.',
+  'Vyplň aspoň jednu látku z etikety.': 'Fill in at least one substance from the label.',
+  'Jednotka vitaminu D': 'Vitamin D unit',
+  'Dlouhodobě to prober s lékařkou.': 'If you take this long term, talk to your doctor.',
+  'Za tuhle noc ho Garmin zatím neposlal.': 'Garmin has not sent it for this night yet.',
+  'Ukázat tu noc': 'Show that night',
+  'Poslední celý cyklus': 'Last full cycle',
+  'zatím neznám, potřebuju dva začátky': 'not known yet, two starts are needed',
   // Záhlaví a záložky
   Dnes: 'Today',
   dnes: 'today',
@@ -573,6 +606,10 @@ const EN = {
 };
 // Pořadí rozhoduje, konkrétnější vzory jsou výš.
 const EN_RULES = [
+  ['Z toho doplňky {#} {}', 'Of that supplements {0} {1}'],
+  ['nad horní hranicí {#} {} za den.', 'above the upper level of {0} {1} per day.'],
+  ['Poslední je z {}:', 'The latest is from {0}:'],
+  ['Od začátku poslední menstruace ({})', 'Since your last period started ({0})'],
   ['kcal ještě chybí {}', 'kcal still needed {0}'],
   ['kcal chybělo {}', 'kcal were missing {0}'],
   ['{#} kcal ještě chybí {}', '{0} kcal still needed {1}'],

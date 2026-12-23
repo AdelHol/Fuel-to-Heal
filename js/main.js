@@ -68,6 +68,27 @@ function openSet() {
   btab = 'hand';
   show('telo');
 }
+// Barvy se ukládají k ostatnímu vzhledu, takže jsou stejné na telefonu i na počítači.
+function drawThemes() {
+  $('themes').innerHTML = Object.entries(THEMES)
+    .map(
+      ([k, l]) =>
+        `<button data-th="${k}" aria-pressed="${k === theme}"><i class="sw-${k}" aria-hidden="true"></i>${l}</button>`,
+    )
+    .join('');
+  document.querySelectorAll('[data-md]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.md === mode));
+}
+$('opentheme').onclick = () => {
+  drawThemes();
+  $('themed').showModal();
+};
+$('themed').addEventListener('click', async (ev) => {
+  const { th, md } = ev.target.closest('button')?.dataset || {};
+  if (!th && !md) return;
+  setTheme(th, md);
+  drawThemes();
+  if (db) await put('settings', 'look', { av: 0, sc: null, ...look, theme, mode });
+});
 $('lang').onclick = async () => {
   if (!setLang(lang === 'en' ? 'cs' : 'en')) return;
   redraw();
