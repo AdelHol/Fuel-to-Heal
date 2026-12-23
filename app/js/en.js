@@ -1,8 +1,8 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
   Nabídka: 'Menu',
-  'Zkus jiný název, velké databáze, nebo potravinu přidej přes Vlastní.':
-    'Try another name, the large databases, or add the food with Custom.',
+  'Nic jsem nenašla. Zkus jiný název, velké databáze, nebo potravinu přidej přes Vlastní.':
+    'Nothing found. Try another name, the large databases, or add the food with Custom.',
   'Ukázat celý měsíc': 'Show the whole month',
   'po alkoholu je z něj stařec': 'turned into an old man by alcohol',
   'Poprvé tady?': 'First time here?',
