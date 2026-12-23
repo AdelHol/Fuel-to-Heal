@@ -122,14 +122,46 @@ const srv = http.createServer((q, r) => {
             activityType: { typeKey },
             duration: min * 60,
             calories,
+            distance: min * 180,
+            averageSpeed: 3,
+            elevationGain: 120,
+            averageHR: 147,
           }),
           v = /activitylist/.test(u.pathname)
             ? [act(1, 'running', 58, 612), act(3, 'indoor_cycling', 80, 662)]
             : /menstrualcycle/.test(u.pathname)
-              ? { cycles: [{ startDate: ago(11), periodLength: 5 }] }
+              ? { startDate: { localDate: ago(11) }, periodLength: 5, predictedCycle: false }
               : /dailysummaries/.test(u.pathname)
-                ? [{ calendarDate: ago(1), restingHeartRate: 53, totalKilocalories: 2450, activeKilocalories: 700 }]
-                : null;
+                ? {
+                    data: [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+                      calendarDate: ago(n),
+                      heartRate: { restingValue: 52 + n },
+                      calories: { burnedTotal: 2450, burnedActive: 700 },
+                      movement: { steps: { value: 9000 + n * 100 }, floorsAscended: { value: 0 } },
+                      stress: { avgLevel: 20 + n },
+                      bodyBattery: { minValue: 15, maxValue: 88 },
+                    })),
+                  }
+                : /dailySleepSummaries/.test(u.pathname)
+                  ? [1, 2, 3, 4, 5, 6, 7].map((n) => ({
+                      calendarDate: ago(n),
+                      sleepTimeSeconds: 28800 - n * 600,
+                      deepSleepSeconds: 5400,
+                      lightSleepSeconds: 16200,
+                      remSleepSeconds: 7200,
+                      sleepScores: { overall: { value: 80 + n } },
+                      sleepStartTimestampLocal: Date.UTC(2026, 11, 1, 22, 40),
+                      sleepEndTimestampLocal: Date.UTC(2026, 11, 2, 6, 40),
+                    }))
+                  : /hrv-service/.test(u.pathname)
+                    ? {
+                        hrvSummaries: [1, 2, 3].map((n) => ({
+                          calendarDate: ago(n),
+                          lastNightAvg: 60 + n,
+                          status: 'BALANCED',
+                        })),
+                      }
+                    : null;
         v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
       });
     await new Promise((ok) => fake.listen(0, '127.0.0.1', ok));
@@ -144,6 +176,7 @@ const srv = http.createServer((q, r) => {
               FB_CONFIG: dir + '/config.js',
               AUTH_BASE: 'http://127.0.0.1:9099/identitytoolkit.googleapis.com',
               STORE_BASE: 'http://127.0.0.1:8080',
+              PAUSE: '1',
               GARMIN_BASE: 'http://127.0.0.1:' + fake.address().port,
               ...extra,
             },
@@ -165,10 +198,53 @@ const srv = http.createServer((q, r) => {
       document.querySelector('#garmin').textContent,
       document.querySelector('[data-b=garmin]').textContent,
     ]);
+    // Spánek, HRV, stres a kroky jsou v Tělo s vlastním průměrem a grafem.
+    const rec = await a.evaluate(() => {
+      day = shift(now(), -1);
+      btab = 'garmin';
+      show('telo');
+      draw();
+      const t = $('rec').innerText;
+      return [
+        t,
+        $('recbox').hidden,
+        document.querySelectorAll('#recchart circle').length,
+        gActs[0].km,
+        well[day].floors,
+      ];
+    });
+    for (const w of [
+      /Celkem\s+7 h 50 min/,
+      /REM\s+2 h 00 min/,
+      /22:40–06:40/,
+      /vyrovnané/,
+      /Kroky\s+9.?100/,
+      /HRV v noci\s+61 ms/,
+    ])
+      assert.match(rec[0], w);
+    assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
+    if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
+    await a.evaluate(() => {
+      setLang('en');
+      redraw();
+    });
+    const left = await a.evaluate(() =>
+      [...document.querySelectorAll('#b_garmin .card')]
+        .map((x) => x.innerText)
+        .join('\n')
+        .match(/^.*[ěščřžůť].*$/gim),
+    );
+    assert.equal(left, null);
+    await a.evaluate(() => {
+      setLang('cs');
+      redraw();
+      day = now();
+      show('dnes');
+    });
     assert.deepEqual(g[0], ['ride', 'run']);
     assert.deepEqual(g[1], [612]);
     assert.equal(g[2], 700);
-    assert.match(g[3], /^Garmin načtený .*každou hodinu\.$/);
+    assert.match(g[3], /^Garmin načtený .*každou hodinu\. Garmin neposlal: váha\.$/);
     assert.equal(g[4], 'Z Garminu');
     if (process.env.SHOTS) {
       await a.evaluate(() => show('trenink'));
@@ -178,10 +254,12 @@ const srv = http.createServer((q, r) => {
     // Odmítnutý klíč uložené tréninky nesmaže. Staré načtení se přizná.
     assert.deepEqual(await sync({ ...who, GARMIN_KEY: 'jiny-klic-ktery-neplati' }), [1, 'Výsledek: key_invalid', '']);
     await a.waitForFunction(() => gCode === 'key_invalid' && gActs.length === 2);
+    assert.match(await a.textContent('#garmin'), /přestal platit/);
     assert.match(
       await a.evaluate(() => {
         const keep = garminAt;
         garminAt = Date.now() - 30 * 36e5;
+        gCode = '';
         drawGarmin();
         const t = document.querySelector('#garmin').textContent;
         garminAt = keep;

@@ -58,8 +58,12 @@ function merge(old, r, now = Date.now()) {
     year = new Date(now - 366 * DAY).toISOString().slice(0, 10),
     ok = r.acts.length > 0,
     well = { ...(old?.well || {}) };
+  // Nula u HRV a klidového tepu znamená, že údaj chybí, a dřívější hodnotu nesmí smazat.
   for (const [k, v] of Object.entries(r.well))
-    well[k] = { ...well[k], ...Object.fromEntries(Object.entries(v).filter(([, x]) => x)) };
+    well[k] = {
+      ...well[k],
+      ...Object.fromEntries(Object.entries(v).filter(([n, x]) => x !== '' && !(x === 0 && /^(hrv|rhr)$/.test(n)))),
+    };
   const have = new Set(r.acts.map((a) => a.date + a.time)),
     keep = (old?.acts || []).filter((a) => a.date > year && (!ok || a.date < from) && !have.has(a.date + a.time));
   return {
@@ -78,18 +82,48 @@ async function run(env) {
   const [key, mail] = all,
     store = await open(mail, env.APP_PASSWORD.replace(/[\r\n]+$/, '')),
     old = await store.get('garmin/last');
-  let r;
+  let r, token;
   try {
-    r = await garmin.sync(await garmin.getToken(key));
+    token = await garmin.getToken(key);
+    r = await garmin.sync(token);
   } catch (e) {
     // Aplikace musí ukázat, že Garmin chybí, jinak by výdej bez tréninku vypadal jako celý.
     await store.set('garmin/last', { acts: [], well: {}, at: 0, ...old, err: e.code || 'error' });
     throw e;
   }
-  await store.set('garmin/last', merge(old, r));
+  let next = { ...merge(old, r), full: !!old?.full };
+  await store.set('garmin/last', next);
+  // Napoprvé se stáhne i rok zpátky, po měsících. Když se to nedokončí, zkusí se to při dalším běhu znovu.
+  if (!next.full) {
+    let past = { acts: [], well: {}, cycle: [] };
+    try {
+      for (let m = 1; m <= 11; m++) {
+        const x = await garmin.sync(token, m * 31);
+        past = {
+          acts: [...past.acts, ...x.acts],
+          well: { ...x.well, ...past.well },
+          cycle: [...past.cycle, ...x.cycle],
+        };
+        await new Promise((ok) => setTimeout(ok, env.PAUSE || 1000));
+      }
+      next = {
+        ...next,
+        acts: [...next.acts, ...past.acts.filter((a) => !next.acts.some((b) => b.date + b.time === a.date + a.time))],
+        well: { ...past.well, ...next.well },
+        full: true,
+      };
+      r.cycle.push(...past.cycle);
+      await store.set('garmin/last', next);
+    } catch (e) {
+      // Posledních 30 dní už je uložených, starší počkají.
+    }
+  }
   const known = r.cycle.length ? (await store.list('cycle')).map((c) => c.date) : [];
   for (const c of r.cycle)
-    if (!known.some((d) => Math.abs(new Date(d) - new Date(c.date)) < 4 * DAY)) await store.set('cycle/' + c.date, c);
+    if (!known.some((d) => Math.abs(new Date(d) - new Date(c.date)) < 4 * DAY)) {
+      known.push(c.date);
+      await store.set('cycle/' + c.date, c);
+    }
   return r.missing.includes('tréninky') ? 'no_activities' : 'ok';
 }
 module.exports = { run, merge };

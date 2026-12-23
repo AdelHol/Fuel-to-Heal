@@ -41,14 +41,14 @@ const fake = http.createServer((q, r) => {
       data: [
         {
           calendarDate: day(0),
-          heartRate: { restingHeartRate: 53 },
-          calories: { totalKilocalories: 2450, activeKilocalories: 910 },
+          heartRate: { restingValue: 53 },
+          calories: { burnedTotal: 2450, burnedActive: 910 },
         },
       ],
     },
     [`/periodichealth-service/menstrualcycle/summary/${day(0)}`]: {
       cycles: [
-        { startDate: day(40), periodLength: 5 },
+        { startDate: { date: day(40), localDate: day(40).split('-').map(Number) }, periodLength: 5 },
         { startDate: day(11), periodLength: 5 },
         { startDate: day(-18), periodLength: 5, predictedCycle: true },
       ],

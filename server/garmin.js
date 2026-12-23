@@ -59,6 +59,11 @@ function pick(o, names) {
 }
 const dayRows = (v) => [...objects(v)].filter((o) => isDay(o.calendarDate));
 
+const whole = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined),
+  tenth = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : undefined);
+// Jen vyplněné hodnoty, aby se do databáze neukládaly prázdné.
+const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
+
 function readActivities(v) {
   return [...objects(v)]
     .filter((o) => isDay(o.startTimeLocal) && typeof o.duration === 'number')
@@ -70,62 +75,141 @@ function readActivities(v) {
       kcal: Math.round(o.calories || 0),
       hr: Math.round(o.averageHR || o.averageHeartRate || 0),
       max: Math.round(o.maxHR || o.maxHeartRate || 0),
+      ...tidy({
+        km: o.distance > 0 ? Math.round(o.distance / 10) / 100 : undefined,
+        asc: whole(o.elevationGain) || undefined,
+        kmh: tenth(o.averageSpeed * 3.6),
+        cad: whole(o.averageRunningCadenceInStepsPerMinute || o.averageBikingCadenceInRevPerMinute) || undefined,
+        watt: whole(o.avgPower) || undefined,
+        te: tenth(o.aerobicTrainingEffect),
+        ate: tenth(o.anaerobicTrainingEffect),
+        load: whole(o.activityTrainingLoad) || undefined,
+        vo2: tenth(o.vO2MaxValue),
+      }),
     }));
 }
 
-function readWellness(sleep, hrv, daily) {
+const minutes = (sec) => (typeof sec === 'number' && sec > 0 ? Math.round(sec / 60) : undefined),
+  // Místní čas chodí jako počet milisekund, který už posun pásma obsahuje.
+  clock = (ms) => (typeof ms === 'number' && ms > 0 ? new Date(ms).toISOString().slice(11, 16) : undefined);
+function readWellness(sleep, hrv, daily, vo2) {
   const out = {},
     day = (o) => (out[o.calendarDate.slice(0, 10)] ??= { sleep: '', hrv: 0, rhr: 0 });
   for (const o of dayRows(sleep)) {
     const m = Math.round(pick(o, ['sleepTimeSeconds', 'totalSleepSeconds', 'totalSleepTimeInSeconds']) / 60);
-    if (m) day(o).sleep = `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min`;
+    if (!m) continue;
+    Object.assign(
+      day(o),
+      { sleep: `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')} min` },
+      tidy({
+        slm: m,
+        deep: minutes(o.deepSleepSeconds),
+        light: minutes(o.lightSleepSeconds),
+        rem: minutes(o.remSleepSeconds),
+        awake: minutes(o.awakeSleepSeconds),
+        nap: minutes(o.napTimeSeconds),
+        score: whole(o.sleepScores?.overall?.value) || undefined,
+        from: clock(o.sleepStartTimestampLocal),
+        to: clock(o.sleepEndTimestampLocal),
+        slstress: whole(o.avgSleepStress),
+      }),
+    );
   }
   for (const o of dayRows(hrv)) {
     const h = pick(o, ['lastNightAvg']);
-    if (h) day(o).hrv = Math.round(h);
+    if (h)
+      Object.assign(
+        day(o),
+        { hrv: Math.round(h) },
+        tidy({
+          hrvw: whole(o.weeklyAvg) || undefined,
+          hrvs: ['POOR', 'LOW', 'UNBALANCED', 'BALANCED'].includes(o.status) ? o.status : undefined,
+          hrvlo: whole(o.baseline?.balancedLow) || undefined,
+          hrvhi: whole(o.baseline?.balancedUpper) || undefined,
+        }),
+      );
   }
   for (const o of dayRows(daily)) {
-    const r = pick(o, ['restingHeartRate', 'resting']),
-      k = pick(o, ['totalKilocalories', 'totalCalories', 'total']);
-    const act = pick(o, ['activeKilocalories', 'activeCalories', 'active']);
-    if (act) day(o).active = Math.round(act);
-    if (r) day(o).rhr = Math.round(r);
-    if (k >= 800) day(o).total = Math.round(k);
+    const c = o.calories || {},
+      h = o.heartRate || {},
+      m = o.movement || {},
+      b = o.bodyBattery || {},
+      total = c.burnedTotal || pick(o, ['totalKilocalories']),
+      rhr = h.restingValue || pick(o, ['restingHeartRate']);
+    const v = tidy({
+      active: whole(c.burnedActive ?? (pick(o, ['activeKilocalories']) || undefined)) || undefined,
+      total: total >= 800 ? Math.round(total) : undefined,
+      rhr: rhr ? Math.round(rhr) : undefined,
+      hmin: whole(h.minValue) || undefined,
+      hmax: whole(h.maxValue) || undefined,
+      steps: whole(m.steps?.value),
+      floors: whole(m.floorsAscended?.value),
+      imod: whole(o.intensityMinutes?.moderate),
+      ivig: whole(o.intensityMinutes?.vigorous),
+      stress: whole(o.stress?.avgLevel) || undefined,
+      bbmax: whole(b.maxValue) || undefined,
+      bbmin: whole(b.minValue),
+      resp: tenth(o.respiration?.avgValue),
+      spo2: whole(o.pulseOx?.avgValue) || undefined,
+      water: whole(o.hydration?.consumedInFractionalMl) || undefined,
+    });
+    if (Object.keys(v).length) Object.assign(day(o), v);
+  }
+  for (const o of [...objects(vo2)].filter((o) => isDay(o.generic?.calendarDate))) {
+    const x = tenth(o.generic.vo2MaxPreciseValue || o.generic.vo2MaxValue);
+    if (x) day(o.generic).vo2 = x;
   }
   return out;
 }
 
+const bodyRow = (o) => ({
+  date: o.calendarDate.slice(0, 10),
+  w: Math.round((o.weight > 1000 ? o.weight / 1000 : o.weight) * 10) / 10,
+  bf: o.bodyFat >= 5 && o.bodyFat <= 60 ? Math.round(o.bodyFat * 10) / 10 : null,
+});
 // Poslední vážení. Garmin posílá váhu v gramech.
 function readBody(v) {
   const l = [...objects(v)]
     .filter((o) => isDay(o.calendarDate) && typeof o.weight === 'number' && o.weight > 0)
     .sort((a, b) => (a.calendarDate < b.calendarDate ? 1 : -1))
-    .map((o) => ({
-      date: o.calendarDate.slice(0, 10),
-      w: Math.round((o.weight > 1000 ? o.weight / 1000 : o.weight) * 10) / 10,
-      bf: o.bodyFat >= 5 && o.bodyFat <= 60 ? Math.round(o.bodyFat * 10) / 10 : null,
-    }))
+    .map(bodyRow)
     .filter((o) => o.w >= 30 && o.w <= 200);
   return l[0] || null;
 }
 
+// Datum může být text, pole [rok, měsíc, den] nebo zabalené v objektu.
+function dayOf(v) {
+  if (isDay(v)) return v.slice(0, 10);
+  if (Array.isArray(v) && v.length >= 3)
+    return dayOf(
+      v
+        .slice(0, 3)
+        .map((x) => String(x).padStart(2, '0'))
+        .join('-'),
+    );
+  if (v && typeof v === 'object')
+    return v.year
+      ? dayOf([v.year, v.monthValue || v.month, v.dayOfMonth || v.day])
+      : dayOf(v.localDate) || dayOf(v.date);
+  return '';
+}
 function readCycle(v, today) {
   const seen = new Map();
   for (const o of objects(v)) {
-    const start = o.startDate || o.cycleStartDate;
-    if (!isDay(start) || start.slice(0, 10) > today || o.predictedCycle || o.predicted || !('periodLength' in o))
+    const date = dayOf(o.startDate || o.cycleStartDate);
+    if (!date || date > today || o.predictedCycle || o.predicted || o.pregnancyCycle || !('periodLength' in o))
       continue;
-    const date = start.slice(0, 10),
-      n = Number(o.periodLength),
+    const n = Number(o.periodLength),
       [y, m, d] = date.split('-').map(Number);
     seen.set(date, { date, end: n > 0 && n < 15 ? iso(new Date(y, m - 1, d + n - 1)) : null });
   }
   return [...seen.values()];
 }
 
-async function sync(token) {
+// back: o kolik dní zpět končí stažené období. Celý rok se skládá z dvanácti takových kusů.
+async function sync(token, back = 0) {
   const h = { Accept: 'application/json', Authorization: `Bearer ${token}` },
-    now = new Date(),
+    now = new Date(new Date().setDate(new Date().getDate() - back)),
     to = iso(now),
     from = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DAYS));
   const missing = [];
@@ -136,7 +220,7 @@ async function sync(token) {
       return t.trim() ? JSON.parse(t) : null;
     } catch (e) {
       if (e.code === 'rate_limited' || e.code === 'server_unavailable') throw e;
-      missing.push(name);
+      if (name) missing.push(name);
       return null;
     }
   };
@@ -148,10 +232,11 @@ async function sync(token) {
     v = await part('HRV', `/hrv-service/hrv/daily/${from}/${to}`),
     d = await part('denní souhrn', `/usersummary-service/v2/dailysummaries?startDate=${from}&endDate=${to}`),
     c = await part('cyklus', `/periodichealth-service/menstrualcycle/summary/${to}`),
+    o = await part('', `/metrics-service/metrics/maxmet/daily/${from}/${to}`),
     w = await part('váha', `/weight-service/weight/range/${from}/${to}?includeAll=true`);
   return {
     acts: readActivities(a),
-    well: readWellness(s, v, d),
+    well: readWellness(s, v, d, o),
     cycle: readCycle(c, to),
     body: readBody(w),
     missing,
