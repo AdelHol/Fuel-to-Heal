@@ -476,10 +476,11 @@ td:last-child {
 }
 @media (max-width: 480px) {
   .tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 3px;
   }
   .tabs button {
-    flex: 1;
     font-size: 14px;
     padding-inline: 2px;
     letter-spacing: 0;
@@ -499,4 +500,82 @@ td:last-child {
 }
 #gkeybox .note {
   margin: 8px 0;
+}
+#calgrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  margin-top: 16px;
+}
+#calgrid b {
+  text-align: center;
+  font-size: 14px;
+  color: var(--soft);
+}
+#calgrid button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 7px 0 5px;
+  min-height: 50px;
+}
+#calgrid span {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+#calgrid .now {
+  border-color: var(--c);
+}
+#calgrid .sel {
+  background: var(--track);
+  border-color: var(--teal);
+  font-weight: 700;
+}
+em.plan,
+em.done,
+em.act,
+em.per {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+}
+em.plan {
+  border: 2px solid var(--c);
+}
+em.done {
+  background: var(--c);
+}
+em.act {
+  background: var(--teal);
+}
+em.per {
+  background: var(--coral);
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 12px;
+}
+.legend em {
+  margin-right: 6px;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+#due {
+  margin-bottom: 20px;
+  border-color: var(--c);
+}
+/* Oznámení nesmí blokovat tlačítka pod sebou, klepnout jde jen na jeho vlastní. */
+#toast {
+  pointer-events: none;
+}
+#toast button {
+  pointer-events: auto;
 }

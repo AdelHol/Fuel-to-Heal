@@ -91,6 +91,20 @@ function readWellness(sleep, hrv, daily) {
   return out;
 }
 
+// Poslední vážení. Garmin posílá váhu v gramech.
+function readBody(v) {
+  const l = [...objects(v)]
+    .filter((o) => isDay(o.calendarDate) && typeof o.weight === 'number' && o.weight > 0)
+    .sort((a, b) => (a.calendarDate < b.calendarDate ? 1 : -1))
+    .map((o) => ({
+      date: o.calendarDate.slice(0, 10),
+      w: Math.round((o.weight > 1000 ? o.weight / 1000 : o.weight) * 10) / 10,
+      bf: o.bodyFat >= 5 && o.bodyFat <= 60 ? Math.round(o.bodyFat * 10) / 10 : null,
+    }))
+    .filter((o) => o.w >= 30 && o.w <= 200);
+  return l[0] || null;
+}
+
 function readCycle(v, today) {
   const seen = new Map();
   for (const o of objects(v)) {
@@ -129,8 +143,16 @@ async function sync(token) {
     s = await part('spánek', `/sleep-service/sleep/dailySleepSummariesByDate?startDate=${from}&endDate=${to}`),
     v = await part('HRV', `/hrv-service/hrv/daily/${from}/${to}`),
     d = await part('denní souhrn', `/usersummary-service/v2/dailysummaries?startDate=${from}&endDate=${to}`),
-    c = await part('cyklus', `/periodichealth-service/menstrualcycle/summary/${to}`);
-  return { acts: readActivities(a), well: readWellness(s, v, d), cycle: readCycle(c, to), missing, at: Date.now() };
+    c = await part('cyklus', `/periodichealth-service/menstrualcycle/summary/${to}`),
+    w = await part('váha', `/weight-service/weight/range/${from}/${to}?includeAll=true`);
+  return {
+    acts: readActivities(a),
+    well: readWellness(s, v, d),
+    cycle: readCycle(c, to),
+    body: readBody(w),
+    missing,
+    at: Date.now(),
+  };
 }
 
 module.exports = { sync, getToken, GarminError, readActivities, readWellness, readCycle };

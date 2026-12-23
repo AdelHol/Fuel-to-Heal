@@ -32,6 +32,9 @@ const fake = http.createServer((q, r) => {
       },
     ],
     '/sleep-service/sleep/dailySleepSummariesByDate': [{ calendarDate: day(0), sleepTimeSeconds: 29520 }],
+    [`/weight-service/weight/range/${day(30)}/${day(0)}`]: {
+      dailyWeightSummaries: [{ calendarDate: day(2), weight: 60400, bodyFat: 20.5 }],
+    },
     '/usersummary-service/v2/dailysummaries': {
       data: [{ calendarDate: day(0), heartRate: { restingHeartRate: 53 }, calories: { totalKilocalories: 2450 } }],
     },
@@ -133,8 +136,6 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
     await p.goto(root, { waitUntil: 'domcontentloaded' });
     await p.click('#openset');
-    assert(await p.isHidden('#s_w'), 'bez nastavení se nejdřív nabízí soubor');
-    await p.click('[data-im=hand]');
     for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30, bf: 20 })) await p.fill('#s_' + k, String(v));
     await p.selectOption('#s_s', 'f');
     await p.click('#setf [type=submit]');
@@ -189,49 +190,74 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     const pdf = { name: 'vysledek.pdf', mimeType: 'application/pdf', buffer: await print.pdf() };
     await print.close();
     const ibSays = (re) =>
-      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#s_msg').textContent), re);
-    await p.click('#openset');
-    await p.click('[data-im=file]');
-    await p.screenshot({ path: path.join(os.tmpdir(), 'inbody-choice.png') });
+      p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#ib_msg').textContent), re);
+    await p.click('.tabs [data-t=telo]');
+    await p.click('[data-b=inbody]');
     await p.setInputFiles('#ibshot', { name: 'x.docx', mimeType: 'application/msword', buffer: Buffer.from('x') });
     await ibSays('neumím');
-    const csv = Buffer.from('date,Weight(kg)\n20260115,61.5');
-    for (const f of [
-      { name: 'InBody.csv', mimeType: 'text/csv', buffer: csv },
-      path.join(os.tmpdir(), 'server-links.png'),
-      pdf,
-    ]) {
-      await p.click('[data-im=file]');
-      await p.evaluate(() => (document.querySelector('#s_w').value = ''));
+    const csv = Buffer.from('date,Weight(kg)\n20260115,61.5'),
+      files = [
+        { name: 'InBody.csv', mimeType: 'text/csv', buffer: csv },
+        path.join(os.tmpdir(), 'server-links.png'),
+        pdf,
+      ];
+    for (const f of files) {
+      await p.evaluate(() => (document.querySelector('#i_w').value = ''));
       await p.setInputFiles('#ibshot', f);
-      await p.waitForFunction(() => document.querySelector('#s_w').value === '61.5');
-      assert(await p.isVisible('#s_w'));
+      await p.waitForFunction(() => document.querySelector('#i_w').value === '61.5');
     }
-    await p.waitForFunction(() => /Opsáno/.test(document.querySelector('#s_msg').textContent));
-    assert.equal(await p.inputValue('#s_w'), '61.5');
-    assert.equal(await p.inputValue('#s_bf'), '20');
-    assert.equal(await p.inputValue('#i_smm'), '27.4');
+    await ibSays('Opsáno');
+    assert.equal(await p.inputValue('#i_bf'), '20');
     assert.equal(await p.inputValue('#i_visc'), '', 'nesmyslná hodnota se nepřevezme');
-    await p.screenshot({ path: path.join(os.tmpdir(), 'inbody-form.png') });
-    await p.fill('#i_date', '');
-    await p.click('#setf [type=submit]');
-    await p.waitForFunction(() => /datum/.test(document.querySelector('#s_msg').textContent));
-    await p.fill('#i_date', '2026-01-15');
-    await p.click('#setf [type=submit]');
-    await p.click('.tabs [data-t=telo]');
-    await p.waitForFunction(() => /27,4 kg/.test(document.querySelector('#ibnow').textContent));
-    // Ruční druhé měření.
     await p.evaluate(() => (document.querySelector('#toast').hidden = true));
-    await p.click('#ibadd');
-    await p.click('[data-im=hand]');
-    await p.fill('#s_w', '62');
-    await p.fill('#i_date', '2026-02-15');
-    await p.fill('#i_smm', '28');
-    await p.click('#setf [type=submit]');
-    await p.waitForFunction(() => document.querySelectorAll('#iblist li').length === 2);
-    assert.match(await p.textContent('#ibnow'), /62 kg/);
-    await p.locator('#ibnow').scrollIntoViewIfNeeded();
-    await p.screenshot({ path: path.join(os.tmpdir(), 'inbody-card.png') });
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-inbody.png'), fullPage: true });
+    await p.click('#ibf [type=submit]');
+    await ibSays('přepočítaný');
+    assert.match(await p.textContent('#ibnow'), /27,4 kg/);
+    await p.click('[data-b=hand]');
+    assert.equal(await p.inputValue('#s_w'), '61.5');
+    assert.equal(await p.inputValue('#s_h'), '171');
+    // Starší měření jde jen do historie.
+    await p.click('[data-b=inbody]');
+    await p.fill('#i_date', '2025-12-01');
+    await p.dispatchEvent('#i_date', 'change');
+    await p.fill('#i_w', '62');
+    assert(!(await p.isChecked('#ibuse')));
+    await p.click('#ibf [type=submit]');
+    await ibSays('nezměnil');
+    assert.equal(await p.locator('#iblist li').count(), 2);
+    assert.equal(await p.inputValue('#s_w'), '61.5');
+    // Váha z Garminu se použije až po klepnutí.
+    await p.click('[data-b=garmin]');
+    assert.match(await p.textContent('#gbody'), /60,4 kg/);
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-garmin.png'), fullPage: true });
+    await p.click('#guse');
+    await p.waitForFunction(() => document.querySelector('#s_w').value === '60.4');
+
+    // Kalendář: naplánovat, připomenout na Dnes, dokončit s dalším termínem.
+    await p.click('.tabs [data-t=kalendar]');
+    await p.selectOption('#ck_t', 'blood');
+    await p.selectOption('#ck_r', '3');
+    await p.fill('#ck_n', 'feritin');
+    await p.click('#ckf button');
+    await p.waitForFunction(() => /Krevní odběr: feritin.*dnes/s.test(document.querySelector('#cknext').textContent));
+    assert.equal(await p.locator('#calgrid .sel .plan').count(), 1);
+    await p.evaluate(() => (document.querySelector('#toast').hidden = true));
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-kalendar.png'), fullPage: true });
+    assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
+    await p.click('.tabs [data-t=dnes]');
+    assert.match(await p.textContent('#due'), /Krevní odběr: feritin, dnes/);
+    await p.click('#due button');
+    await p.click('#cknext [data-ckdone]');
+    await p.fill('#cd_res', 'v normě');
+    await p.click('#cdf [type=submit]');
+    await p.waitForFunction(() => /hotovo: v normě/.test(document.querySelector('#callist').textContent));
+    assert.equal(await p.locator('#cknext li').count(), 1);
+    assert(await p.isHidden('#due'));
+    assert.deepEqual(
+      await p.evaluate(() => [addMonths('2026-11-30', 3), addMonths('2026-01-31', 1), addMonths('2026-12-31', 12)]),
+      ['2027-02-28', '2026-02-28', '2027-12-31'],
+    );
     await p.click('.tabs [data-t=trenink]');
     await p.press('#city', 'Enter');
     const wxText = (re) =>

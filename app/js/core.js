@@ -77,6 +77,8 @@ let day = key(new Date()),
   cyc = [],
   hc = false,
   bodies = [],
+  checks = [],
+  btab = 'hand',
   cyKnown = false,
   tab = 'dnes',
   nt = 0,
@@ -106,7 +108,7 @@ function toast(m, undo) {
     undo();
   };
   clearTimeout(tm);
-  tm = setTimeout(() => ($('toast').hidden = true), 9000);
+  tm = setTimeout(() => ($('toast').hidden = true), undo ? 9000 : 4000);
 }
 const col = (n) => root + '/lists/' + n;
 async function put(c, id, v) {

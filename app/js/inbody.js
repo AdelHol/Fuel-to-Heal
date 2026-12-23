@@ -10,12 +10,12 @@ const IB = [
   ['visc', 'Viscerální tuk', 'úroveň', 1, 30],
   ['score', 'Skóre InBody', 'bodů', 1, 110],
 ];
-const IBMAIN = { w: [30, 200], h: [120, 220], a: [14, 100], bf: [5, 60] };
+const IBALL = [['w', 'Váha', 'kg', 30, 200], ['bf', 'Tělesný tuk', '%', 5, 60], ...IB];
 $('ibform').innerHTML =
-  '<label>Datum měření<input id="i_date" type="date"></label>' +
-  IB.map(
+  '<label>Datum měření<input id="i_date" type="date" required></label>' +
+  IBALL.map(
     ([k, l, u, a, b]) =>
-      `<label>${l}, ${u}<input id="i_${k}" type="number" min="${a}" max="${b}" step="any" inputmode="decimal"></label>`,
+      `<label>${l}, ${u}<input id="i_${k}" type="number" min="${a}" max="${b}" step="any" inputmode="decimal"${k === 'w' ? ' required' : ' placeholder="nepovinné"'}></label>`,
   ).join('');
 const cz = (v) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }),
   within = (v, a, b) => {
@@ -23,12 +23,6 @@ const cz = (v) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }),
     return n >= a && n <= b ? n : null;
   };
 let ibRun = 0;
-// Volba nahoře: nahrát soubor, nebo vyplnit formulář.
-function ibMode(m) {
-  document.querySelectorAll('[data-im]').forEach((b) => b.setAttribute('aria-selected', b.dataset.im === m));
-  $('ibfile').hidden = m !== 'file';
-  $('ibhand').hidden = m !== 'hand';
-}
 // PDF se převede na obrázky přímo v prohlížeči, stačí první čtyři strany.
 async function pdfPages(f) {
   if (!window.pdfjsLib) {
@@ -62,34 +56,41 @@ async function ibParts(fs) {
   }
   return { images: images.slice(0, 4), text: text.slice(0, 30000) };
 }
-function ibReset() {
+// Výška, věk a pohlaví přečtené ze souboru, formulář měření je neukazuje.
+let ibMore = {};
+$('i_date').max = now();
+// Starší měření, než je poslední uložené, výpočet cíle samo nezmění.
+$('i_date').onchange = () => ($('ibuse').checked = !bodies.some((b) => b.date > $('i_date').value));
+$('ibf').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const m = { date: $('i_date').value },
+    msg = (t) => ($('ib_msg').textContent = t);
+  if (!isD(m.date) || m.date > now()) return msg('Zkontroluj datum měření.');
+  for (const [k] of IBALL) if ($('i_' + k).value) m[k] = num($('i_' + k).value);
+  if (!m.bf && m.fat) m.bf = Math.round((m.fat / m.w) * 1000) / 10;
+  if (!(await put('body', m.date, m))) return;
+  const use = $('ibuse').checked,
+    v = { n: 1.5, b: 0, ...set, ...ibMore, w: m.w, bf: m.bf || set?.bf || 0 };
   ibRun++;
-  $('i_date').value = '';
-  $('i_date').max = now();
-  for (const [k] of IB) $('i_' + k).value = '';
-  $('ibmore').open = false;
-  $('s_msg').textContent = '';
-}
-// Vrátí měření k uložení, null když žádné není, false když chybí datum.
-function ibRead(v) {
-  const m = {};
-  for (const [k] of IB) if ($('i_' + k).value) m[k] = num($('i_' + k).value);
-  const date = $('i_date').value;
-  if (!date && !Object.keys(m).length) return null;
-  if (!isD(date) || date > now()) {
-    $('ibmore').open = true;
-    $('s_msg').textContent = 'Doplň datum měření InBody, ať ho můžu uložit do historie.';
-    $('i_date').focus();
-    return false;
+  ibMore = {};
+  $('ibf').reset();
+  if (!use) return msg('Měření je uložené v historii. Výpočet cíle se nezměnil.');
+  if (v.h && v.a && v.s) {
+    if (await put('settings', 'main', v)) msg('Měření je uložené a denní cíl přepočítaný.');
+    return;
   }
-  return { date, w: v.w, bf: v.bf || null, ...m };
-}
+  msg('Měření je uložené.');
+  for (const k of ['w', 'bf', 'h', 'a', 's']) if (v[k]) $('s_' + k).value = v[k];
+  setDirty = true;
+  openSet();
+  $('s_msg').textContent = 'Měření je uložené. Pro výpočet cíle ještě doplň chybějící údaje a ulož.';
+};
 $('ibshot').onchange = async (ev) => {
   const fs = [...ev.target.files].slice(0, 4),
-    m = (t) => ($('s_msg').textContent = t);
+    m = (t) => ($('ib_msg').textContent = t);
   ev.target.value = '';
   if (!fs.length) return;
-  if (!sample) return m('Čtení souborů tu není dostupné. Zvol nahoře Zadat ručně.');
+  if (!sample) return m('Čtení souborů tu není dostupné. Hodnoty prosím opiš níže.');
   const run = ++ibRun;
   m('Čtu InBody…');
   try {
@@ -110,14 +111,17 @@ $('ibshot').onchange = async (ev) => {
       $(id).value = v;
       n++;
     };
-    for (const k in IBMAIN) fill('s_' + k, within(x?.[k], ...IBMAIN[k]));
-    for (const [k, , , a, b] of IB) fill('i_' + k, within(x?.[k], a, b));
-    if (!n) return m('Hodnoty jsem v souboru nenašla. Zkus ostřejší fotku nebo PDF, nebo zvol Zadat ručně.');
-    ibMode('hand');
-    if (['f', 'm'].includes(x.s)) $('s_s').value = x.s;
+    for (const [k, , , a, b] of IBALL) fill('i_' + k, within(x?.[k], a, b));
+    if (!n) return m('Hodnoty jsem v souboru nenašla. Zkus ostřejší fotku nebo PDF, nebo hodnoty opiš níže.');
+    ibMore = {};
+    const h = within(x.h, 120, 220),
+      a = within(x.a, 14, 100);
+    if (h) ibMore.h = h;
+    if (a) ibMore.a = a;
+    if (['f', 'm'].includes(x.s)) ibMore.s = x.s;
     const ok = isD(x.date) && x.date <= now();
     $('i_date').value = ok ? x.date : '';
-    $('ibmore').open = true;
+    $('i_date').onchange();
     m(
       'Opsáno. Porovnej čísla s výsledkem a ulož.' +
         (ok ? '' : ' Datum měření jsem nenašla, doplň ho níže.') +
@@ -130,26 +134,20 @@ $('ibshot').onchange = async (ev) => {
         ? 'Claude Code v tomto počítači není přihlášený. Spusť v Terminálu claude auth login a přihlas se.'
         : e?.code === 'type'
           ? 'Tenhle formát přečíst neumím. Nahraj PDF, obrázek nebo CSV.'
-          : 'Soubor se nepodařilo přečíst. Zkus to znovu, nebo zvol Zadat ručně.',
+          : 'Soubor se nepodařilo přečíst. Zkus to znovu, nebo hodnoty opiš níže.',
     );
   }
-};
-$('ibadd').onclick = () => {
-  openSet();
-  ibMode('file');
-  $('ibmore').open = true;
 };
 function drawInbody() {
   const l = [...bodies].sort((a, b) => (a.date < b.date ? 1 : -1)),
     x = l[0];
   $('ibnow').innerHTML = x
     ? `<p>Poslední měření ${dm(x.date)}</p><table>` +
-      [['w', 'Váha', 'kg'], ['bf', 'Tělesný tuk', '%'], ...IB]
-        .filter(([k]) => x[k])
+      IBALL.filter(([k]) => x[k])
         .map(([k, t, u]) => `<tr><td>${t}</td><td>${cz(num(x[k]))} ${u}</td></tr>`)
         .join('') +
       '</table>'
-    : '<p>Zatím tu není žádné měření. Nahraj soubor z InBody, nebo hodnoty zadej ručně.</p>';
+    : '<p>Zatím tu není žádné měření.</p>';
   $('iblist').innerHTML = l
     .map(
       (m) =>

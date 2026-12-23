@@ -137,7 +137,6 @@ const { chromium } = require('playwright-core');
       await p.waitForTimeout(400);
       await p.evaluate(() => {});
       await p.click('#firstset');
-      await p.click('[data-im=hand]');
       for (const [i, v] of [
         ['w', '60'],
         ['h', '170'],
@@ -147,6 +146,7 @@ const { chromium } = require('playwright-core');
         await p.fill('#s_' + i, v);
       await p.selectOption('#s_s', 'f');
       await p.click('#setf [type=submit]');
+      await p.click('.tabs [data-t=dnes]');
       await p.waitForTimeout(200);
       const sh = async (n) => {
         await p.evaluate(() => {
@@ -222,6 +222,7 @@ const { chromium } = require('playwright-core');
       await p.click('.tabs [data-t=trenink]');
       await sh('T');
       await p.click('.tabs [data-t=telo]');
+      await p.click('[data-b=garmin]');
       L.push('CY0 ' + (await p.innerText('#cymsg')));
       await p.setInputFiles('#cyshot', __dirname + '/ean.png');
       await W(600);

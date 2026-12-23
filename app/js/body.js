@@ -1,4 +1,11 @@
 function drawBody() {
+  for (const x of ['hand', 'inbody', 'garmin']) $('b_' + x).hidden = x !== btab;
+  document.querySelectorAll('[data-b]').forEach((b) => b.setAttribute('aria-selected', b.dataset.b === btab));
+  $('gbody').innerHTML = garminBody
+    ? `<p>Váha z Garminu <b>${cz(garminBody.w)} kg</b>${garminBody.bf ? `, tuk ${cz(garminBody.bf)} %` : ''}, ${dm(garminBody.date)}</p><button id="guse">Použít pro výpočet cíle</button>`
+    : window.claude?.local && live
+      ? '<p class="note">Váhu Garmin za posledních 30 dní neposlal.</p>'
+      : '';
   const w = well[day],
     prior = Object.entries(well).filter(([k]) => k < day),
     avg = (x) => {
@@ -143,4 +150,16 @@ $('painf').onsubmit = (ev) => {
   const v = $('pain').value;
   if (v === '') return;
   put('pain', day, { date: day, v: Math.min(10, num(v)), where: $('where').value.trim() });
+};
+// Váha z Garminu se do výpočtu cíle dostane jen po klepnutí.
+$('gbody').onclick = async (ev) => {
+  if (ev.target.id !== 'guse') return;
+  const { w, bf } = garminBody;
+  if (!set) {
+    openSet();
+    $('s_w').value = w;
+    setDirty = true;
+    return;
+  }
+  if (await put('settings', 'main', { ...set, w, bf: bf || set.bf })) toast('Váha z Garminu je ve výpočtu cíle.');
 };

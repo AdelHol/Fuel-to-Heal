@@ -55,7 +55,7 @@ const unk = (k) => meals.filter((m) => m.date === day && m[k] == null).length;
 $('ask').onclick = async () => {
   const t = target(day),
     e = eaten(day);
-  if (!t) return $('setd').showModal();
+  if (!t) return openSet();
   if (!sample) return ($('advice').textContent = 'Návrh tu teď není dostupný.');
   $('ask').disabled = true;
   try {

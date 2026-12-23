@@ -1,0 +1,123 @@
+// Kalendář: naplánovaná kontrolní měření, InBody, tréninky a menstruace po dnech.
+const CK = {
+  inbody: 'InBody',
+  blood: 'Krevní odběr',
+  dxa: 'Hustota kostí (DXA)',
+  doctor: 'Kontrola u lékařky',
+  physio: 'Fyzioterapie',
+  other: 'Jiné',
+};
+const REP = { 0: 'Neopakovat', 1: 'Každý měsíc', 3: 'Každé 3 měsíce', 6: 'Každých 6 měsíců', 12: 'Každý rok' };
+let calSel = now(),
+  calMon = calSel.slice(0, 7),
+  ckNow = null;
+const options = (o) =>
+  Object.entries(o)
+    .map(([k, v]) => `<option value="${k}">${v}</option>`)
+    .join('');
+$('ck_t').innerHTML = options(CK);
+$('ck_r').innerHTML = options(REP);
+// Stejný den o n měsíců dál, v kratším měsíci jeho poslední den.
+const addMonths = (k, n) => {
+  const [y, m, d] = k.split('-').map(Number),
+    last = new Date(y, m + n, 0).getDate();
+  return key(new Date(y, m - 1 + n, Math.min(d, last)));
+};
+const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : '');
+const inPeriod = (k) => cyc.some((c) => k >= c.date && k <= (isD(c.end) ? c.end : c.date));
+const ckOpen = () => checks.filter((c) => !c.done).sort((a, b) => (a.date < b.date ? -1 : 1));
+function ckWhen(k) {
+  const n = gapd(now(), k);
+  return n === 0 ? 'dnes' : n === 1 ? 'zítra' : n > 0 ? `za ${n} ${dny(n)}` : 'termín už byl';
+}
+const ckRow = (c) =>
+  `<li><span>${esc(ckName(c))}<small>${dm(c.date)}${c.done ? ', hotovo' + (c.res ? ': ' + esc(c.res) : '') : ', ' + ckWhen(c.date)}${!c.done && c.rep ? ', ' + REP[c.rep].toLowerCase() : ''}</small></span>${c.done ? '' : `<button data-ckdone="${esc(c.id)}">Hotovo</button>`}<button data-ckdel="${esc(c.id)}" aria-label="Smazat ${esc(ckName(c))}">Smazat</button></li>`;
+function drawCalendar() {
+  const [y, m] = calMon.split('-').map(Number),
+    first = new Date(y, m - 1, 1),
+    lead = (first.getDay() + 6) % 7,
+    len = new Date(y, m, 0).getDate();
+  $('calname').textContent = first.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+  $('calgrid').innerHTML =
+    ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'].map((d) => `<b>${d}</b>`).join('') +
+    '<i></i>'.repeat(lead) +
+    [...Array(len)]
+      .map((_, i) => {
+        const k = `${calMon}-${String(i + 1).padStart(2, '0')}`,
+          marks = [
+            [checks.some((c) => c.date === k && !c.done), 'plan', 'naplánovaná kontrola'],
+            [checks.some((c) => c.date === k && c.done) || bodies.some((b) => b.date === k), 'done', 'hotové měření'],
+            [acts.some((a) => a.date === k), 'act', 'trénink'],
+            [inPeriod(k), 'per', 'menstruace'],
+          ].filter((x) => x[0]);
+        return `<button data-cal="${k}" class="${k === calSel ? 'sel ' : ''}${k === now() ? 'now' : ''}" aria-pressed="${k === calSel}" aria-label="${dm(k)}${marks.map((x) => ', ' + x[2]).join('')}">${i + 1}<span>${marks.map((x) => `<em class="${x[1]}"></em>`).join('')}</span></button>`;
+      })
+      .join('');
+  const tr = acts.filter((a) => a.date === calSel),
+    ib = bodies.find((b) => b.date === calSel),
+    rows = [
+      ...checks.filter((c) => c.date === calSel).map(ckRow),
+      ib &&
+        `<li><span>InBody<small>${[`${cz(num(ib.w))} kg`, ib.smm && `svaly ${cz(num(ib.smm))} kg`, ib.bf && `tuk ${cz(num(ib.bf))} %`].filter(Boolean).join(', ')}</small></span></li>`,
+      ...tr.map((a) => `<li><span>${T[a.g][0]}<small>${a.min} min</small></span></li>`),
+      inPeriod(calSel) && '<li><span>Menstruace</span></li>',
+    ].filter(Boolean);
+  $('calday').textContent = dt(calSel).toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('callist').innerHTML = rows.join('') || '<li><span>Na tento den nic není.</span></li>';
+  const open = ckOpen();
+  $('cknext').innerHTML =
+    open.slice(0, 8).map(ckRow).join('') || '<li><span>Zatím žádné naplánované měření.</span></li>';
+  const due = open.filter((c) => c.date <= shift(now(), 1));
+  $('due').hidden = !due.length;
+  $('due').firstElementChild.textContent = due.map((c) => `${ckName(c)}, ${ckWhen(c.date)}`).join(' · ');
+}
+function calGo(k) {
+  calSel = k;
+  calMon = k.slice(0, 7);
+  $('ck_d').value = k;
+  drawCalendar();
+}
+$('ck_d').value = calSel;
+const calStep = (n) => () => {
+  calMon = addMonths(calMon + '-01', n).slice(0, 7);
+  drawCalendar();
+};
+$('calprev').onclick = calStep(-1);
+$('calnext').onclick = calStep(1);
+$('caltoday').onclick = () => calGo(now());
+$('ckf').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const date = $('ck_d').value;
+  if (!isD(date)) return;
+  const v = { date, type: $('ck_t').value, note: $('ck_n').value.trim(), rep: num($('ck_r').value), done: false };
+  if (await put('checks', uid(), v)) {
+    $('ck_n').value = '';
+    $('ck_r').value = '0';
+    calGo(date);
+    toast('Měření je v kalendáři.');
+  }
+};
+function ckFinish(c) {
+  ckNow = c;
+  $('cd_name').textContent = ckName(c);
+  $('cd_res').value = '';
+  $('cd_next').value = c.rep ? addMonths(c.date > now() ? c.date : now(), c.rep) : '';
+  $('ckd').showModal();
+}
+$('cdf').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const c = ckNow,
+    next = $('cd_next').value;
+  if (!(await put('checks', c.id, { ...strip(c), done: true, res: $('cd_res').value.trim() }))) return;
+  if (isD(next)) await put('checks', uid(), { ...strip(c), date: next });
+  $('ckd').close();
+};
+document.addEventListener('click', async (ev) => {
+  const D = ev.target.closest('button')?.dataset;
+  if (!D) return;
+  if (D.cal) calGo(D.cal);
+  const c = checks.find((x) => x.id === (D.ckdone || D.ckdel));
+  if (!c) return;
+  if (D.ckdone) ckFinish(c);
+  else if (await del('checks', c.id)) toast('Smazáno.', () => put('checks', c.id, strip(c)));
+});

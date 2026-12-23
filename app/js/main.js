@@ -1,4 +1,4 @@
-const TABS = ['dnes', 'jidlo', 'trenink', 'telo', 'vyvoj'],
+const TABS = ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj'],
   OLD = { cyklus: 'telo', prehled: 'vyvoj' };
 function status() {
   const t = target(day),
@@ -12,8 +12,15 @@ function drawFrame() {
     { t, gap, goal } = status();
   for (const x of TABS) $(x).hidden = x !== tab;
   document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab));
-  $('title').textContent = tab === 'vyvoj' ? 'Vývoj' : isNow ? 'Dnes, ' + name : name[0].toUpperCase() + name.slice(1);
-  $('daynav').hidden = tab === 'vyvoj';
+  $('title').textContent =
+    tab === 'vyvoj'
+      ? 'Vývoj'
+      : tab === 'kalendar'
+        ? 'Kalendář'
+        : isNow
+          ? 'Dnes, ' + name
+          : name[0].toUpperCase() + name.slice(1);
+  $('daynav').hidden = ['vyvoj', 'kalendar'].includes(tab);
   $('next').disabled = day >= shift(now(), 1);
   $('first').hidden = !!set || !setKnown;
   $('dash').hidden = !set && setKnown;
@@ -28,8 +35,10 @@ function draw() {
   drawHero();
   drawToday();
   drawTraining();
+  fillSet();
   drawBody();
   drawInbody();
+  drawCalendar();
   drawTrend();
 }
 function show(x) {
@@ -43,25 +52,30 @@ function show(x) {
 const route = () => {
   const h = location.hash.slice(1),
     x = OLD[h] || h;
+  if (h === 'cyklus') btab = 'garmin';
   tab = TABS.includes(x) ? x : 'dnes';
   draw();
 };
 addEventListener('hashchange', route);
-function openSet() {
-  if (set) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
-  ibReset();
-  ibMode(set ? 'hand' : 'file');
-  $('setd').showModal();
+// Rozepsaný formulář se při překreslení nepřepíše uloženými údaji.
+let setDirty = false;
+function fillSet() {
+  if (set && !setDirty) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b']) $('s_' + k).value = set[k] || '';
 }
-$('openlinks').onclick = () => $('links').showModal();
+function openSet() {
+  btab = 'hand';
+  show('telo');
+}
+$('openlinks').onclick = $('glink').onclick = () => $('links').showModal();
 $('openset').onclick = $('firstset').onclick = openSet;
+$('setf').oninput = () => (setDirty = true);
 $('setf').onsubmit = async (ev) => {
   ev.preventDefault();
   const v = { s: $('s_s').value };
   for (const k of ['w', 'h', 'a', 'bf', 'n', 'b']) v[k] = num($('s_' + k).value);
-  const m = ibRead(v);
-  if (m === false) return;
-  if ((await put('settings', 'main', v)) && (!m || (await put('body', m.date, m)))) $('setd').close();
+  if (!(await put('settings', 'main', v))) return;
+  setDirty = false;
+  $('s_msg').textContent = 'Uloženo. Denní cíl je přepočítaný.';
 };
 $('prev').onclick = () => {
   day = shift(day, -1);
@@ -98,7 +112,10 @@ document.addEventListener('click', async (ev) => {
     if (x && (await del('cycle', D.cd)))
       toast('Smazáno.', () => put('cycle', x.date, { date: x.date, end: x.end || null }));
   }
-  if (D.im) ibMode(D.im);
+  if (D.b) {
+    btab = D.b;
+    draw();
+  }
   if (D.ib) {
     const x = bodies.find((m) => m.date === D.ib);
     if (x && (await del('body', D.ib))) toast('Smazáno.', () => put('body', x.date, x));

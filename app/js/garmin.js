@@ -51,6 +51,7 @@ const GARMIN_ERR = {
   empty: 'Garmin odpověděl, ale za posledních 30 dní neposlal žádný trénink.',
   unsupported: 'Garmin tu číst nejde. Otevři aplikaci přihlášená na claude.ai.',
 };
+let garminBody = null;
 function drawGarmin() {
   const when = garminAt
       ? new Date(garminAt).toLocaleString('cs-CZ', {
@@ -85,6 +86,7 @@ function garminOk(kind, result) {
         ? pActs(s)
         : pWell(s);
   if (result?.missing) garminMissing = result.missing;
+  if (result?.body) garminBody = result.body;
   // Prázdná nebo nečitelná odpověď nesmí přepsat uložená data.
   if (!Object.keys(v).length) {
     if (kind === 'acts') garminFail('empty');
@@ -103,11 +105,11 @@ function garminOk(kind, result) {
 }
 // Poslední načtená data zůstanou v databázi, aby byla vidět i bez spojení.
 function garminSave() {
-  const k = JSON.stringify([acts, well]);
+  const k = JSON.stringify([acts, well, garminBody]);
   if (!db || !live || k === savedKey || !Object.keys(well).length) return;
   savedKey = k;
   db.doc(col('garmin') + '/last')
-    .set({ acts, well, at: Number(new Date(garminAt)) })
+    .set({ acts, well, body: garminBody, at: Number(new Date(garminAt)) })
     .catch(() => (savedKey = ''));
 }
 function garminSaved(d) {
@@ -115,6 +117,7 @@ function garminSaved(d) {
   acts = (d.acts || []).filter((a) => T[a.g]);
   if (!Object.keys(well).length) well = d.well || {};
   garminAt = d.at || 0;
+  garminBody ??= d.body || null;
   drawGarmin();
   draw();
 }

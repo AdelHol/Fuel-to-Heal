@@ -64,7 +64,7 @@ window.claude = (() => {
       last.then(load).catch(() => (last = null));
     }
     const r = await last;
-    return { data: tool === 'list_activities' ? r.acts : r.well, missing: r.missing };
+    return { data: tool === 'list_activities' ? r.acts : r.well, missing: r.missing, body: r.body };
   };
   const mcp = {
     callTool: (_, tool) => garmin(tool),
