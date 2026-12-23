@@ -1,2 +1,9 @@
-// Nastavení projektu ve Firebase (Nastavení projektu, Vaše aplikace). Není tajné, data chrání firestore.rules.
-window.FIREBASE = null;
+// Nastavení projektu ve Firebase. Není tajné, data chrání přihlášení a firestore.rules.
+window.FIREBASE = {
+  apiKey: 'AIzaSyA7qkjttU0-HGVwNm3HuyPe3HRU4atQ0KM',
+  authDomain: 'fuel-to-heal.firebaseapp.com',
+  projectId: 'fuel-to-heal',
+  storageBucket: 'fuel-to-heal.firebasestorage.app',
+  messagingSenderId: '595601741373',
+  appId: '1:595601741373:web:b85d953b353032d0553c54',
+};
