@@ -8,6 +8,11 @@ function loadSince(k) {
   since = k;
   listen();
 }
+// Bez Garminu je ručně zapsaný trénink do dneška odcvičený, počítá se tedy i zpětně. Pozdější je plán.
+function splitHand() {
+  acts = handLog.filter((p) => p.date <= now()).map((p) => ({ ...p, kcal: 0, time: '', hand: true }));
+  plans = handLog.filter((p) => p.date > now());
+}
 (async () => {
   sample = await claude.use('sample');
   if (!claude.local) return;
@@ -21,6 +26,10 @@ function loadSince(k) {
   draw();
   // Verze s vlastním přihlášením Clauda nemá, jídlo se v ní hledá, skenuje nebo píše ručně.
   if (claude.local.phone) {
+    document.documentElement.classList.add('phone');
+    document.querySelector('[data-b=garmin]').textContent = 'Cyklus';
+    $('planask').innerHTML =
+      '<b>Co máš za sebou nebo plánuješ?</b> Započítá se hned do výdeje dne, který máš otevřený.';
     document.querySelector('.gsrc').hidden = true;
     document.querySelector('#links [data-garmin]').hidden = true;
     return;
@@ -49,7 +58,13 @@ function loadSince(k) {
     off.forEach((f) => typeof f === 'function' && f());
     off = Object.entries({
       meals: (v) => (meals = v),
-      plans: (v) => (plans = v.filter((p) => T[p.g])),
+      plans: (v) => {
+        plans = v.filter((p) => T[p.g]);
+        if (claude.local?.phone) {
+          handLog = plans;
+          splitHand();
+        }
+      },
       pain: (v) => (pains = v),
       weather: (v) => (wx = Object.fromEntries(v.map((x) => [x.date, x]))),
     }).map(([n, f]) =>

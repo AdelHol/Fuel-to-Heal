@@ -206,7 +206,9 @@ function openNew(code) {
   $('n_code').value = code || '';
   $('n_msg').textContent =
     (code ? `Kód ${code} v seznamu není. ` : '') +
-    'Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš. Příště už potravinu najdeš.';
+    (window.claude?.local?.phone
+      ? 'Čísla opiš z tabulky výživových hodnot na obalu. Příště už potravinu najdeš.'
+      : 'Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš. Příště už potravinu najdeš.');
   $('nd').showModal();
   if (code && window.claude?.local) lookUp(code);
 }

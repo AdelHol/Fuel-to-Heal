@@ -52,8 +52,8 @@ const EN = {
   'po alkoholu zestárl': 'aged by alcohol',
   'po alkoholu je z něj stařena': 'turned into an old woman by alcohol',
   // Dnes
-  'Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků na Garminu vyjde celý denní výdej.':
-    'To work out how much you still need, I need your weight, height and age. Together with your Garmin workouts they give your full daily expenditure.',
+  'Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.':
+    'To work out how much you still need, I need your weight, height and age. Together with your workouts they give your full daily expenditure.',
   'Vyplnit údaje': 'Fill in my data',
   'Otevřít kalendář': 'Open calendar',
   'Hlavní živiny': 'Main nutrients',
@@ -412,6 +412,9 @@ const EN = {
   'Aktivní kalorie (Garmin)': 'Active calories (Garmin)',
   'Aktivní kalorie (z tréninků)': 'Active calories (from workouts)',
   'intenzita neznámá': 'unknown intensity',
+  'zapsáno ručně': 'entered by hand',
+  'Co máš za sebou nebo plánuješ?': 'What have you done or what are you planning?',
+  'Započítá se hned do výdeje dne, který máš otevřený.': 'It counts right away for the day you have open.',
   // Vývoj
   'Pokrytí výdeje za 14 dní': 'Expenditure covered over 14 days',
   'celý výdej': 'full expenditure',
@@ -426,8 +429,12 @@ const EN = {
     'For strength training, climbing and yoga, watches often underestimate expenditure from heart rate, so the higher of the Garmin value and an estimate from time and weight is used. Carbohydrates follow training volume, protein is 1.8 g per kilogram, and fat is the rest, at least 1 g per kilogram and up to about 35% of energy. The other nutrients have a daily goal for women: calcium 1,500 mg, iron 18 mg, magnesium 300 mg, zinc 10 mg, vitamin D 15 µg and vitamin B12 4 µg. Vitamin D from food is usually not enough, ask your doctor about a supplement based on blood tests.',
   'Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z':
     'Staple foods have values from the US Department of Agriculture database (USDA SR28), Czech ones may differ slightly. Packaged products with barcodes come from',
-  '(licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.':
-    '(ODbL licence). Volunteers fill it in, so compare the numbers with the pack now and then. For descriptions and photos, Claude identifies the foods and estimates grams, and nutrients are taken from the database if the food is there. Grams from a photo are the least accurate, a kitchen scale helps most. RED-S belongs in the care of a sports doctor and a dietitian. If they gave you your own number, enter it in Body, Manual section, and the app will follow it.',
+  '(licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem.':
+    '(ODbL licence). Volunteers fill it in, so compare the numbers with the pack now and then.',
+  'U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha.':
+    'For descriptions and photos, Claude identifies the foods and estimates grams, and nutrients are taken from the database if the food is there. Grams from a photo are the least accurate, a kitchen scale helps most.',
+  'RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.':
+    'RED-S belongs in the care of a sports doctor and a dietitian. If they gave you your own number, enter it in Body, Manual section, and the app will follow it.',
   // Propojení
   'Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.':
     'Workouts, calories, sleep, HRV and resting heart rate through Running Workout.',
@@ -1096,6 +1103,10 @@ Object.assign(EN, {
   'Nejdřív se připoj k internetu, některé zápisy ještě čekají.':
     'Connect to the internet first, some entries are still waiting.',
   'Server zápis odmítl. Přihlas se prosím znovu.': 'The server refused the entry. Please sign in again.',
+  Cyklus: 'Cycle',
+  'Čísla opiš z tabulky výživových hodnot na obalu.': 'Copy the numbers from the nutrition table on the pack.',
+  'Čísla opiš z tabulky výživových hodnot na obalu. Příště už potravinu najdeš.':
+    'Copy the numbers from the nutrition table on the pack. Next time you will find the food.',
   'V téhle verzi Garmin zatím není. Trénink zapiš ručně v Aktivitě.':
     'Garmin is not in this version yet. Log training by hand in Activity.',
 });

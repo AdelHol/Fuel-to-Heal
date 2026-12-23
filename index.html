@@ -19,23 +19,23 @@
 </div></section>
 <section class="band" id="dnes"><div class="in">
  <div class="card" id="simbox" hidden><div class="seg" id="simsc" role="group" aria-label="Motiv"><button data-sc="0">Hora</button><button data-sc="1">Maraton</button><button data-sc="2">Kolo</button></div><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
- <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků na Garminu vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
+ <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
  <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div></div>
  <div class="two" style="margin-top:20px"><div class="card"><h2>Co jsi snědla</h2><ul id="meals"></ul><div class="row"><button class="main" data-t="jidlo">Zapsat jídlo</button></div></div>
- <div class="card"><h2>Čím to doplnit</h2><ul id="tips"></ul><div class="row"><button id="ask">Navrhnout jídlo na míru</button></div><p id="advice" translate="no" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
+ <div class="card"><h2>Čím to doplnit</h2><ul id="tips"></ul><div class="row" data-ai><button id="ask">Navrhnout jídlo na míru</button></div><p id="advice" translate="no" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
  <div class="card" style="margin-top:20px"><h2>Z čeho se cíl skládá</h2><table id="calc"></table></div>
 </div></section>
 <section class="band" id="jidlo" hidden><div class="in two">
  <div class="card"><h2>Najít potravinu</h2>
   <label for="q">Název nebo čárový kód</label>
   <input id="q" type="search" autocomplete="off" placeholder="Třeba: tvaroh, rohlík, 8594…">
-  <div class="tiles"><label class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>Čárový kód</span><input id="bar" type="file" accept="image/*" class="fi" capture="environment"></label><label class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><span>Fotka jídla</span><input id="photo" type="file" accept="image/*" class="fi" multiple></label><button id="describe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>Popsat</span></button><button id="newfood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8"/></svg><span>Vlastní</span></button></div>
+  <div class="tiles"><label class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8V3h5M16 3h5v5M21 16v5h-5M8 21H3v-5M7 8v8M10 8v8M13 8v8M17 8v8"/></svg><span>Čárový kód</span><input id="bar" type="file" accept="image/*" class="fi" capture="environment"></label><label class="btn" data-ai><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v13H3zM12 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8"/></svg><span>Fotka jídla</span><input id="photo" type="file" accept="image/*" class="fi" multiple></label><button id="describe" data-ai><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></svg><span>Popsat</span></button><button id="newfood"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18M12 8v8M8 12h8"/></svg><span>Vlastní</span></button></div>
   <div class="seg" role="tablist"><button role="tab" data-hs="last">Historie</button><button role="tab" data-hs="sets">Moje jídla</button><button role="tab" data-hs="mine">Potraviny</button></div>
   <h3 id="reslab" hidden>Často a naposledy</h3>
   <ul id="res" aria-live="polite"></ul>
   <button id="more" style="margin-bottom:10px" hidden>Hledat ve velkých databázích</button><p id="moremsg" class="note" role="status"></p>
-  <h2 class="next">Popsat jídlo</h2>
+  <div data-ai><h2 class="next">Popsat jídlo</h2>
   <label for="food">Co jsi jedla</label>
   <textarea id="food" rows="3" placeholder="Třeba: ovesná kaše s banánem a hrstí ořechů, dva rohlíky se šunkou"></textarea>
   <div class="row"><button class="main" id="addtext">Zapsat popis</button></div>
@@ -44,12 +44,12 @@
   <label for="kttext">Zkopírovaný jídelníček</label>
   <textarea id="kttext" rows="3" placeholder="Na webu Kalorických tabulek označ jídelníček dne, zkopíruj ho a vlož sem"></textarea>
   <div class="row"><button class="main" id="ktadd">Převzít jídelníček</button><label class="btn">Snímek obrazovky<input id="shot" type="file" accept="image/*" class="fi" multiple></label></div>
-  <p class="note" style="margin-top:10px">Nové převzetí nahradí předchozí z Kalorických tabulek pro stejný den. Ostatní zápisy zůstanou, tak nic nezapisuj na obou místech.</p></div>
+  <p class="note" style="margin-top:10px">Nové převzetí nahradí předchozí z Kalorických tabulek pro stejný den. Ostatní zápisy zůstanou, tak nic nezapisuj na obou místech.</p></div></div>
  <div class="card"><h2>Zapsáno</h2><p id="left" style="font-size:20px"></p><p class="note" id="foodmsg" role="status"></p><ul id="logged"></ul></div>
 </div></section>
 <section class="band" id="trenink" hidden><div class="in two">
- <div class="card"><h2>Aktivita a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px"><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
-  <p style="margin-top:16px"><b>Co ještě plánuješ?</b> Započítá se hned, abys mohla jíst dopředu.</p>
+ <div class="card"><h2>Aktivita a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px" data-g><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
+  <p style="margin-top:16px" id="planask"><b>Co ještě plánuješ?</b> Započítá se hned, abys mohla jíst dopředu.</p>
   <div class="form"><label>Aktivita<select id="ptype"></select></label><label>Minuty<input id="pmin" type="number" min="5" max="600" inputmode="numeric" placeholder="60"></label><button id="addplan">Přidat</button></div></div>
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
 </div></section>
@@ -67,15 +67,15 @@
 <div class="card"><h2>Bolest</h2>
   <form id="painf" class="form"><label>Bolest dnes, 0 až 10<input id="pain" type="number" min="0" max="10" inputmode="numeric"></label><label>Kde<input id="where" maxlength="60"></label><button>Uložit</button></form><p id="painmsg" class="note" role="status" style="margin-top:8px"></p></div></div></div>
 <div id="b_inbody" hidden><div class="two">
-<div class="card"><h2>Nové měření</h2><p>Nahraj výsledek jako PDF, fotku, snímek obrazovky nebo CSV, nebo hodnoty opiš níže.</p><div class="row" style="margin-bottom:14px"><label class="btn main">Nahrát soubor<input id="ibshot" type="file" accept="image/*,application/pdf,.pdf,.csv,text/csv" class="fi" multiple></label></div><p class="note" id="ib_msg" role="status"></p>
+<div class="card"><h2>Nové měření</h2><p data-ai>Nahraj výsledek jako PDF, fotku, snímek obrazovky nebo CSV, nebo hodnoty opiš níže.</p><div class="row" style="margin-bottom:14px" data-ai><label class="btn main">Nahrát soubor<input id="ibshot" type="file" accept="image/*,application/pdf,.pdf,.csv,text/csv" class="fi" multiple></label></div><p class="note" id="ib_msg" role="status"></p>
 <form id="ibf"><div class="form" id="ibform"></div><label class="check"><input type="checkbox" id="ibuse" checked>Použít váhu a tuk pro výpočet cíle</label><div class="row"><button class="main" type="submit">Uložit měření</button></div></form></div>
 <div class="card"><h2>Složení těla</h2><div id="ibnow"></div><ul id="iblist"></ul></div></div></div>
-<div id="b_garmin" hidden><div class="two">
+<div id="b_garmin" hidden><div class="two" data-g>
 <div class="card"><h2>Garmin</h2><p class="note gstat" role="status">Načítám Garmin…</p><div class="row"><button data-garmin>Připojit Garmin</button><button id="glink">Propojení</button></div><div id="gbody" style="margin-top:16px"></div></div>
 <div class="card"><h2>Regenerace</h2><div id="rec">Čekám na Garmin.</div></div></div>
 <div class="two" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cymsg" style="margin-inline:auto"></p>
-  <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn">Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
-  <p class="note" id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
+  <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn" data-ai>Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
+  <p class="note" data-ai id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
   <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="cyhc">Užívám hormonální antikoncepci</label></div>
  <div class="card"><h2>Délka cyklů</h2><div id="lens"></div>
   <h2 style="margin-top:24px">Záznamy</h2><form id="cyf" class="form"><label>Začátek<input id="cya" type="date" required></label><label>Konec, nepovinné<input id="cyb" type="date"></label><button>Uložit</button></form><p class="note" id="cyerr" role="alert"></p><ul id="cyl" style="margin-top:12px"></ul>
@@ -93,12 +93,12 @@
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>
 <p>Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.</p>
 <p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
-<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Tlačítko „Hledat ve velkých databázích“ přidá dalších 7 785 položek USDA (anglicky) a hledání na internetu, u každého výsledku je zdroj. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
+<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Tlačítko „Hledat ve velkých databázích“ přidá dalších 7 785 položek USDA (anglicky) a hledání na internetu, u každého výsledku je zdroj. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. <span data-ai>U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. </span>RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
 
 <dialog id="links"><h2>Propojení</h2><ul>
 <li><span><b>Garmin</b><small class="gstat">Načítám Garmin…</small><small class="gsrc">Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.</small></span><button data-garmin>Připojit Garmin</button></li>
-<li><span><b>Strava</b><small>Není potřeba, tréninky z hodinek chodí z Garminu. Pro vlastní propojení chce Strava placené předplatné.</small></span></li>
-<li><span><b>Kalorické tabulky</b><small>Automatické stahování jejich podmínky zakazují. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
+<li data-g><span><b>Strava</b><small>Není potřeba, tréninky z hodinek chodí z Garminu. Pro vlastní propojení chce Strava placené předplatné.</small></span></li>
+<li data-ai><span><b>Kalorické tabulky</b><small>Automatické stahování jejich podmínky zakazují. Jídelníček vlož zkopírovaný nebo jako snímek.</small></span><button data-t="jidlo">Vložit</button></li>
 <li><span><b>Počasí</b><small id="wxsrc">Předpověď pro zvolený den najde Claude na webu.</small></span><button data-t="trenink">Zjistit</button></li>
 </ul><div class="row"><button type="button" data-x>Zavřít</button></div></dialog>
 <dialog id="ckd"><form id="cdf" method="dialog"><h2 id="cd_name"></h2><div class="form"><label>Kdy proběhlo<input id="cd_date" type="date" required></label><label>Výsledek nebo poznámka<input id="cd_res" maxlength="300" placeholder="nepovinné"></label><label>Další termín<input id="cd_next" type="date"></label></div><div class="row"><button class="main" type="submit">Hotovo</button><button type="button" data-x>Zavřít</button></div></form></dialog>
@@ -111,7 +111,7 @@
 <div class="macro" id="p_sum"><div id="p_ring"><div><b id="p_kcal"></b>kcal</div></div><div style="color:var(--c)"><span id="p_cpc"></span><b id="p_c"></b><small id="p_cl" translate="no">Sacharidy</small></div><div style="color:var(--f)"><span id="p_fpc"></span><b id="p_f"></b><small>Tuky</small></div><div style="color:var(--p)"><span id="p_ppc"></span><b id="p_p"></b><small>Bílkoviny</small></div></div>
 <p class="note" id="p_alk"></p><div class="row"><button class="main" type="submit">Přidat</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 <dialog id="sd"><form id="sf" method="dialog"><h2>Uložit jako jídlo</h2><p class="note">Příště ho v záložce Moje jídla zapíšeš celé jedním plus.</p><label>Název<input id="sd_name" required maxlength="80"></label><ul id="sd_list" style="margin-top:12px"></ul><div class="row"><button class="main" type="submit">Uložit</button><button type="button" data-x>Zavřít</button></div></form></dialog>
-<dialog id="nd"><form id="nf" method="dialog"><h2>Vlastní potravina</h2><p class="note" id="n_msg" role="status">Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš.</p><div class="row" style="margin-bottom:14px"><label class="btn">Vyfotit etiketu<input id="etik" type="file" accept="image/*" class="fi" capture="environment"></label></div>
+<dialog id="nd"><form id="nf" method="dialog"><h2>Vlastní potravina</h2><p class="note" id="n_msg" role="status">Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš.</p><div class="row" style="margin-bottom:14px" data-ai><label class="btn">Vyfotit etiketu<input id="etik" type="file" accept="image/*" class="fi" capture="environment"></label></div>
 <label>Název<input id="n_name" required maxlength="120"></label><div class="form" style="margin-top:12px"><label>Čárový kód<input id="n_code" inputmode="numeric" maxlength="14" placeholder="nepovinné"></label><label>Energie na 100 g, kcal<input id="n_kcal" type="number" min="0" max="900" step="any" required></label><label>Sacharidy, g<input id="n_c" type="number" min="0" max="100" step="any" required></label><label>Bílkoviny, g<input id="n_p" type="number" min="0" max="100" step="any" required></label><label>Tuky, g<input id="n_f" type="number" min="0" max="100" step="any" required></label></div><details><summary>Ostatní nutrienty na 100 g, nepovinné</summary><div class="form" id="n_more"></div></details>
 <div class="row"><button class="main" type="submit">Uložit potravinu</button><button type="button" data-x>Zavřít</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>Vrátit zpět</button></div>

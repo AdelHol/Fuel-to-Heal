@@ -878,3 +878,10 @@ li.chod button {
     visibility: hidden;
   }
 }
+/* Verze do telefonu nemá Clauda ani Garmin, jejich ovládání se schová. */
+.phone :is([data-ai], [data-g]) {
+  display: none !important;
+}
+.phone .tiles {
+  grid-template-columns: repeat(2, 1fr);
+}
