@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="cs"><head><meta charset="utf-8">
 <title>Doplnit výdej</title>
-<meta name="claude:search" content="Osobní denní přehled jídla, tréninku a menstruačního cyklu v češtině. Ukazuje, kolik energie, hlavních živin, vitaminů a minerálů ještě chybí do celého výdeje. Jídlo se zapisuje hledáním, čárovým kódem, fotkou, větou, zkopírovaným jídelníčkem nebo snímkem z Kalorických tabulek, tréninky chodí z Garminu. Vzhled retro pixelové hry: postavička stoupá na zasněžený vrchol podle pokrytého výdeje, pod ní tmavě zelené záložky Dnes, Jídlo, Trénink, Tělo, Kalendář a Vývoj. V kalendáři jsou kontrolní měření. Food diary, fueling tracker, period tracker.">
+<meta name="claude:search" content="Osobní denní přehled jídla, tréninku a menstruačního cyklu v češtině. Ukazuje, kolik energie, hlavních živin, vitaminů a minerálů ještě chybí do celého výdeje. Jídlo se zapisuje hledáním, čárovým kódem, fotkou, větou, zkopírovaným jídelníčkem nebo snímkem z Kalorických tabulek, tréninky chodí z Garminu. Vzhled retro pixelové hry: postavička podle pokrytého výdeje stoupá na zasněžený vrchol, běží maraton nebo závodí v triatlonu, motiv se denně střídá, pod ní tmavě zelené záložky Dnes, Jídlo, Trénink, Tělo, Kalendář a Vývoj. V kalendáři jsou kontrolní měření. Food diary, fueling tracker, period tracker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <link rel="stylesheet" href="style.css">
@@ -12,7 +12,7 @@
  <div class="tabs" role="tablist"><button role="tab" data-t="dnes">Dnes</button><button role="tab" data-t="jidlo">Jídlo</button><button role="tab" data-t="trenink">Trénink</button><button role="tab" data-t="telo">Tělo</button><button role="tab" data-t="kalendar">Kalendář</button><button role="tab" data-t="vyvoj">Vývoj</button></div>
 </div></section>
 <section class="band" id="dnes"><div class="in">
- <div class="card" id="simbox" hidden><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
+ <div class="card" id="simbox" hidden><div class="seg" id="simsc" role="group" aria-label="Motiv"><button data-sc="0">Hora</button><button data-sc="1">Maraton</button><button data-sc="2">Triatlon</button></div><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
  <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků na Garminu vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
  <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div></div>
@@ -105,6 +105,7 @@
 <script src="js/core.js"></script>
 <script src="js/target.js"></script>
 <script src="js/foods.js"></script>
+<script src="js/scenes.js"></script>
 <script src="js/hero.js"></script>
 <script src="js/today.js"></script>
 <script src="js/log.js"></script>

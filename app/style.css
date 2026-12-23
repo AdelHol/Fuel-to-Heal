@@ -240,7 +240,8 @@ label.btn {
 .seg button + button {
   border-left: 0;
 }
-.seg [aria-selected='true'] {
+.seg [aria-selected='true'],
+.seg [aria-pressed='true'] {
   background: var(--teal);
   border-color: var(--teal);
   color: #06170e;

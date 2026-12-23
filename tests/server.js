@@ -315,6 +315,28 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       await p.screenshot({ path: path.join(os.tmpdir(), `v-hora-${share}.png`) });
     }
     assert.match(await p.textContent('#sub'), /letíš/);
+    // Motivy: tři dny po sobě tři různé, čtvrtý den zase první.
+    const order = await p.evaluate(() => [0, 1, 2, 3].map((n) => sceneOf(shift(now(), n))));
+    assert.equal(new Set(order.slice(0, 3)).size, 3);
+    assert.equal(order[3], order[0]);
+    for (const [i, name, re] of [
+      [1, 'maraton', /km/],
+      [2, 'triatlon', /plavání|kolo|běh/],
+      [0, 'hora', /kcal$/],
+    ]) {
+      await p.click(`[data-sc="${i}"]`);
+      await p.setViewportSize({ width: 1440, height: 900 });
+      await slide('simfood', need * 0.6);
+      await p.evaluate(() => scrollTo(0, 0));
+      await p.screenshot({ path: path.join(os.tmpdir(), `v-${name}-pc.png`) });
+      await p.setViewportSize({ width: 390, height: 844 });
+      for (const share of [0.05, 0.25, 0.5, 0.8, 1, 1.3]) {
+        await slide('simfood', need * share);
+        if (share === 0.5) assert.match(await p.textContent('#of'), re);
+        if (share === 1 && i) assert.equal(await p.textContent('#big'), 'Cíl');
+        await p.screenshot({ path: path.join(os.tmpdir(), `v-${name}-${share}.png`) });
+      }
+    }
     await slide('simfood', need * 0.5);
     await slide('simalk', 400);
     assert(await p.isVisible('#alk'));
