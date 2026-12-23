@@ -563,6 +563,49 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert(!(await (await fetch(root + '/api/garmin', { headers: { 'x-app': '1' } })).text()).includes(KEY));
     assert.equal(fs.statSync(path.join(dir, 'keys.json')).mode & 0o777, 0o600);
 
+    // Angličtina: na žádné záložce nezůstane český text, volba přežije obnovení a uložená data se nemění.
+    const stored = await p.evaluate(() => JSON.stringify(meals)),
+      leftovers = () =>
+        p.evaluate(() => {
+          const own = /Kalorické tabulky|Přepnout do češtiny|Rohlík \(|Zkouška|Chléb z KT|Testovací miska|v normě/,
+            out = [],
+            w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+          while (w.nextNode()) {
+            const e = w.currentNode.parentElement;
+            if (!e.closest('script,style,[translate=no]')) out.push(w.currentNode.data);
+          }
+          document
+            .querySelectorAll('*')
+            .forEach((e) => ATTRS.forEach((x) => e.hasAttribute(x) && out.push(e.getAttribute(x))));
+          return out.filter((t) => CZECH.test(t) && !own.test(t));
+        });
+    await p.click('#lang');
+    for (const t of ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj']) {
+      await p.click(`.tabs [data-t=${t}]`);
+      await p.waitForTimeout(60);
+      {
+        const l = await leftovers();
+        assert.equal(l.length, 0, 'nepřeložené na ' + t + ': ' + l.join(' | '));
+      }
+    }
+    assert.match(await p.textContent('.tabs'), /Today.*Food.*Activity.*Body.*Calendar.*Progress/);
+    assert.equal((await top('egg'))[0], 'Vejce');
+    assert.equal((await top('beer'))[0], 'Pivo');
+    assert.equal(await p.evaluate(() => alcoholOf({ name: 'Beer', kcal: 215, c: 17, p: 2, f: 0 }) > 100), true);
+    assert.equal(
+      await p.evaluate(() => english('Uloženo: 4 z 10, koleno. Tohle místo dnes nezatěžuj a ozvi se fyzioterapii.')),
+      'Saved: 4 out of 10, koleno. Do not load this area today and contact your physiotherapist.',
+    );
+    await p.reload();
+    await p.waitForFunction(
+      () => document.querySelector('[data-t=trenink]').textContent === 'Activity' && look.lang === 'en',
+    );
+    assert.equal(await p.evaluate(() => JSON.stringify(meals)), stored);
+    await p.click('#lang');
+    await p.waitForFunction(() => look.lang === 'cs');
+    assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj/);
+    assert.match(await p.textContent('#calc'), /Celý výdej/);
+
     srv.kill();
     await new Promise((ok) => srv.once('exit', ok));
     srv = await start();

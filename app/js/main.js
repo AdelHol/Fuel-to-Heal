@@ -8,7 +8,7 @@ function status() {
 }
 function drawFrame() {
   const isNow = day === now(),
-    name = dt(day).toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' }),
+    name = dt(day).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' }),
     { t, gap, goal } = status();
   for (const x of TABS) $(x).hidden = x !== tab;
   document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab));
@@ -66,6 +66,17 @@ function fillSet() {
 function openSet() {
   btab = 'hand';
   show('telo');
+}
+$('lang').onclick = async () => {
+  if (!setLang(lang === 'en' ? 'cs' : 'en')) return;
+  redraw();
+  if (db) await put('settings', 'look', { av: 0, sc: null, ...look, lang });
+};
+// Po změně jazyka se překreslí i to, co se jinak kreslí jen jednou.
+function redraw() {
+  scene = -1;
+  drawGarmin();
+  draw();
 }
 $('openlinks').onclick = $('glink').onclick = () => $('links').showModal();
 $('openset').onclick = $('firstset').onclick = openSet;

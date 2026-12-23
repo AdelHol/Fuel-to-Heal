@@ -163,7 +163,7 @@ function drawHero(jump) {
   $('of').textContent = t ? `${sim ? (own ? 'Simulace: ' : 'Ukázka: ') : ''}${nf(kcal)} z ${nf(need)} kcal` : '';
   $('km').hidden = !(t && sc.km);
   $('km').textContent = sc.km
-    ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km`
+    ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString(loc(), { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString(loc())} km`
     : '';
   // V simulaci má řádek místo pořád, aby obrázek neposkočil.
   $('alk').hidden = !(t && (alk > 0 || sim));

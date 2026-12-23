@@ -17,7 +17,7 @@ $('ibform').innerHTML =
     ([k, l, u, a, b]) =>
       `<label>${l}, ${u}<input id="i_${k}" type="number" min="${a}" max="${b}" step="any" inputmode="decimal"${k === 'w' ? ' required' : ' placeholder="nepovinné"'}></label>`,
   ).join('');
-const cz = (v) => v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }),
+const cz = (v) => v.toLocaleString(loc(), { maximumFractionDigits: 1 }),
   within = (v, a, b) => {
     const n = num(v);
     return n >= a && n <= b ? n : null;

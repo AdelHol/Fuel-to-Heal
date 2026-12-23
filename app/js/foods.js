@@ -39,6 +39,7 @@ const basicP = load('basic.json', (x) => ({
   d: x[10],
   b12: x[11],
   k: fold(x[0]),
+  k2: fold(EN_FOOD[x[0]] || ''),
 }))
   .then((a) => {
     BASIC = a;
@@ -350,7 +351,7 @@ const DISH = [
 let DISHES = [];
 const dishes = () =>
   (DISHES = DISH.map(([name, s, total, ...a]) => {
-    const o = { name, brand: 'domácí recept, orientačně', s, k: fold(name) };
+    const o = { name, brand: 'domácí recept, orientačně', s, k: fold(name), k2: fold(EN_FOOD[name] || '') };
     ef.forEach((k) => (o[k] = 0));
     for (let i = 0; i < a.length; i += 2) {
       const b = BASIC.find((x) => x.name === a[i]);
@@ -398,15 +399,20 @@ const alike = (x, ws) => {
 const search = (raw, n = 8) => {
   const ws = words(raw);
   if (!ws.length) return [];
-  const rate = (list, bonus) =>
-    list.flatMap((x) => {
-      const exact = ws.every((w) => x.k.includes(w));
-      if (!exact && !alike(x, ws)) return [];
+  const points = (k) => {
+      const exact = ws.every((w) => k.includes(w));
+      if (!exact && !alike({ k }, ws)) return null;
       const at = exact ? ws[0] : stem(ws[0]),
-        rest = x.k.slice(at.length),
-        place = x.k.startsWith(at) ? (exact && !/^[a-z]/.test(rest) ? -8 : 0) : x.k.includes(' ' + at) ? 20 : 60;
-      return [[place + x.k.length / 4 + bonus + (exact ? 0 : 12), x]];
-    });
+        rest = k.slice(at.length),
+        place = k.startsWith(at) ? (exact && !/^[a-z]/.test(rest) ? -8 : 0) : k.includes(' ' + at) ? 20 : 60;
+      return place + k.length / 4 + (exact ? 0 : 12);
+    },
+    // Základní potraviny a jídla jde hledat česky i anglicky, bere se lepší shoda.
+    rate = (list, bonus) =>
+      list.flatMap((x) => {
+        const all = [points(x.k), points(x.k2 || '')].filter((v) => v != null);
+        return all.length ? [[Math.min(...all) + bonus, x]] : [];
+      });
   const hit = [...rate(mine, -60), ...rate(BASIC, -40), ...rate(DISHES, -40), ...rate(SHOP || [], 0)]
     .sort((a, b) => a[0] - b[0])
     .slice(0, n)

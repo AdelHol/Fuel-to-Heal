@@ -66,7 +66,7 @@ function drawBalances(len) {
     l
       .map(
         (b) =>
-          `<li><span>${dt(b.k).toLocaleDateString('cs-CZ', { weekday: 'short', day: 'numeric', month: 'numeric' })}<small>přijaté ${b.logged ? nf(b.inn) : '–'}, celkové ${b.total ? nf(b.total) : '–'}, aktivní ${nf(b.act)} kcal${b.done.map((a) => '<br>' + actText(a)).join('')}${openPlans(
+          `<li><span>${dt(b.k).toLocaleDateString(loc(), { weekday: 'short', day: 'numeric', month: 'numeric' })}<small>přijaté ${b.logged ? nf(b.inn) : '–'}, celkové ${b.total ? nf(b.total) : '–'}, aktivní ${nf(b.act)} kcal${b.done.map((a) => '<br>' + actText(a)).join('')}${openPlans(
             b.k,
           )
             .map((p) => '<br>' + planText(p))
@@ -90,7 +90,7 @@ function drawCalendar() {
     first = new Date(y, m - 1, 1),
     lead = (first.getDay() + 6) % 7,
     len = new Date(y, m, 0).getDate();
-  $('calname').textContent = first.toLocaleDateString('cs-CZ', { month: 'long', year: 'numeric' });
+  $('calname').textContent = first.toLocaleDateString(loc(), { month: 'long', year: 'numeric' });
   $('calgrid').innerHTML =
     ['Po', 'Út', 'St', 'Čt', 'Pá', 'So', 'Ne'].map((d) => `<b>${d}</b>`).join('') +
     '<i></i>'.repeat(lead) +
@@ -120,7 +120,7 @@ function drawCalendar() {
       ),
       inPeriod(calSel) && '<li><span>Menstruace</span></li>',
     ].filter(Boolean);
-  $('calday').textContent = dt(calSel).toLocaleDateString('cs-CZ', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('calday').textContent = dt(calSel).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
   $('calbal').innerHTML = balTable(calSel);
   drawBalances(len);
   $('callist').innerHTML = rows.join('') || '<li><span>Na tento den nic není.</span></li>';

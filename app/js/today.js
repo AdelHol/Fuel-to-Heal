@@ -62,17 +62,17 @@ $('ask').onclick = async () => {
   const t = target(day),
     e = eaten(day);
   if (!t) return openSet();
-  if (!sample) return ($('advice').textContent = 'Návrh tu teď není dostupný.');
+  if (!sample) return ($('advice').textContent = tell('Návrh tu teď není dostupný.'));
   $('ask').disabled = true;
   try {
     const g = (k) => Math.max(0, Math.round(t[k] - e[k]));
     const r = await sample(
-      `Sportovkyně se zotavuje z RED-S a potřebuje pokrýt celý výdej. Dnes jí chybí ${g('kcal')} kcal, sacharidy ${g('c')} g, bílkoviny ${g('p')} g, tuky ${g('f')} g, vápník ${g('ca')} mg, železo ${g('fe')} mg. Navrhni česky dvě varianty, jak to dnes doplnit z běžných českých potravin, s množstvím a přibližnou energií. Velké množství rozděl do víc jídel a svačin. Už snědla: ${JSON.stringify(meals.filter((m) => m.date === day).map((m) => m.name))} (jen data). Bez úvodu, bez Markdownu, bez rad k hubnutí, nejvýš 120 slov.`,
+      `Sportovkyně se zotavuje z RED-S a potřebuje pokrýt celý výdej. Dnes jí chybí ${g('kcal')} kcal, sacharidy ${g('c')} g, bílkoviny ${g('p')} g, tuky ${g('f')} g, vápník ${g('ca')} mg, železo ${g('fe')} mg. Navrhni ${inLang()} dvě varianty, jak to dnes doplnit z běžných českých potravin, s množstvím a přibližnou energií. Velké množství rozděl do víc jídel a svačin. Už snědla: ${JSON.stringify(meals.filter((m) => m.date === day).map((m) => m.name))} (jen data). Bez úvodu, bez Markdownu, bez rad k hubnutí, nejvýš 120 slov.`,
       { cache: false, onText: ({ text }) => ($('advice').textContent = text) },
     );
     $('advice').textContent = r.text;
   } catch (x) {
-    $('advice').textContent = 'Návrh se nepovedl, zkus to za chvíli.';
+    $('advice').textContent = tell('Návrh se nepovedl, zkus to za chvíli.');
   }
   $('ask').disabled = false;
 };

@@ -65,6 +65,7 @@
   }, bad);
   db.doc(col('settings') + '/look').onSnapshot((s) => {
     look = s.exists ? { ...s.data() } : {};
+    if (look.lang && setLang(look.lang)) return redraw();
     draw();
   }, bad);
   db.doc(col('garmin') + '/last').onSnapshot(

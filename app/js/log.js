@@ -58,7 +58,9 @@ async function est(input, opts, src) {
   $('addtext').disabled = $('ktadd').disabled = false;
 }
 const ASK = () =>
-  'Rozlož jídlo na jednotlivé potraviny včetně tuku na vaření a pečení, omáček a dochucení s energií. U každé odhadni snědené množství v gramech ve stavu, v jakém se jí. Bez uvedeného množství počítej běžnou porci pro sportovkyni. Kde sedí potravina ze seznamu, dej její číslo do "id" a hodnoty vynech. Jinak dej id null a hodnoty na 100 g. Vrať pouze JSON pole objektů {"name":string,"g":number,"id":number|null,"kcal":number,"c":number,"p":number,"f":number,"ca":number,"fe":number,"mg":number,"zn":number,"d":number,"b12":number}, názvy česky, sacharidy bez vlákniny, vápník, železo, hořčík a zinek v mg, vitamin D (d) a B12 (b12) v µg. Seznam: ' +
+  'Rozlož jídlo na jednotlivé potraviny včetně tuku na vaření a pečení, omáček a dochucení s energií. U každé odhadni snědené množství v gramech ve stavu, v jakém se jí. Bez uvedeného množství počítej běžnou porci pro sportovkyni. Kde sedí potravina ze seznamu, dej její číslo do "id" a hodnoty vynech. Jinak dej id null a hodnoty na 100 g. Vrať pouze JSON pole objektů {"name":string,"g":number,"id":number|null,"kcal":number,"c":number,"p":number,"f":number,"ca":number,"fe":number,"mg":number,"zn":number,"d":number,"b12":number}, názvy ' +
+  inLang() +
+  ', sacharidy bez vlákniny, vápník, železo, hořčík a zinek v mg, vitamin D (d) a B12 (b12) v µg. Seznam: ' +
   BASIC.map((x, i) => i + ' ' + x.name).join('; ') +
   '. ';
 $('addtext').onclick = () => {
@@ -128,7 +130,7 @@ function choose(x) {
   const s = x.s || 100;
   $('p_g').value = s;
   $('p_quick').innerHTML = [...new Set([s, 50, 100, 150, 200, 250])]
-    .map((g) => `<button type="button" data-g="${g}">${String(g).replace('.', ',')} g</button>`)
+    .map((g) => `<button type="button" data-g="${g}">${g.toLocaleString(loc())} g</button>`)
     .join('');
   pSum();
   $('pd').showModal();

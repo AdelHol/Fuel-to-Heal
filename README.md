@@ -8,7 +8,7 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 - `app/js/`: logika podle oblastí, soubory se načítají v pořadí z `index.html` a sdílejí proměnné
   - `core.js` pomocné funkce, stav a ukládání, `main.js` záložky, dny a nastavení, `sources.js` načtení databáze, `garmin.js` propojení s Garminem
   - `target.js` výpočet denního cíle, `foods.js` seznamy potravin
-  - `figures.js` avataři, pózy a stárnutí po alkoholu, `scenes.js` motivy hora, maraton a kolo, `hero.js` pohyb panáčka a simulace, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj
+  - `figures.js` avataři, pózy a stárnutí po alkoholu, `scenes.js` motivy hora, maraton a kolo, `hero.js` pohyb panáčka a simulace, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj, `lang.js` přepínač jazyka, `en.js` anglický slovník
 - `app/foods.json`: výrobky prodávané v Česku s čárovými kódy
 - `app/basic.json`: 150 základních potravin
 - `DISH` v `app/js/foods.js`: běžná česká jídla z domácích receptů, hodnoty se počítají ze surovin v `basic.json` a jsou orientační
@@ -21,7 +21,7 @@ Denní přehled: co jsem snědla, kolik energie a živin ještě chybí, abych p
 |---|---|
 | Dnes | Kolik mi chybí, co jsem snědla, čím to doplnit, z čeho se cíl skládá a simulace jídla a alkoholu |
 | Jídlo | Zápis: hledání, čárový kód, popis, fotka, Kalorické tabulky |
-| Trénink | Aktivity z Garminu, plán a počasí |
+| Aktivita | Aktivity z Garminu, plán a počasí |
 | Tělo | Ručně (údaje pro výpočet, bolest), InBody (soubor nebo ručně, historie), Z Garminu (váha, regenerace, cyklus) |
 | Kalendář | Bilance, přijaté, celkové a aktivní kalorie, sport s intenzitou, plán kontrolních měření, InBody a menstruace po dnech |
 | Vývoj | Pokrytí výdeje za 14 dní a jak se počítá |

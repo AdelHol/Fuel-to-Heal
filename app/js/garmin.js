@@ -56,7 +56,7 @@ const GARMIN_ERR = {
 let garminBody = null;
 function drawGarmin() {
   const when = garminAt
-      ? new Date(garminAt).toLocaleString('cs-CZ', {
+      ? new Date(garminAt).toLocaleString(loc(), {
           day: 'numeric',
           month: 'numeric',
           hour: 'numeric',

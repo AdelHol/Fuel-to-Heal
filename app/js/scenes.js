@@ -98,7 +98,7 @@ const posts = (km, at) =>
   at
     .map((q) => {
       const x = q * TRACK;
-      return `<path d="M${x - 3} ${ROAD_Y - 122}h6v116h-6z" fill="#f4f9fc"/><path d="M${x - 44} ${ROAD_Y - 150}h88v28h-88z" fill="#f4f9fc"/>${label(x, ROAD_Y - 130, (q * km).toLocaleString('cs-CZ', { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km')}`;
+      return `<path d="M${x - 3} ${ROAD_Y - 122}h6v116h-6z" fill="#f4f9fc"/><path d="M${x - 44} ${ROAD_Y - 150}h88v28h-88z" fill="#f4f9fc"/>${label(x, ROAD_Y - 130, (q * km).toLocaleString(loc(), { maximumFractionDigits: km < 10 ? 1 : 0 }) + ' km')}`;
     })
     .join('');
 const house = (x, i) => {

@@ -1,6 +1,6 @@
 const $ = (i) => document.getElementById(i),
   esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
-const nf = (n) => Math.round(n).toLocaleString('cs-CZ'),
+const nf = (n) => Math.round(n).toLocaleString(loc()),
   num = (v) => {
     const n = parseFloat(String(v ?? '').replace(',', '.'));
     return isFinite(n) && n >= 0 ? n : 0;
@@ -64,7 +64,7 @@ for (const q of ['e', 'n'])
     ([k, l, u]) => `<label>${l}, ${u}<input id="${q}_${k}" type="number" min="0" step="any"></label>`,
   ).join('');
 const nu = (v, k) =>
-  ['fe', 'zn', 'd', 'b12'].includes(k) ? v.toLocaleString('cs-CZ', { maximumFractionDigits: 1 }) : nf(v);
+  ['fe', 'zn', 'd', 'b12'].includes(k) ? v.toLocaleString(loc(), { maximumFractionDigits: 1 }) : nf(v);
 let day = key(new Date()),
   set = null,
   setKnown = false,
@@ -96,7 +96,7 @@ $('ptype').innerHTML = Object.entries(T)
   .join('');
 const gapd = (a, b) => Math.round((dt(b) - dt(a)) / 864e5),
   dny = (n) => (n === 1 ? 'den' : n > 1 && n < 5 ? 'dny' : 'dní'),
-  dm = (k) => dt(k).toLocaleDateString('cs-CZ', { day: 'numeric', month: 'numeric', year: '2-digit' });
+  dm = (k) => dt(k).toLocaleDateString(loc(), { day: 'numeric', month: 'numeric', year: '2-digit' });
 const isD = (v) => /^20\d\d-\d\d-\d\d$/.test(v || '') && !isNaN(dt(v)) && key(dt(v)) === v;
 let tm;
 function toast(m, undo) {

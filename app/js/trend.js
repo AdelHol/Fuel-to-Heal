@@ -9,7 +9,7 @@ function drawTrend() {
     '<div class="goal"><em>celý výdej</em></div>' +
     H.map(
       (h) =>
-        `<button data-day="${h.k}" class="${h.k === day ? 'sel ' : ''}${h.k === now() ? 'now' : ''}" title="${dt(h.k).toLocaleDateString('cs-CZ')}: ${h.b ? Math.round(h.r * 100) + ' %' : 'bez zápisu'}" aria-label="${dt(h.k).toLocaleDateString('cs-CZ')}, ${h.b ? 'pokryto ' + Math.round(h.r * 100) + ' procent' : 'bez zápisu'}"><i style="height:${Math.min(1.3, h.r) * 120}px"></i><span>${dt(h.k).getDate()}.</span></button>`,
+        `<button data-day="${h.k}" class="${h.k === day ? 'sel ' : ''}${h.k === now() ? 'now' : ''}" title="${dt(h.k).toLocaleDateString(loc())}: ${h.b ? Math.round(h.r * 100) + ' %' : 'bez zápisu'}" aria-label="${dt(h.k).toLocaleDateString(loc())}, ${h.b ? 'pokryto ' + Math.round(h.r * 100) + ' procent' : 'bez zápisu'}"><i style="height:${Math.min(1.3, h.r) * 120}px"></i><span>${dt(h.k).getDate()}.</span></button>`,
     ).join('');
   const lg = H.filter((h) => h.b && h.k !== now());
   $('hist').textContent = lg.length

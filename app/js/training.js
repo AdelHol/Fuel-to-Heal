@@ -10,7 +10,7 @@ function drawTraining() {
         (p) =>
           `<li><span>${T[p.g][0]}, ${p.min} min<small>${p.hit ? 'v plánu, už nahrazeno záznamem z Garminu' : 'v plánu, asi ' + nf(p.use) + ' kcal'}</small></span><button data-pd="${esc(p.id)}">Smazat</button></li>`,
       ),
-    ].join('') || '<li><span>Žádný trénink v tento den.</span></li>';
+    ].join('') || '<li><span>Žádná aktivita v tento den.</span></li>';
   const x = wx[day];
   $('wxf').hidden = day < now();
   const om = $('wxom');
@@ -34,7 +34,7 @@ $('wxf').onsubmit = async (ev) => {
     const r = local
       ? await local.weather(place, d)
       : await sample.json(
-          `Najdi na webu předpověď počasí pro místo ${JSON.stringify(place)} na den ${d}. Vrať pouze JSON {"min":number,"max":number,"text":string}: nejnižší a nejvyšší teplota ve °C a česky pár slov o obloze, srážkách a větru. Když předpověď pro tento den nenajdeš, vrať {"text":""}. Nic neodhaduj.`,
+          `Najdi na webu předpověď počasí pro místo ${JSON.stringify(place)} na den ${d}. Vrať pouze JSON {"min":number,"max":number,"text":string}: nejnižší a nejvyšší teplota ve °C a ${inLang()} pár slov o obloze, srážkách a větru. Když předpověď pro tento den nenajdeš, vrať {"text":""}. Nic neodhaduj.`,
           { webSearch: true, cache: false },
         );
     if (r?.miss) return msg('Tohle místo jsem nenašla. Zkontroluj název.');

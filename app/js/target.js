@@ -14,10 +14,10 @@ function train(k) {
 }
 // Energie z alkoholu: u alkoholických nápojů to, co nevysvětlí sacharidy, bílkoviny a tuky.
 const DRINK =
-  /\b(piv[oa]|vin[oa]|sekt|prosecco|sampansk|cava|vodk|rum|tuzemak|whisk|bourbon|gin|liker|becherovk|fernet|slivovic|palenk|hruskovic|merunkovic|destilat|tvrdy alkohol|medovin|svarak|svaren|punc|grog|aperol|spritz|cider|mojito|koktejl|drink|martini|tequil|konak|brandy|radler|jagermeister|burcak|absint|vermut|cinzano|portsk)/;
+  /\b(piv[oa]|vin[oa]|sekt|prosecco|sampansk|cava|vodk|rum|tuzemak|whisk|bourbon|gin|liker|becherovk|fernet|slivovic|palenk|hruskovic|merunkovic|destilat|tvrdy alkohol|medovin|svarak|svaren|punc|grog|aperol|spritz|cider|mojito|koktejl|drink|martini|tequil|konak|brandy|radler|jagermeister|burcak|absint|vermut|cinzano|portsk|beers?\b|wine\b|spirits?\b|champagne|liqueur|schnapps|bourbon|port wine|mead\b)/;
 function alcoholOf(m) {
   const n = fold(String(m.name || ''));
-  if (!DRINK.test(n) || /nealko|bezalko|bez alko|non.?alco/.test(n)) return 0;
+  if (!DRINK.test(n) || /nealko|alcohol.?free|bezalko|bez alko|non.?alco/.test(n)) return 0;
   const rest = num(m.kcal) - 4 * num(m.c) - 4 * num(m.p) - 9 * num(m.f);
   return rest > Math.max(5, num(m.kcal) * 0.15) ? rest : 0;
 }
