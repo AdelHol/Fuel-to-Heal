@@ -165,6 +165,18 @@ function openNew(code) {
     (code ? `Kód ${code} v seznamu není. ` : '') +
     'Vyfoť tabulku výživových hodnot na obalu, nebo čísla opiš. Příště už potravinu najdeš.';
   $('nd').showModal();
+  if (code && window.claude?.local) lookUp(code);
+}
+// Vlastní verze zkusí chybějící kód dohledat v Open Food Facts, uložení vždy potvrdí uživatelka.
+async function lookUp(code) {
+  const msg = $('n_msg').textContent;
+  $('n_msg').textContent = `Hledám kód ${code} v Open Food Facts…`;
+  const x = await claude.local.food(code).catch(() => null);
+  if ($('n_code').value !== code || !$('nd').open) return;
+  if (!x || $('n_name').value || $('n_kcal').value) return void ($('n_msg').textContent = msg);
+  $('n_name').value = x.name;
+  for (const k of ef) $('n_' + k).value = x[k] ?? '';
+  $('n_msg').textContent = 'Nalezeno v Open Food Facts. Údaje píšou dobrovolníci, porovnej je s obalem a ulož.';
 }
 $('newfood').onclick = () => openNew('');
 $('nf').onsubmit = async (ev) => {
@@ -212,7 +224,11 @@ const script = (u) =>
 async function readCode(b) {
   try {
     if ('BarcodeDetector' in window) {
-      const r = await new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(await createImageBitmap(b));
+      // V některých prohlížečích detect() nikdy neodpoví, pak se zkusí další způsob.
+      const r = await Promise.race([
+        new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(await createImageBitmap(b)),
+        new Promise((ok) => setTimeout(ok, 3000, [])),
+      ]);
       const c = r.map((x) => x.rawValue).find(okEan);
       if (c) return c;
     }

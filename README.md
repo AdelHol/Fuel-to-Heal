@@ -36,7 +36,7 @@ npm start
 
 Otevři http://localhost:4321. V Propojení vlož klíč z [Garmin Connect](https://connect.garmin.com/app/settings/personalApiToken) a klepni na Připojit Garmin. Data i klíč zůstanou ve složce `data/`, která se do gitu neukládá. Server je dostupný jen z tohoto počítače. Klíč je v souboru `data/keys.json` nezašifrovaný, čitelný jen pro tvůj účet v počítači.
 
-Fotky jídla, popis větou a jídelníček z Kalorických tabulek čte [Claude Code](https://code.claude.com/docs) nainstalovaný a přihlášený na stejném počítači. Fotky a texty se mu posílají a čerpá to limit předplatného. Když ho aplikace nenajde, nastav cestu proměnnou `CLAUDE_BIN`.
+Fotky jídla, popis větou a jídelníček z Kalorických tabulek čte [Claude Code](https://code.claude.com/docs) nainstalovaný a přihlášený na stejném počítači. Fotky a texty se mu posílají a čerpá to limit předplatného. Přihlášení obnovíš příkazem `claude auth login`. Když ho aplikace nenajde, nastav cestu proměnnou `CLAUDE_BIN`.
 
 Počasí dává [Open-Meteo](https://open-meteo.com) (data CC BY 4.0), posílá se mu jen název místa.
 
@@ -47,6 +47,7 @@ Kalorické tabulky se automaticky nestahují, jejich [podmínky](https://www.kal
 - `server/server.js`: stránka, ukládání dat a klíče
 - `server/garmin.js`: Garmin Personal API
 - `server/claude.js`: čtení fotek a textů přes Claude Code
+- `server/off.js`: dohledání čárového kódu, který v seznamu chybí
 - `server/weather.js`: předpověď z Open-Meteo
 
 ## Test

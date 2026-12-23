@@ -47,6 +47,19 @@ const fake = http.createServer((q, r) => {
   v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
 });
 const meteo = http.createServer((q, r) => {
+  if (q.url.includes('/api/v2/product/')) {
+    // První výrobek je v pořádku, druhý má u všeho jedničku a aplikace ho má odmítnout.
+    const ok = q.url.includes('8590000000015'),
+      v = (a) => (ok ? a : 1);
+    const nutriments = {
+      'energy-kcal_100g': v(250),
+      carbohydrates_100g: v(30),
+      proteins_100g: v(10),
+      fat_100g: v(10),
+      calcium_100g: 0.12,
+    };
+    return r.end(JSON.stringify({ product: { product_name: 'Nový výrobek', brands: 'Značka,Jiná', nutriments } }));
+  }
   if (q.url.includes('/v1/search'))
     return r.end(
       JSON.stringify(q.url.includes('Nikde') ? {} : { results: [{ name: 'Praha', latitude: 50, longitude: 14 }] }),
@@ -69,6 +82,7 @@ const out=(o)=>console.log(JSON.stringify({type:'result',...o}));
 if(a[a.indexOf('--tools')+1]!=='')return out({is_error:true,result:'tools'});
 if(t.includes('ODHLASENO'))return out({is_error:true,result:"Authentication error"});
 const m=(name,kcal)=>({name,g:100,kcal,c:10,p:10,f:5,ca:1,fe:1,mg:1,zn:1,d:0,b12:0});
+if(t.includes('čárovým kódem'))return out({is_error:false,result:'{"code":"8590000000015"}'});
 const img=c.filter(x=>x.type==='image'&&x.source.data.length>100).length;
 out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací miska',150),id:null}]:{total:500,items:[m('Tvaroh z KT',300),m('Chléb z KT',200)]})+' \`\`\`'})})`;
 (async () => {
@@ -86,6 +100,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
         ...process.env,
         GEO_BASE: wxBase,
         METEO_BASE: wxBase,
+        OFF_BASE: wxBase,
         CLAUDE_BIN: bin,
         PORT: port,
         DATA_DIR: dir,
@@ -105,6 +120,14 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', (e) => assert.fail(e));
     p.setDefaultTimeout(5000);
+    // Čtečka, která nikdy neodpoví, nesmí zápis zaseknout.
+    await p.addInitScript(
+      () =>
+        (window.BarcodeDetector = class {
+          detect = () => new Promise(() => {});
+        }),
+    );
+    await p.route('https://cdn.jsdelivr.net/**', (r) => r.abort());
     await p.goto(root, { waitUntil: 'domcontentloaded' });
     await p.click('#openset');
     for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30, bf: 20 })) await p.fill('#s_' + k, String(v));
@@ -145,11 +168,22 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.fill('#food', 'ODHLASENO');
     await p.click('#addtext');
     await p.waitForFunction(() => /není přihlášený/.test(document.body.textContent));
+    await p.setInputFiles('#bar', path.join(os.tmpdir(), 'server-links.png'));
+    await p.waitForFunction(() => /Nalezeno v Open Food Facts/.test(document.querySelector('#n_msg').textContent));
+    assert.equal(await p.inputValue('#n_name'), 'Nový výrobek, Značka');
+    assert.equal(await p.inputValue('#n_ca'), '120');
+    await p.click('#nd [data-x]');
+    await p.fill('#q', '8590000000022');
+    await p.click('[data-nc]');
+    await p.waitForFunction(() => /v seznamu není/.test(document.querySelector('#n_msg').textContent));
+    assert.equal(await p.inputValue('#n_kcal'), '');
+    await p.click('#nd [data-x]');
     await p.click('.tabs [data-t=trenink]');
     await p.press('#city', 'Enter');
     const wxText = (re) =>
       p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#weather').textContent), re);
     await wxText('Počasí Praha: -4 až 1 °C, sněžení, srážky 2,4 mm, vítr do 18 km/h');
+    assert(await p.isVisible('#wxom'));
     await p.click('#openlinks');
     assert.match(await p.textContent('#links'), /Open-Meteo.*Nalezen v tomto počítači/s);
     await p.screenshot({ path: path.join(os.tmpdir(), 'server-links2.png') });

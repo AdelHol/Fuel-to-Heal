@@ -4,7 +4,8 @@ const http = require('http'),
   path = require('path'),
   garmin = require('./garmin'),
   claude = require('./claude'),
-  weather = require('./weather');
+  weather = require('./weather'),
+  off = require('./off');
 
 const PORT = Number(process.env.PORT) || 4321,
   APP = path.join(__dirname, '../app'),
@@ -96,6 +97,11 @@ async function api(q, url) {
     if (typeof text !== 'string' || !text || !Array.isArray(images) || images.length > 6)
       throw Object.assign(new Error('input'), { status: 400 });
     return { text: await claude.ask(text, images.map(String)) };
+  }
+  if (route === 'GET /api/food') {
+    const code = url.searchParams.get('code') || '';
+    if (!/^\d{8,13}$/.test(code)) throw Object.assign(new Error('code'), { status: 400 });
+    return { food: await off.product(code) };
   }
   if (route === 'GET /api/weather') {
     const place = (url.searchParams.get('place') || '').trim().slice(0, 60);

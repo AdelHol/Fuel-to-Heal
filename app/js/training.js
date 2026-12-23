@@ -13,6 +13,8 @@ function drawTraining() {
     ].join('') || '<li><span>Žádný trénink v tento den.</span></li>';
   const x = wx[day];
   $('wxf').hidden = day < now();
+  const om = $('wxom');
+  if (om) om.hidden = !x;
   $('weather').textContent = x
     ? `Počasí ${x.place}: ${Math.round(x.min)} až ${Math.round(x.max)} °C, ${x.text}.${x.max >= 24 ? ' V horku přidej pití a sůl.' : x.max <= 2 ? ' V mrazu si na delší trénink venku vezmi víc jídla a teplé pití.' : ''}`
     : '';
