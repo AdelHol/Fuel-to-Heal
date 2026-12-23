@@ -124,7 +124,11 @@ function drawCalendar() {
   $('calday').textContent = dt(calSel).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
   $('calbal').innerHTML = balTable(calSel);
   drawBalances(len);
-  $('callist').innerHTML = rows.join('') || '<li><span>Na tento den nic není.</span></li>';
+  const eatenList = mealList(calSel);
+  $('calmeals').innerHTML = eatenList;
+  $('calopen').hidden = calSel > now();
+  $('calopen').dataset.day = calSel;
+  $('callist').innerHTML = rows.join('') || (eatenList ? '' : '<li><span>Na tento den nic není.</span></li>');
   const open = ckOpen();
   $('cknext').innerHTML =
     open.slice(0, 8).map(ckRow).join('') || '<li><span>Zatím žádné naplánované měření.</span></li>';

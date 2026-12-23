@@ -15,11 +15,19 @@ function drawPeriods() {
     parts = month
       ? [...Array(12)].map((_, i) => {
           const m = addMonths(now().slice(0, 7) + '-01', i - 11).slice(0, 7);
-          return { m, l: days.filter((h) => h.k.startsWith(m)), t: +m.slice(5) + '.' };
+          return {
+            m,
+            l: days.filter((h) => h.k.startsWith(m)),
+            t: dt(m + '-01').toLocaleDateString(loc(), { month: 'short' }),
+          };
         })
       : [...Array(13)].map((_, i) => {
           const l = days.slice(i * 7, i * 7 + 7);
-          return { m: l[0].k.slice(0, 7), l, t: dt(l[0].k).getDate() + '.' + (dt(l[0].k).getMonth() + 1) + '.' };
+          return {
+            m: l[0].k.slice(0, 7),
+            l,
+            t: dt(l[0].k).toLocaleDateString(loc(), { day: 'numeric', month: 'numeric' }).replace(/\s/g, ''),
+          };
         });
   $('days').innerHTML =
     '<div class="goal"><em>celý výdej</em></div>' +

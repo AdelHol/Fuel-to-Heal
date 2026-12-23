@@ -391,6 +391,7 @@ const EN = {
   Hotovo: 'Done',
   'Měření je v kalendáři.': 'The check-up is in your calendar.',
   'Zatím žádné naplánované měření.': 'No check-up planned yet.',
+  'Otevřít den': 'Open this day',
   'Na tento den nic není.': 'Nothing on this day.',
   'V tomto měsíci zatím nic není.': 'Nothing in this month yet.',
   'Kdy proběhlo': 'When did it happen',

@@ -484,6 +484,7 @@ td:last-child {
 }
 @media (max-width: 600px) {
   #meals li > span,
+  #calmeals li > span,
   #logged li > span {
     flex-basis: 100%;
   }
@@ -853,7 +854,7 @@ li.chod b {
 li.chod span {
   white-space: nowrap;
 }
-:is(#logged, #meals) li.chod > span,
+:is(#logged, #meals, #calmeals) li.chod > span,
 li.chod button {
   flex: 0 0 auto;
   min-width: max-content;

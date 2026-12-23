@@ -723,7 +723,16 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
     if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/rok.png' });
     await p.evaluate(() => document.querySelector(`[data-mon="${shift(now(), -200).slice(0, 7)}"]`).click());
-    assert.match(await p.textContent('#kalendar'), /Přijato|přijato|kcal/);
+    await p.evaluate(() => calGo(shift(now(), -200)));
+    assert.match(await p.textContent('#calmeals'), /Staré jídlo/);
+    await p.locator('#calmeals').scrollIntoViewIfNeeded();
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/den.png' });
+    await p.click('#calopen');
+    assert.match(await p.textContent('#meals'), /Staré jídlo/);
+    await p.evaluate(() => {
+      day = now();
+      go();
+    });
     await p.evaluate(() => openEd(meals.find((m) => m.id === 'old0')));
     await p.click('#edf .main');
     await p.waitForFunction(() => !document.querySelector('#ed').open);

@@ -1,3 +1,22 @@
+// Jídla jednoho dne po chodech. Uložit chod jako jídlo jde jen u otevřeného dne.
+function mealList(k, save) {
+  const ms = meals.filter((m) => m.date === k).sort((a, b) => (a.at || 0) - (b.at || 0)),
+    row = (m) =>
+      `<li><span>${named(m.name)}<small>${CHOD[m.meal] && m.at ? clock(new Date(m.at)) + ', ' : ''}${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
+    part = (c, l) => {
+      const a = ms.filter((m) => (CHOD[m.meal] ? m.meal : '') === c);
+      return a.length && l
+        ? `<li class="chod"><b>${l}</b><span>${nf(a.reduce((s, m) => s + num(m.kcal), 0))} kcal</span>${save ? `<button data-ss="${c}" aria-label="Uložit jako jídlo">Uložit</button>` : ''}</li>` +
+            a.map(row).join('')
+        : a.map(row).join('');
+    };
+  // Jídla bez zvoleného chodu mají nadpis, jen když už nějaký chod zapsaný je.
+  return (
+    Object.entries(CHOD)
+      .map(([c, l]) => part(c, l))
+      .join('') + part('', ms.some((m) => CHOD[m.meal]) ? 'Nezařazeno' : '')
+  );
+}
 function drawToday() {
   const { t, gap } = status(),
     e = eaten(day);
@@ -13,22 +32,7 @@ function drawToday() {
         .join('') +
       (nt ? '<p class="note">U balených výrobků tyhle údaje často chybí, skutečný příjem tak může být vyšší.</p>' : '')
     : '';
-  const ms = meals.filter((m) => m.date === day).sort((a, b) => (a.at || 0) - (b.at || 0)),
-    row = (m) =>
-      `<li><span>${named(m.name)}<small>${CHOD[m.meal] && m.at ? clock(new Date(m.at)) + ', ' : ''}${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
-    part = (k, l) => {
-      const a = ms.filter((m) => (CHOD[m.meal] ? m.meal : '') === k);
-      return a.length && l
-        ? `<li class="chod"><b>${l}</b><span>${nf(a.reduce((s, m) => s + num(m.kcal), 0))} kcal</span><button data-ss="${k}" aria-label="Uložit jako jídlo">Uložit</button></li>` +
-            a.map(row).join('')
-        : a.map(row).join('');
-    };
-  // Jídla bez zvoleného chodu mají nadpis, jen když už nějaký chod zapsaný je.
-  const list =
-    Object.entries(CHOD)
-      .map(([k, l]) => part(k, l))
-      .join('') + part('', ms.some((m) => CHOD[m.meal]) ? 'Nezařazeno' : '') ||
-    '<li><span>Zatím nic zapsaného.</span></li>';
+  const list = mealList(day, true) || '<li><span>Zatím nic zapsaného.</span></li>';
   for (const id of ['meals', 'logged']) $(id).innerHTML = list;
   drawRecent();
   const score = (x) =>
