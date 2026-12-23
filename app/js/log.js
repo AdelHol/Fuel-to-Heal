@@ -88,14 +88,14 @@ $('photo').onchange = async (ev) => {
   }
 };
 const foodRow = (x, i) =>
-  `<li><span>${esc(x.name)}${x.brand ? ', ' + esc(x.brand) : ''}<small>na 100 g: ${nf(x.kcal)} kcal, S ${nf(x.c)} g, B ${nf(x.p)} g, T ${nf(x.f)} g</small></span><button data-h="${i}">Vybrat</button></li>`;
+  `<li><span>${named(x.name)}${x.brand ? ', ' + esc(x.brand) : ''}<small>na 100 g: ${nf(x.kcal)} kcal, S ${nf(x.c)} g, B ${nf(x.p)} g, T ${nf(x.f)} g</small>${x.src ? `<small>Zdroj: ${esc(x.src)}</small>` : ''}</span><button data-h="${i}">Vybrat</button></li>`;
 async function find() {
   const raw = $('q').value.trim();
+  if (!raw) return drawRecent();
   hits = [];
-  if (raw.length < 2) {
-    $('res').innerHTML = '';
-    return;
-  }
+  $('reslab').hidden = $('more').hidden = true;
+  $('moremsg').textContent = '';
+  if (raw.length < 2) return void ($('res').innerHTML = '');
   if (!SHOP) $('res').innerHTML = '<li><span>Načítám seznam potravin…</span></li>';
   await Promise.all([basicP, shop()]);
   if ($('q').value.trim() !== raw) return;
@@ -106,7 +106,10 @@ async function find() {
     else if (okEan(dg))
       return void ($('res').innerHTML =
         `<li><span>Tenhle kód v seznamu není.</span><button data-nc="${dg}">Přidat potravinu</button></li>`);
-  } else hits = search(raw);
+  } else {
+    hits = search(raw);
+    $('more').hidden = false;
+  }
   $('res').innerHTML =
     hits.map(foodRow).join('') || '<li><span>Nic jsem nenašla. Zkus jiný název, nebo jídlo popiš níže.</span></li>';
 }
@@ -141,9 +144,16 @@ $('pf').onsubmit = async (ev) => {
   const o = scale(pick, num($('p_g').value));
   if (pick.brand) o.name += ', ' + pick.brand;
   if (await addMeals([o], 'db', day)) {
+    // Nález z velké databáze se uloží mezi vlastní potraviny, příště se najde hned a i bez internetu.
+    if (pick.web && !mine.some((x) => x.name === pick.name))
+      put('foods', pick.code || uid(), {
+        name: pick.name,
+        code: pick.code || '',
+        ...Object.fromEntries(ef.map((k) => [k, pick[k] ?? null])),
+      });
     $('pd').close();
     $('q').value = '';
-    $('res').innerHTML = '';
+    drawRecent();
   }
 };
 function openNew(code) {

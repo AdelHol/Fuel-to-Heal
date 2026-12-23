@@ -1,0 +1,219 @@
+Kachna pečená|Duck, roasted|Duck, domesticated, meat only, cooked, roasted|150
+Kachna pečená s kůží|Duck with skin, roasted|Duck, domesticated, meat and skin, cooked, roasted|150
+Husa pečená|Goose, roasted|Goose, domesticated, meat only, cooked, roasted|150
+Kuře pečené s kůží|Chicken with skin, roasted|Chicken, broilers or fryers, meat and skin, cooked, roasted|150
+Kuřecí křídla, pečená|Chicken wings, roasted|Chicken, broilers or fryers, wing, meat and skin, cooked, roasted|100
+Krůtí stehno, pečené|Turkey thigh, roasted|Turkey, dark meat, meat only, with added solution, cooked, roasted|150
+Jehněčí kýta, pečená|Leg of lamb, roasted|Lamb, domestic, leg, whole (shank and sirloin), separable lean only, trimmed to 1/4" fat, choice, cooked, roasted|150
+Králík pečený|Rabbit, roasted|Game meat, rabbit, domesticated, composite of cuts, cooked, roasted|150
+Srnčí, jelení pečené|Venison, roasted|Game meat, deer, cooked, roasted|150
+Telecí pečené|Veal, roasted|Veal, leg (top round), separable lean only, cooked, roasted|150
+Hovězí steak, grilovaný|Beef steak, grilled|Beef, top sirloin, steak, separable lean only, trimmed to 0" fat, choice, cooked, broiled|200
+Vepřový bůček|Pork belly|Pork, fresh, belly, raw|100
+Vepřová plec, dušená|Pork shoulder, braised|Pork, fresh, shoulder, arm picnic, separable lean only, cooked, braised|150
+Vepřová žebra, pečená|Pork ribs, roasted|Pork, fresh, loin, country-style ribs, separable lean and fat, bone-in, cooked, roasted|200
+Mleté vepřové, propečené|Ground pork, cooked|Pork, fresh, ground, cooked|120
+Salám, tvrdý|Salami, dry|Salami, dry or hard, pork, beef|30
+Klobása|Sausage, smoked|Smoked link sausage, pork|100
+Játrová paštika|Liver pâté|Pate, liver, not specified, canned|50
+Krůtí šunka|Turkey ham|Turkey ham, sliced, extra lean, prepackaged or deli-sliced|50
+Sušené maso, jerky|Beef jerky|Snacks, beef jerky, chopped and formed|30
+Kapr, pečený|Carp, baked|Fish, carp, cooked, dry heat|150
+Sleď, zavináč|Pickled herring|Fish, herring, Atlantic, pickled|80
+Sardele, ančovičky|Anchovies|Fish, anchovy, european, canned in oil, drained solids|15
+Tuňák v oleji|Tuna in oil|Fish, tuna, light, canned in oil, drained solids|80
+Tuňák čerstvý, pečený|Fresh tuna, baked|Fish, tuna, fresh, bluefin, cooked, dry heat|150
+Úhoř, pečený|Eel, baked|Fish, eel, mixed species, cooked, dry heat|100
+Halibut, pečený|Halibut, baked|Fish, halibut, Atlantic and Pacific, cooked, dry heat|150
+Rybí prsty|Fish fingers|Fish, fish sticks, frozen, prepared|100
+Kalamáry, smažené|Squid, fried|Mollusks, squid, mixed species, cooked, fried|100
+Slávky, vařené|Mussels, cooked|Mollusks, mussel, blue, cooked, moist heat|100
+Krabí tyčinky, surimi|Surimi crab sticks|Crustaceans, crab, alaska king, imitation, made from surimi|80
+Kaviár|Caviar|Fish, caviar, black and red, granular|15
+Vejce smažené, volské oko|Fried egg|Egg, whole, cooked, fried|50
+Vejce ztracené|Poached egg|Egg, whole, cooked, poached|50
+Vaječný žloutek|Egg yolk|Egg, yolk, raw, fresh|17
+Mléko odtučněné|Skimmed milk|Milk, nonfat, fluid, without added vitamin A and vitamin D (fat free or skim)|250
+Kozí mléko|Goat milk|Milk, goat, fluid, with added vitamin D|250
+Sójový nápoj|Soy drink|Soymilk, original and vanilla, unfortified|250
+Mandlový nápoj|Almond drink|Beverages, almond milk, unsweetened, shelf stable|250
+Rýžový nápoj|Rice drink|Beverages, rice milk, unsweetened|250
+Kokosové mléko, konzerva|Coconut milk, canned|Nuts, coconut milk, canned (liquid expressed from grated meat and water)|100
+Kokosová voda|Coconut water|Nuts, coconut water (liquid from coconuts)|250
+Kondenzované mléko, slazené|Condensed milk, sweetened|Milk, canned, condensed, sweetened|30
+Smetana 12 %, do kávy|Light cream|Cream, fluid, half and half|30
+Šlehačka|Whipped cream|Cream, fluid, light whipping|40
+Čokoládové mléko|Chocolate milk|Milk, chocolate, fluid, commercial, reduced fat, with added vitamin A and vitamin D|250
+Ovocný jogurt|Fruit yogurt|Yogurt, fruit, low fat, 10 grams protein per 8 ounce|150
+Niva, sýr s modrou plísní|Blue cheese|Cheese, blue|30
+Brie|Brie|Cheese, brie|40
+Kozí sýr, měkký|Soft goat cheese|Cheese, goat, soft type|40
+Tavený sýr|Processed cheese|Cheese spread, pasteurized process, American|30
+Sádlo|Lard|Lard|10
+Kokosový olej|Coconut oil|Oil, coconut|10
+Slunečnicový olej|Sunflower oil|Oil, sunflower, linoleic, (approx. 65%)|10
+Lněný olej|Flaxseed oil|Oil, flaxseed, cold pressed|10
+Margarín|Margarine|Margarine, regular, 80% fat, composite, stick, with salt|10
+Pesto|Pesto|Sauce, pesto, ready-to-serve, refrigerated|30
+Kečup|Ketchup|Catsup|20
+Hořčice|Mustard|Mustard, prepared, yellow|10
+Sójová omáčka|Soy sauce|Soy sauce made from soy and wheat (shoyu)|15
+Tatarská omáčka|Tartar sauce|Sauce, tartar, ready-to-serve|30
+Barbecue omáčka|Barbecue sauce|Sauce, barbecue|30
+Salsa|Salsa|Sauce, salsa, ready-to-serve|50
+Ocet|Vinegar|Vinegar, distilled|15
+Javorový sirup|Maple syrup|Syrups, maple|20
+Marmeláda pomerančová|Orange marmalade|Marmalade, orange|20
+Nutella, lískooříškový krém|Hazelnut chocolate spread|Chocolate-flavored hazelnut spread|20
+Želé, gumoví medvídci|Gummy candy|Candies, gumdrops, starch jelly pieces|30
+Karamel|Caramel|Candies, caramels|20
+Marcipán|Marzipan|Nuts, almond paste|30
+Marshmallow|Marshmallows|Candies, marshmallows|20
+Žvýkačka|Chewing gum|Chewing gum|3
+Bílá čokoláda|White chocolate|Candies, white chocolate|25
+Sušenky máslové|Butter biscuits|Cookies, butter, commercially prepared, enriched|30
+Sušenky s čokoládou|Chocolate chip cookies|Cookies, chocolate chip, commercially prepared, regular, lower fat|30
+Perník|Gingerbread|Cake, gingerbread, prepared from recipe|60
+Oplatky|Wafers|Cookies, sugar wafers with creme filling, regular|30
+Kobliha|Doughnut|Doughnuts, yeast-leavened, with jelly filling|70
+Muffin borůvkový|Blueberry muffin|Muffins, blueberry, commercially prepared (Includes mini-muffins)|80
+Jablečný koláč|Apple pie|Pie, apple, commercially prepared, unenriched flour|120
+Jablečný závin|Apple strudel|Strudel, apple|100
+Tvarohový koláč, cheesecake|Cheesecake|Cheesecake commercially prepared|100
+Čokoládový dort|Chocolate cake|Cake, chocolate, commercially prepared with chocolate frosting, in-store bakery|100
+Brownie|Brownie|Cookies, brownies, commercially prepared|60
+Piškoty|Sponge fingers|Cookies, ladyfingers, without lemon juice and rind|30
+Pudink vanilkový|Vanilla pudding|Puddings, vanilla, ready-to-eat|125
+Rýžový nákyp|Rice pudding|Puddings, rice, ready-to-eat|150
+Chipsy|Potato crisps|Snacks, potato chips, plain, salted|30
+Slané tyčinky, preclíky|Pretzels|Snacks, pretzels, hard, plain, salted|30
+Krekry|Crackers|Crackers, standard snack-type, regular|30
+Tortilla chipsy|Tortilla chips|Snacks, tortilla chips, plain, white corn, salted|30
+Kukuřičné lupínky|Corn flakes|Cereals ready-to-eat, KELLOGG, KELLOGG'S Corn Flakes|40
+Pšeničné otruby|Wheat bran|Wheat bran, crude|10
+Ovesné otruby|Oat bran|Oat bran, raw|30
+Krupicová kaše z vody|Semolina porridge with water|Cereals, farina, enriched, cooked with water, without salt|250
+Polenta, vařená|Polenta, cooked|Cereals, corn grits, white, regular and quick, enriched, cooked with water, without salt|200
+Kukuřičná mouka|Corn flour|Corn flour, whole-grain, yellow|30
+Žitná mouka|Rye flour|Rye flour, medium|30
+Celozrnná mouka|Wholewheat flour|Wheat flour, whole-grain|30
+Škrob, solamyl|Starch|Cornstarch|10
+Rýže basmati, suchá|White rice, dry|Rice, white, long-grain, regular, raw, unenriched|70
+Těstoviny, suché|Pasta, dry|Pasta, dry, unenriched|90
+Divoká rýže, vařená|Wild rice, cooked|Wild rice, cooked|180
+Rýžové nudle, vařené|Rice noodles, cooked|Rice noodles, cooked|200
+Vaječné nudle, vařené|Egg noodles, cooked|Noodles, egg, cooked, unenriched, with added salt|200
+Bagel|Bagel|Bagels, plain, unenriched, with calcium propionate (includes onion, poppy, sesame)|100
+Pita chléb|Pita bread|Bread, pita, white, unenriched|60
+Houska na hamburger|Hamburger bun|Rolls, hamburger or hotdog, plain|50
+Ciabatta, italský chléb|Italian bread|Bread, italian|80
+Naan|Naan|Bread, naan, plain, commercially prepared, refrigerated|90
+Strouhanka|Breadcrumbs|Bread crumbs, dry, grated, plain|20
+Hamburger|Hamburger|Fast foods, hamburger; single, regular patty; plain|150
+Cheeseburger|Cheeseburger|Fast foods, cheeseburger; single, regular patty; plain|160
+Hot dog|Hot dog|Fast foods, hotdog, plain|100
+Burrito s fazolemi a masem|Beef and bean burrito|Burrito, beef and bean, frozen|200
+Lasagne s masem|Lasagne with meat|Restaurant, Italian, lasagna with meat|300
+Sýrové těstoviny|Macaroni cheese|Macaroni and Cheese, canned entree|250
+Špagety s masovou omáčkou|Spaghetti with meat sauce|OLIVE GARDEN, spaghetti with meat sauce|300
+Chilli con carne|Chilli con carne|Chili con carne with beans, canned entree|300
+Falafel|Falafel|Falafel, home-prepared|100
+Cuketa syrová|Zucchini, raw|Squash, summer, zucchini, includes skin, raw|150
+Lilek|Aubergine|Eggplant, cooked, boiled, drained, without salt|150
+Paprika zelená|Green bell pepper|Peppers, sweet, green, raw|120
+Chilli paprička|Chilli pepper|Peppers, hot chili, red, raw|10
+Česnek|Garlic|Garlic, raw|5
+Pórek|Leek|Leeks, (bulb and lower leaf-portion), raw|80
+Zázvor|Ginger root|Ginger root, raw|5
+Celer bulva|Celeriac|Celeriac, raw|80
+Celer řapíkatý|Celery|Celery, raw|80
+Petržel, nať|Parsley|Parsley, fresh|10
+Pažitka|Chives|Chives, raw|5
+Kedlubna|Kohlrabi|Kohlrabi, raw|150
+Ředkvičky|Radishes|Radishes, raw|50
+Zelí bílé|White cabbage|Cabbage, raw|100
+Zelí červené|Red cabbage|Cabbage, red, raw|100
+Pekingské zelí|Chinese cabbage|Cabbage, chinese (pe-tsai), raw|100
+Růžičková kapusta, vařená|Brussels sprouts, cooked|Brussels sprouts, cooked, boiled, drained, without salt|150
+Kapusta hlávková|Savoy cabbage|Cabbage, savoy, raw|100
+Brokolice syrová|Broccoli, raw|Broccoli, raw|100
+Květák syrový|Cauliflower, raw|Cauliflower, raw|100
+Špenát čerstvý|Spinach, raw|Spinach, raw|50
+Rukola|Rocket|Arugula, raw|30
+Ledový salát|Iceberg lettuce|Lettuce, iceberg (includes crisphead types), raw|50
+Římský salát|Romaine lettuce|Lettuce, cos or romaine, raw|50
+Chřest, vařený|Asparagus, cooked|Asparagus, cooked, boiled, drained|150
+Artyčok|Artichoke|Artichokes, (globe or french), cooked, boiled, drained, without salt|100
+Zelené fazolky|Green beans|Beans, snap, green, cooked, boiled, drained, without salt|150
+Sójové boby, edamame|Edamame|Edamame, frozen, prepared|100
+Fazole bílé, vařené|White beans, cooked|Beans, white, mature seeds, cooked, boiled, without salt|150
+Fazole černé, vařené|Black beans, cooked|Beans, black, mature seeds, cooked, boiled, without salt|150
+Hrách půlený, vařený|Split peas, cooked|Peas, split, mature seeds, cooked, boiled, without salt|200
+Fazole v tomatě|Baked beans|Beans, baked, canned, plain or vegetarian|200
+Rajčatový protlak|Tomato paste|Tomato products, canned, paste, without salt added|30
+Rajčata krájená, konzerva|Tinned tomatoes|Tomatoes, red, ripe, canned, packed in tomato juice|200
+Sušená rajčata|Sun-dried tomatoes|Tomatoes, sun-dried|20
+Kyselé okurky|Pickled gherkins|Pickles, cucumber, dill or kosher dill|60
+Mořské řasy nori|Nori seaweed|Seaweed, laver, raw|5
+Houby hlíva|Oyster mushrooms|Mushrooms, oyster, raw|80
+Shiitake|Shiitake|Mushrooms, shiitake, cooked, with salt|80
+Meloun vodní|Watermelon|Watermelon, raw|300
+Meloun žlutý|Cantaloupe melon|Melons, cantaloupe, raw|200
+Grapefruit|Grapefruit|Grapefruit, raw, pink and red, all areas|200
+Citron|Lemon|Lemons, raw, without peel|50
+Limetka|Lime|Limes, raw|50
+Meruňky|Apricots|Apricots, raw|80
+Nektarinka|Nectarine|Nectarines, raw|140
+Třešně|Cherries|Cherries, sweet, raw|150
+Višně|Sour cherries|Cherries, sour, red, raw|150
+Ostružiny|Blackberries|Blackberries, raw|100
+Rybíz červený|Redcurrants|Currants, red and white, raw|100
+Rybíz černý|Blackcurrants|Currants, european black, raw|100
+Angrešt|Gooseberries|Gooseberries, raw|100
+Brusinky sušené|Dried cranberries|Cranberries, dried, sweetened|30
+Granátové jablko|Pomegranate|Pomegranates, raw|100
+Papája|Papaya|Papayas, raw|150
+Kaki, tomel|Persimmon|Persimmons, japanese, raw|170
+Liči|Lychee|Litchis, raw|100
+Fíky čerstvé|Fresh figs|Figs, raw|50
+Kokos strouhaný|Desiccated coconut|Nuts, coconut meat, dried (desiccated), not sweetened|15
+Banán sušený|Banana, dried|Bananas, dehydrated, or banana powder|30
+Banánové chipsy|Banana chips|Snacks, banana chips|30
+Švestky sušené|Prunes|Plums, dried (prunes), uncooked|40
+Jablka sušená|Dried apple|Apples, dried, sulfured, uncooked|30
+Jablečné pyré|Apple puree|Applesauce, canned, unsweetened, with added ascorbic acid|150
+Kompot broskvový|Peaches in syrup|Peaches, canned, light syrup pack, solids and liquids|150
+Ovocný salát|Fruit salad|Fruit salad, (peach and pear and apricot and pineapple and cherry), canned, juice pack, solids and liquids|150
+Kaštany pečené|Roasted chestnuts|Nuts, chestnuts, european, roasted|80
+Pistácie|Pistachios|Nuts, pistachio nuts, raw|30
+Pekanové ořechy|Pecans|Nuts, pecans|30
+Para ořechy|Brazil nuts|Nuts, brazilnuts, dried, unblanched|15
+Makadamové ořechy|Macadamia nuts|Nuts, macadamia nuts, raw|30
+Piniové oříšky|Pine nuts|Nuts, pine nuts, dried|15
+Směs ořechů a sušeného ovoce|Trail mix|Snacks, trail mix, regular|40
+Mandlové máslo|Almond butter|Nuts, almond butter, plain, without salt added|20
+Arašídy pražené, solené|Roasted salted peanuts|Peanuts, all types, oil-roasted, with salt|30
+Kešu pražené|Roasted cashews|Nuts, cashew nuts, dry roasted, without salt added|30
+Konopné semínko, loupané|Hemp seeds|Seeds, hemp seed, hulled|20
+Pšeničné klíčky|Wheat germ|Wheat germ, crude|15
+Lahůdkové droždí, kvasnice|Dried yeast|Leavening agents, yeast, baker's, active dry|10
+Seitan, pšeničný lepek|Vital wheat gluten|Vital wheat gluten|30
+Tofu hedvábné|Silken tofu|Tofu, soft, prepared with calcium sulfate and magnesium chloride (nigari)|100
+Rostlinný burger|Veggie burger|Veggie burgers or soyburgers, unprepared|100
+Miso|Miso|Miso|15
+Čaj černý|Black tea|Beverages, tea, black, brewed, prepared with tap water|250
+Čaj bylinkový|Herbal tea|Beverages, tea, herb, other than chamomile, brewed|250
+Ledový čaj|Iced tea|Beverages, tea, black, ready-to-drink, lemon, sweetened|330
+Energetický nápoj|Energy drink|Beverages, Energy drink, RED BULL|250
+Sportovní nápoj|Sports drink|Beverages, PEPSICO QUAKER, Gatorade, G performance O 2, ready-to-drink.|500
+Limonáda|Lemon soda|Beverages, carbonated, lemon-lime soda, no caffeine|330
+Tonik|Tonic water|Beverages, carbonated, tonic water|250
+Cola bez cukru|Diet cola|Beverages, carbonated, low calorie, cola or pepper-type, with aspartame, without caffeine|330
+Hroznový džus|Grape juice|Grape juice, canned or bottled, unsweetened, without added ascorbic acid|250
+Rajčatová šťáva|Tomato juice|Tomato juice, canned, without salt added|250
+Mrkvová šťáva|Carrot juice|Carrot juice, canned|250
+Horká čokoláda|Hot chocolate|Milk, chocolate beverage, hot cocoa, homemade|250
+Pivo světlé, lehké|Light beer|Alcoholic beverage, beer, light|500
+Likér kávový|Coffee liqueur|Alcoholic beverage, liqueur, coffee, 53 proof|40
+Piña colada, koktejl|Piña colada cocktail|Alcoholic beverage, pina colada, prepared-from-recipe|250
+Sůl|Salt|Salt, table|3

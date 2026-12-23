@@ -28,7 +28,7 @@ function drawFrame() {
     ? ''
     : goal
       ? 'Celý výdej je pokrytý.'
-      : (isNow ? 'Ještě chybí ' : 'Chybělo ') + nf(gap) + ' kcal.';
+      : (day >= now() ? 'Ještě chybí ' : 'Chybělo ') + nf(gap) + ' kcal.';
 }
 function draw() {
   drawFrame();

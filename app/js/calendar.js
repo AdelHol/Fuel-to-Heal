@@ -76,7 +76,8 @@ function drawBalances(len) {
       )
       .join('') || '<li><span>V tomto měsíci zatím nic není.</span></li>';
 }
-const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : '');
+const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : ''),
+  ckHtml = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + own(c.note) : '');
 const inPeriod = (k) => cyc.some((c) => k >= c.date && k <= (isD(c.end) ? c.end : c.date));
 const ckOpen = () => checks.filter((c) => !c.done).sort((a, b) => (a.date < b.date ? -1 : 1));
 function ckWhen(k) {
@@ -84,7 +85,7 @@ function ckWhen(k) {
   return n === 0 ? 'dnes' : n === 1 ? 'zítra' : n > 0 ? `za ${n} ${dny(n)}` : 'termín už byl';
 }
 const ckRow = (c) =>
-  `<li><span>${esc(ckName(c))}<small>${dm(c.date)}${c.done ? ', hotovo' + (c.res ? ': ' + esc(c.res) : '') : ', ' + ckWhen(c.date)}${!c.done && c.rep ? ', ' + REP[c.rep].toLowerCase() : ''}</small></span>${c.done ? '' : `<button data-ckdone="${esc(c.id)}">Hotovo</button>`}<button data-ckdel="${esc(c.id)}" aria-label="Smazat ${esc(ckName(c))}">Smazat</button></li>`;
+  `<li><span>${ckHtml(c)}<small>${dm(c.date)}${c.done ? ', hotovo' + (c.res ? ': ' + own(c.res) : '') : ', ' + ckWhen(c.date)}${!c.done && c.rep ? ', ' + REP[c.rep].toLowerCase() : ''}</small></span>${c.done ? '' : `<button data-ckdone="${esc(c.id)}">Hotovo</button>`}<button data-ckdel="${esc(c.id)}" aria-label="Smazat ${esc(ckName(c))}">Smazat</button></li>`;
 function drawCalendar() {
   const [y, m] = calMon.split('-').map(Number),
     first = new Date(y, m - 1, 1),
@@ -129,7 +130,7 @@ function drawCalendar() {
     open.slice(0, 8).map(ckRow).join('') || '<li><span>Zatím žádné naplánované měření.</span></li>';
   const due = open.filter((c) => c.date <= shift(now(), 1));
   $('due').hidden = !due.length;
-  $('due').firstElementChild.textContent = due.map((c) => `${ckName(c)}, ${ckWhen(c.date)}`).join(' · ');
+  $('due').firstElementChild.innerHTML = due.map((c) => `${ckHtml(c)}, ${ckWhen(c.date)}`).join(' · ');
 }
 function calGo(k) {
   calSel = k;
@@ -159,7 +160,7 @@ $('ckf').onsubmit = async (ev) => {
 };
 function ckFinish(c) {
   ckNow = c;
-  $('cd_name').textContent = ckName(c);
+  $('cd_name').innerHTML = ckHtml(c);
   $('cd_date').max = now();
   $('cd_date').value = c.date > now() ? now() : c.date;
   $('cd_res').value = '';

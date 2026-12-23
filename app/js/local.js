@@ -104,6 +104,7 @@ window.claude = (() => {
     local: {
       garmin: (method, body) => api(method, '/api/garmin', body),
       weather: async (place, date) => (await api('GET', '/api/weather?' + new URLSearchParams({ place, date }))).day,
+      foods: async (q) => (await api('GET', '/api/foods?' + new URLSearchParams({ q }))).foods,
       food: async (code) => (await api('GET', '/api/food?code=' + code)).food,
       hasClaude,
     },

@@ -161,6 +161,10 @@ Destilát (vodka, rum, gin, whisky)|Alcoholic beverage, distilled, all (gin, rum
 Káva černá|Beverages, coffee, brewed, prepared with tap water|200
 Pizza se sýrem|Pizza, cheese topping, regular crust, frozen, cooked|300
 Hovězí vývar|Soup, beef broth or bouillon canned, ready-to-serve|300'''
+# Dalsi potraviny: cesky nazev|anglicky nazev|polozka USDA|porce v g
+import os
+more=[x.split('|') for x in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'basic_more.txt'),encoding='utf-8').read().splitlines()]
+L+=''.join('\n%s|%s|%s'%(a,u,g) for a,_,u,g in more)
 flour=next(k for k,v in food.items() if v=='Wheat flour, white, all-purpose, unenriched');out=[];miss=[]
 for l in L.split('\n'):
     a=l.split('|');q=a[1].lower()
@@ -169,8 +173,12 @@ for l in L.split('\n'):
         t=[x.strip(',') for x in q.split()][:3];miss.append((a[0],q,[v for v in food.values() if all(x in v.lower() for x in t)][:7]));continue
     k=c[0];n=nut[k];o=dict(n);o['c']=max(0,o.get('c',0)-o.get('fib',0))
     if len(a)>3:o['fe'],o['ca']=nut[flour]['fe']*.65,nut[flour]['ca']*.65
+    # V USA se do mleka pridava vitamin D a do peciva a cerealii zelezo, v Cesku ne.
+    low=food[k].lower()
+    if 'added vitamin d' in low:o['d']=0.1
+    if len(a)<4 and ('enriched' in low.replace('unenriched','') or 'ready-to-eat, kellogg' in low):o['fe']=None
     if food[k].lower()!=q:print(a[0],'->',food[k])
-    out.append([a[0],*[round(o.get(x,0),1) for x in('kcal','c','p','f','ca','fe')],int(a[2]),*[None if x not in o else round(o[x],2) for x in('mg','zn','d','b12')]])
+    out.append([a[0],*[None if o.get(x,0) is None else round(o.get(x,0),1) for x in('kcal','c','p','f','ca','fe')],int(a[2]),*[None if x not in o else round(o[x],2) for x in('mg','zn','d','b12')]])
 for m in miss:print('MISS',m)
 print([v for v in food.values() if 'ports drink' in v][:6]);print(len(out));open(sys.argv[2],'w').write('[\n'+',\n'.join(json.dumps(x,ensure_ascii=False,separators=(',',':')) for x in out)+'\n]')
 bad=[o for o in out if abs(o[1]-(4*o[2]+4*o[3]+9*o[4]))>max(25,.2*o[1])];print('check',bad)

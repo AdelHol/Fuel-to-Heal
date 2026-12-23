@@ -395,28 +395,35 @@ const alike = (x, ws) => {
   const k = ' ' + x.k.replace(/[^a-z0-9%]+/g, ' ');
   return ws.every((w) => k.includes(' ' + stem(w)));
 };
-// Nejdřív přesná shoda, pak stejné slovo v jiném tvaru. Vlastní potraviny a základní seznam mají přednost před obchodem.
-const search = (raw, n = 8) => {
-  const ws = words(raw);
-  if (!ws.length) return [];
-  const points = (k) => {
-      const exact = ws.every((w) => k.includes(w));
-      if (!exact && !alike({ k }, ws)) return null;
-      const at = exact ? ws[0] : stem(ws[0]),
-        rest = k.slice(at.length),
-        place = k.startsWith(at) ? (exact && !/^[a-z]/.test(rest) ? -8 : 0) : k.includes(' ' + at) ? 20 : 60;
-      return place + k.length / 4 + (exact ? 0 : 12);
-    },
-    // Základní potraviny a jídla jde hledat česky i anglicky, bere se lepší shoda.
-    rate = (list, bonus) =>
-      list.flatMap((x) => {
-        const all = [points(x.k), points(x.k2 || '')].filter((v) => v != null);
-        return all.length ? [[Math.min(...all) + bonus, x]] : [];
-      });
-  const hit = [...rate(mine, -60), ...rate(BASIC, -40), ...rate(DISHES, -40), ...rate(SHOP || [], 0)]
+// Nejdřív přesná shoda, pak stejné slovo v jiném tvaru.
+const points = (k, ws) => {
+  const exact = ws.every((w) => k.includes(w));
+  if (!exact && !alike({ k }, ws)) return null;
+  const at = exact ? ws[0] : stem(ws[0]),
+    rest = k.slice(at.length),
+    place = k.startsWith(at) ? (exact && !/^[a-z]/.test(rest) ? -8 : 0) : k.includes(' ' + at) ? 20 : 60;
+  return place + k.length / 4 + (exact ? 0 : 12);
+};
+// Základní potraviny a jídla jde hledat česky i anglicky, bere se lepší shoda.
+const rate = (list, ws, bonus) =>
+  list.flatMap((x) => {
+    const all = [points(x.k, ws), points(x.k2 || '', ws)].filter((v) => v != null);
+    return all.length ? [[Math.min(...all) + bonus, x]] : [];
+  });
+const best = (rated, n) =>
+  rated
     .sort((a, b) => a[0] - b[0])
     .slice(0, n)
     .map((x) => x[1]);
+const rank = (list, ws, n) => (ws.length ? best(rate(list, ws, 0), n) : []);
+// Vlastní potraviny a základní seznam mají přednost před obchodem.
+const search = (raw, n = 8) => {
+  const ws = words(raw);
+  if (!ws.length) return [];
+  const hit = best(
+    [...rate(mine, ws, -60), ...rate(BASIC, ws, -40), ...rate(DISHES, ws, -40), ...rate(SHOP || [], ws, 0)],
+    n,
+  );
   // Složené jídlo, které v seznamu není: nabídne jeho části zvlášť.
   return hit.length || ws.length < 2 ? hit : [...new Set(ws.flatMap((w) => search(w, 3)))].slice(0, n);
 };

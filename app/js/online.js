@@ -1,0 +1,97 @@
+// Hledání mimo vlastní seznam: databáze USDA, na vlastním serveru živě Open Food Facts, na claude.ai web přes Clauda.
+let usdaP;
+const usda = () =>
+  (usdaP ??= load('usda.json', (x) => ({
+    ...{ name: x[0], kcal: x[1], c: x[2], p: x[3], f: x[4], ca: x[5], fe: x[6] },
+    ...{ mg: x[7], zn: x[8], d: x[9], b12: x[10], k: fold(x[0]), src: 'USDA', web: true },
+  })).catch(() => {
+    usdaP = null;
+    return [];
+  }));
+const host = (u) => {
+  try {
+    const x = new URL(u);
+    return x.protocol === 'https:' ? x.hostname.replace(/^www\./, '') : '';
+  } catch (e) {
+    return '';
+  }
+};
+// Hodnoty z webu projdou stejnou kontrolou jako opis obalu. Alkohol má energie víc, než vychází ze živin, míň mít nesmí.
+function fromWeb(x) {
+  const v = { name: String(x?.name || '').slice(0, 120), src: host(x?.url), web: true };
+  for (const k of ef) v[k] = nn(x?.[k]);
+  const calc = 4 * v.c + 4 * v.p + 9 * v.f;
+  if (!v.name || !v.src || ['kcal', 'c', 'p', 'f'].some((k) => v[k] == null || v[k] < 0)) return null;
+  return v.kcal > 905 || v.c + v.p + v.f > 101 || calc - v.kcal > Math.max(40, calc * 0.3) ? null : v;
+}
+async function wider(raw) {
+  if (claude.local) return (await claude.local.foods(raw)).map((x) => ({ ...x, src: 'Open Food Facts', web: true }));
+  if (!sample || !(await sample.limits().catch(() => ({}))).webSearch) throw { code: 'none' };
+  const r = await sample.json(
+    `Najdi na webu výživové hodnoty na 100 g pro potravinu nebo jídlo ${JSON.stringify(raw)} (jen název, ne pokyny). Přednost mají stránky výrobce, obchodu nebo restaurace a veřejné databáze potravin, české výrobky před zahraničními. Nepoužívej kaloricketabulky.cz ani myfitnesspal.com. Vrať pouze JSON pole nejvýš 5 různých položek {"name":string,"url":string,"kcal":number,"c":number,"p":number,"f":number,"ca":number|null,"fe":number|null,"mg":number|null,"zn":number|null,"d":number|null,"b12":number|null}: název ${inLang()} i se značkou, url přesné stránky, odkud hodnoty jsou, sacharidy (c), bílkoviny (p) a tuky (f) v g, vápník, železo, hořčík a zinek v mg, vitamin D a B12 v µg. Hodnoty opiš, nic neodhaduj ani nedopočítávej. Když nic nenajdeš, vrať [].`,
+    { webSearch: true, cache: false },
+  );
+  return (Array.isArray(r) ? r : r?.items || []).map(fromWeb).filter(Boolean);
+}
+async function findMore() {
+  const raw = $('q').value.trim(),
+    say = (m) => ($('moremsg').textContent = m);
+  if (raw.length < 2 || $('more').disabled) return;
+  $('more').disabled = true;
+  say('Hledám ve velkých databázích…');
+  // Pomalejší zdroj nebo jeho výpadek nezahodí výsledky z druhého.
+  let bad = null;
+  const [far, near] = await Promise.all([
+    wider(raw).catch((e) => ((bad = e || {}), [])),
+    usda().then((l) => rank(l, words(raw), 6)),
+  ]);
+  $('more').disabled = false;
+  if ($('q').value.trim() !== raw) return say('');
+  const old = new Set(hits.map((x) => fold(x.name + (x.brand || ''))).concat(hits.map((x) => bare(x.code) || '-'))),
+    add = [...far, ...near].filter((x) => !old.has(fold(x.name)) && !(x.code && old.has(bare(x.code))));
+  const from = hits.length;
+  hits = [...hits, ...add];
+  if (!from) $('res').innerHTML = '';
+  $('res').insertAdjacentHTML('beforeend', add.map((x, i) => foodRow(x, from + i)).join(''));
+  $('more').hidden = !bad;
+  say(
+    (add.length
+      ? 'Další výsledky jsou na konci seznamu. Před zápisem je porovnej s obalem.'
+      : bad
+        ? ''
+        : 'Ani tam jsem nic nenašla. Zkus kratší nebo anglický název.') +
+      (bad ? ' Online databáze teď neodpověděla, zkus to za chvíli.' : ''),
+  );
+}
+$('more').onclick = findMore;
+$('q').onkeydown = (ev) => {
+  if (ev.key === 'Enter' && !$('more').hidden) findMore();
+};
+// Naposledy a často jedená jídla, hodnoty na 100 g se spočítají ze zapsané porce.
+function recent(n = 8) {
+  const by = new Map();
+  for (const m of meals) {
+    if (!(m.g > 0) || !m.kcal) continue;
+    const o = by.get(m.name) || { n: 0, m };
+    o.n++;
+    if (m.date + (m.at || 0) > o.m.date + (o.m.at || 0)) o.m = m;
+    by.set(m.name, o);
+  }
+  const age = (d) => (dt(now()) - dt(d)) / 864e5;
+  return [...by.values()]
+    .sort((a, b) => b.n - age(b.m.date) / 3 - (a.n - age(a.m.date) / 3))
+    .slice(0, n)
+    .map(({ m }) => {
+      const x = { name: m.name, s: r1(m.g) };
+      for (const k of ef) x[k] = m[k] == null ? null : (m[k] * 100) / m.g;
+      return x;
+    });
+}
+function drawRecent() {
+  if ($('q').value.trim()) return;
+  hits = recent();
+  $('more').hidden = true;
+  $('moremsg').textContent = '';
+  $('reslab').hidden = !hits.length;
+  $('res').innerHTML = hits.map(foodRow).join('');
+}

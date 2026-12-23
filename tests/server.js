@@ -71,6 +71,17 @@ const meteo = http.createServer((q, r) => {
     };
     return r.end(JSON.stringify({ product: { product_name: 'Nový výrobek', brands: 'Značka,Jiná', nutriments } }));
   }
+  if (q.url.startsWith('/search?')) {
+    // Hledání podle názvu: druhý výrobek nemá energii a nesmí projít.
+    assert.match(q.url, /q=ovesn/);
+    const n = { 'energy-kcal_100g': 60, carbohydrates_100g: 7, proteins_100g: 1, fat_100g: 3 };
+    const hit = (code, product_name, nutriments) => ({ code, product_name, brands: ['xx:Oatly'], nutriments });
+    return r.end(
+      JSON.stringify({
+        hits: [hit('7394376616228', 'Ovesny napoj zkusebni', n), hit('7394376616229', 'Bez hodnot', {})],
+      }),
+    );
+  }
   if (q.url.includes('/v1/search'))
     return r.end(
       JSON.stringify(q.url.includes('Nikde') ? {} : { results: [{ name: 'Praha', latitude: 50, longitude: 14 }] }),
@@ -115,6 +126,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
         GEO_BASE: wxBase,
         METEO_BASE: wxBase,
         OFF_BASE: wxBase,
+        OFF_SEARCH: wxBase,
         CLAUDE_BIN: bin,
         PORT: port,
         DATA_DIR: dir,
@@ -170,6 +182,20 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('[data-h]');
     await p.click('#pf .main');
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
+
+    // Velké databáze: nález se zapíše, uloží mezi vlastní potraviny a příště se najde rovnou.
+    assert.match(await p.textContent('#res'), /Rohlík/);
+    await p.fill('#q', 'ovesny napoj zkusebni');
+    await p.click('#more');
+    await p.waitForFunction(() => /Open Food Facts/.test(document.querySelector('#res').textContent));
+    assert.match(await p.textContent('#res'), /Ovesny napoj zkusebni, Oatly/);
+    assert.doesNotMatch(await p.textContent('#res'), /Bez hodnot/);
+    await p.locator('#res li', { hasText: 'Oatly' }).locator('button').click();
+    await p.click('#pf .main');
+    await p.waitForFunction(() => /Oatly/.test(document.querySelector('#logged').textContent));
+    await p.fill('#q', 'oatly zkusebni');
+    await p.waitForFunction(() => /zkusebni, Oatly/.test(document.querySelector('#res').textContent));
+    await p.fill('#q', '');
 
     const logged = (re) =>
       p.waitForFunction((s) => new RegExp(s).test(document.querySelector('#logged').textContent), re);
@@ -474,7 +500,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       ['míchaná vajíčka', 'Míchaná vejce'],
       ['2 rohlíky', 'Rohlík, bílé pečivo'],
       ['guláš', 'Guláš hovězí'],
-      ['kapr', 'Smažený kapr'],
+      ['kapr', 'Kapr, pečený'],
       ['slivovice', 'Destilát (vodka, rum, gin, whisky)'],
     ])
       assert.equal((await top(q))[0], want, q);

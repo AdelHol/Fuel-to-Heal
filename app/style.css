@@ -724,3 +724,10 @@ em.per {
     transform: translate(8px, -7px);
   }
 }
+@media (max-width: 480px) {
+  html[lang='en'] .form select,
+  html[lang='en'] .seg button {
+    font-size: 14px;
+    letter-spacing: -0.4px;
+  }
+}

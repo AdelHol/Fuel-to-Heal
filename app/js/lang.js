@@ -51,15 +51,20 @@ function pieces(s, cut, glue) {
   }
   return hit || glue === ' ' ? out.join(glue) : null;
 }
-// Totéž bez tečky na konci věty.
+// Totéž bez interpunkce na začátku nebo na konci. Pořadová číslice v angličtině tečku nemá.
 const dot = (t) => {
-  const v = t.endsWith('.') ? lookup(t.slice(0, -1)) : null;
-  return v == null ? null : v + '.';
+  if (/^\d{1,2}\.$/.test(t)) return t.slice(0, -1);
+  const [, a, core, z] = t.match(/^([, ]*)(.*?)([.,: ]*)$/),
+    v = (a || z) && core ? lookup(core) : null;
+  return v == null ? null : a + v + z;
 };
+// Číslo a jednotka zůstanou na jednom řádku.
+const glue = (t) =>
+  t.replace(/(\d) (?=(g|kg|mg|µg|kcal|km|min|h)\b)/g, '$1\u00a0').replace(/\b([CPF]) (?=\d)/g, '$1\u00a0');
 function english(s) {
   if (known.has(s)) return known.get(s);
   const t = s.replace(/\u00a0/g, ' ').trim(),
-    en = !/\p{L}/u.test(t)
+    en = !/\p{L}|^\d{1,2}\.$/u.test(t)
       ? s
       : (lookup(t) ??
         dot(t) ??
@@ -67,13 +72,18 @@ function english(s) {
         pieces(t, ', ', ', ') ??
         pieces(t, ' · ', ' · ') ??
         pieces(t, ': ', ': '));
-  const out = en == null ? s : s.match(/^\s*/)[0] + en.trim() + (t ? s.match(/\s*$/)[0] : '');
+  const out =
+    en == null ? s : s.match(/^\s*/)[0] + (en === s ? s.trim() : glue(en.trim())) + (t ? s.match(/\s*$/)[0] : '');
   if (known.size > 5000) known.clear();
   known.set(s, out);
   return out;
 }
 // Pro místa s textem od Clauda, která se samo nepřekládají.
 const tell = (s) => (lang === 'en' ? english(s) : s);
+// Názvy, které napsala uživatelka, se nepřekládají, jen ty ze seznamu základních potravin.
+const shownName = (s) => (lang === 'en' && Object.hasOwn(EN_FOOD, s) ? EN_FOOD[s] : s),
+  own = (s) => `<bdi translate="no">${esc(s)}</bdi>`,
+  named = (s) => (Object.hasOwn(EN_FOOD, s) ? esc(s) : own(s));
 const ATTRS = ['placeholder', 'aria-label', 'title'],
   was = new WeakMap();
 // Přeloží jeden text a zapamatuje si český originál pro přepnutí zpátky.

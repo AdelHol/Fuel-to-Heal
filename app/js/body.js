@@ -53,8 +53,8 @@ function drawBody() {
       ? 'Pro tento den Garmin nic neposlal.'
       : 'Čekám na Garmin.';
   const pn = pains.find((p) => p.date === day);
-  $('painmsg').textContent = pn
-    ? `Uloženo: ${pn.v} z 10${pn.where ? ', ' + pn.where : ''}.${pn.v > 5 ? ' Tohle místo dnes nezatěžuj a ozvi se fyzioterapii.' : pn.v > 2 ? ' Zátěž nepřidávej a zkontroluj, jestli je zítra ráno líp.' : ''}`
+  $('painmsg').innerHTML = pn
+    ? `Uloženo: ${num(pn.v)} z 10${pn.where ? ', ' + own(pn.where) : ''}.${pn.v > 5 ? ' Tohle místo dnes nezatěžuj a ozvi se fyzioterapii.' : pn.v > 2 ? ' Zátěž nepřidávej a zkontroluj, jestli je zítra ráno líp.' : ''}`
     : '';
   drawCycle();
 }

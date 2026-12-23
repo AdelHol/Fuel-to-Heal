@@ -1,3 +1,4 @@
+const assert = require('assert');
 const { chromium } = require('playwright-core');
 (async () => {
   const b = await chromium.launch({
@@ -67,6 +68,12 @@ const { chromium } = require('playwright-core');
             { name: 'Oběd', g: 400, kcal: q.includes('jen polovina') ? 200 : 650, c: 70, p: 30, f: 20 },
           ],
         };
+      if (q.includes('Najdi na webu výživové'))
+        return [
+          { name: 'Zkušební burger', url: 'https://www.example.com/a', kcal: 250, c: 25, p: 13, f: 10 },
+          { name: 'Nesmysl', url: 'https://www.example.com/b', kcal: 50, c: 60, p: 30, f: 30 },
+          { name: 'Bez zdroje', url: '', kcal: 250, c: 25, p: 13, f: 10 },
+        ];
       return q.includes('obal potraviny')
         ? { name: 'Testovka', kcal: 200, c: 20, p: 10, f: 8.5, ca: null, fe: null }
         : q.includes('Rozlož')
@@ -166,6 +173,14 @@ const { chromium } = require('playwright-core');
       await p.fill('#q', 'rohlik');
       await W(400);
       L.push('ROHLIK ' + (await res()).split('\n')[0]);
+      await p.fill('#q', 'quail');
+      await W(400);
+      await p.click('#more');
+      await W(1500);
+      L.push('ONLINE ' + (await res()).replace(/\n/g, ' | '));
+      assert.match(await res(), /Zkušební burger[^]*Zdroj: example.com[^]*Zdroj: USDA/);
+      assert.doesNotMatch(await res(), /Nesmysl|Bez zdroje/);
+      if (s == 'light') await p.screenshot({ path: '/tmp/online.png' });
       await p.fill('#q', '8593803614014');
       await W(400);
       await p.click('[data-h]');

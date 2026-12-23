@@ -98,6 +98,11 @@ async function api(q, url) {
       throw Object.assign(new Error('input'), { status: 400 });
     return { text: await claude.ask(text, images.map(String)) };
   }
+  if (route === 'GET /api/foods') {
+    const text = (url.searchParams.get('q') || '').trim();
+    if (text.length < 2 || text.length > 100) throw Object.assign(new Error('q'), { status: 400 });
+    return { foods: await off.find(text) };
+  }
   if (route === 'GET /api/food') {
     const code = url.searchParams.get('code') || '';
     if (!/^\d{8,13}$/.test(code)) throw Object.assign(new Error('code'), { status: 400 });

@@ -28,6 +28,7 @@ function clean(p) {
       name,
       String(p.brands || '')
         .split(',')[0]
+        .replace(/^[a-z]{2}:/, '')
         .trim(),
     ]
       .filter(Boolean)
@@ -36,13 +37,26 @@ function clean(p) {
     ...v,
   };
 }
+const headers = { 'user-agent': 'FoodDiary/1.0' };
+// Hledání podle názvu mezi všemi výrobky na světě, jen na vyžádání kvůli limitu 10 dotazů za minutu.
+const SEARCH = process.env.OFF_SEARCH || 'https://search.openfoodfacts.org';
+async function find(q) {
+  const u = `${SEARCH}/search?` + new URLSearchParams({ q, langs: 'cs,en', page_size: 40, fields: FIELDS });
+  const r = await fetch(u, { headers, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('off ' + r.status);
+  const seen = new Set();
+  return ((await r.json()).hits || [])
+    .map((p) => ({ ...clean(p), code: /^\d{8,14}$/.test(p.code) ? p.code : '' }))
+    .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name))
+    .slice(0, 10);
+}
 async function product(code) {
   const r = await fetch(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`, {
-    headers: { 'user-agent': 'FoodDiary/1.0' },
+    headers,
     signal: AbortSignal.timeout(10000),
   });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('off ' + r.status);
   return clean((await r.json()).product);
 }
-module.exports = { product };
+module.exports = { product, find };

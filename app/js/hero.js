@@ -155,7 +155,7 @@ function drawHero(jump) {
           ? 'kcal nad výdejem, letíš'
           : goal
             ? 'celý výdej je pokrytý'
-            : isNow || sim
+            : day >= now() || sim
               ? 'kcal ještě chybí ' + sc.to
               : 'kcal chybělo ' + sc.to;
   $('big').textContent = big;

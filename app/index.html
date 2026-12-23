@@ -24,7 +24,9 @@
  <div class="card"><h2>Najít potravinu</h2>
   <label for="q">Název nebo čárový kód</label>
   <input id="q" type="search" autocomplete="off" placeholder="Třeba: tvaroh, rohlík, 8594…">
+  <p id="reslab" class="note" style="margin-top:10px" hidden>Často a naposledy</p>
   <ul id="res" aria-live="polite"></ul>
+  <button id="more" style="margin-bottom:10px" hidden>Hledat ve velkých databázích</button><p id="moremsg" class="note" role="status"></p>
   <div class="row"><label class="btn">Vyfotit čárový kód<input id="bar" type="file" accept="image/*" class="fi" capture="environment"></label><button id="newfood">Přidat vlastní potravinu</button></div>
   <h2 class="next">Popsat nebo vyfotit</h2>
   <label for="food">Co jsi jedla</label>
@@ -84,7 +86,7 @@
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>
 <p>Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.</p>
 <p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
-<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
+<p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Tlačítko „Hledat ve velkých databázích“ přidá dalších 7 785 položek USDA (anglicky) a hledání na internetu, u každého výsledku je zdroj. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
 
 <dialog id="links"><h2>Propojení</h2><ul>
 <li><span><b>Garmin</b><small class="gstat">Načítám Garmin…</small><small class="gsrc">Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.</small></span><button data-garmin>Připojit Garmin</button></li>
@@ -112,6 +114,7 @@
 <script src="js/hero.js"></script>
 <script src="js/today.js"></script>
 <script src="js/log.js"></script>
+<script src="js/online.js"></script>
 <script src="js/kt.js"></script>
 <script src="js/training.js"></script>
 <script src="js/body.js"></script>
