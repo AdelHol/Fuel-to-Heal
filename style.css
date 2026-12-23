@@ -1186,3 +1186,6 @@ li.chod button {
     min-width: 24px;
   }
 }
+.man .cycle {
+  display: none;
+}

@@ -27,7 +27,7 @@ function drawVits() {
     rows
       .map((v) => {
         const on = taken.find((x) => x.id === v.id);
-        return `<li><span>${own(v.name)}<small>${vitDose(on || v)}</small></span><button data-vt="${esc(v.id)}" aria-pressed="${!!on}">${on ? '✓ Vzala jsem' : 'Vzít'}</button>${vits.includes(v) ? `<button data-ve="${esc(v.id)}">Upravit</button>` : ''}</li>`;
+        return `<li><span>${own(v.name)}<small>${vitDose(on || v)}</small></span><button data-vt="${esc(v.id)}" aria-pressed="${!!on}">${on ? '✓ Hotovo' : 'Vzít'}</button>${vits.includes(v) ? `<button data-ve="${esc(v.id)}">Upravit</button>` : ''}</li>`;
       })
       .join('') || '<li><span>Zatím žádný doplněk.</span></li>';
   $('vitall').hidden = vits.filter((v) => !taken.some((x) => x.id === v.id)).length < 2;

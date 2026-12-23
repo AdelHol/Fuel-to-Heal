@@ -103,7 +103,7 @@ function drawCalendar() {
             [checks.some((c) => c.date === k && !c.done), 'plan', 'naplánovaná kontrola'],
             [checks.some((c) => c.date === k && c.done) || bodies.some((b) => b.date === k), 'done', 'hotové měření'],
             [acts.some((a) => a.date === k), 'act', 'trénink'],
-            [inPeriod(k), 'per', 'menstruace'],
+            [set?.s !== 'm' && inPeriod(k), 'per', 'menstruace'],
           ].filter((x) => x[0]),
           b = k <= now() ? balance(k) : null,
           v = b?.bal == null ? '' : signed(b.bal).replace(/\s/g, '');
@@ -120,7 +120,7 @@ function drawCalendar() {
       ...openPlans(calSel).map(
         (p) => `<li><span>${T[p.g][0]}<small>${planText(p).slice(T[p.g][0].length + 1)}</small></span></li>`,
       ),
-      inPeriod(calSel) && '<li><span>Menstruace</span></li>',
+      set?.s !== 'm' && inPeriod(calSel) && '<li><span>Menstruace</span></li>',
     ].filter(Boolean);
   $('calday').textContent = dt(calSel).toLocaleDateString(loc(), { weekday: 'long', day: 'numeric', month: 'long' });
   $('calbal').innerHTML = balTable(calSel);

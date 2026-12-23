@@ -1,4 +1,5 @@
-// Její volba: hodinky výdej nadsazují, proto se z aktivity počítá 80 %. V Moje údaje jde přepnout na celou.
+// Kolik z aktivity se počítá, volí se v Moje údaje. Údaje uložené před touhle volbou ji nemají a platí pro ně 80 %,
+// nový účet začíná s celou aktivitou.
 const actShare = () => (set?.ak === 1 ? 1 : 0.8);
 function train(k) {
   const w = set?.w || 0,
