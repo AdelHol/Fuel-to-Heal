@@ -443,6 +443,7 @@ const EN = {
     'In Garmin Connect open Menstrual Cycle, take a screenshot of the calendar or history and upload it here.',
   'Užívám hormonální antikoncepci': 'I use hormonal contraception',
   'Délka cyklů': 'Cycle length',
+  'Zapsaná data': 'Saved dates',
   Záznamy: 'Records',
   Začátek: 'Start',
   'Konec, nepovinné': 'End, optional',

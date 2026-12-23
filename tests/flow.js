@@ -251,6 +251,7 @@ const { chromium } = require('playwright-core');
           (await p.innerText('#lens')).replace(/\n/g, ' '),
       );
       await sh('B');
+      await p.click('#cymore summary');
       await p.click('[data-cd]');
       await W(200);
       L.push('CYdel ' + (await p.innerText('#cymsg')));

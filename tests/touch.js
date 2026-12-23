@@ -173,6 +173,9 @@ const srv = http.createServer((q, r) => {
     await tap('[data-b=garmin]');
     await tap('#cytoday');
     await p.waitForFunction(() => cyc.length === 1);
+    await p.waitForSelector('#cyl', { state: 'hidden' });
+    await tap('#cymore summary');
+    await p.waitForSelector('#cyl li');
 
     // Kalendář a vývoj
     await tab('kalendar');
