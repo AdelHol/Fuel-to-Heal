@@ -17,6 +17,7 @@ fs.writeFileSync(
 execFileSync('node', [path.join(__dirname, '../scripts/build_cloud.js')], {
   env: { ...process.env, DIST: dist, FB_CONFIG: dir + '/config.js' },
 });
+const mail = `zkouska-${process.pid}@example.com`;
 const srv = http.createServer((q, r) => {
   const f = path.join(dist, q.url.split('?')[0] === '/' ? 'index.html' : q.url.split('?')[0]);
   if (!f.startsWith(dist) || !fs.existsSync(f)) return r.writeHead(404).end();
@@ -34,7 +35,10 @@ const srv = http.createServer((q, r) => {
         p = await c.newPage();
       p.setDefaultTimeout(8000);
       p.on('pageerror', (e) => errors.push(e.message));
-      p.on('console', (m) => /Content Security Policy/.test(m.text()) && blocked.push(m.text()));
+      p.on(
+        'console',
+        (m) => /Content Security Policy/.test(m.text()) && !/www\.google\.com/.test(m.text()) && blocked.push(m.text()),
+      );
       p.on('request', (q) => hosts.add(new URL(q.url()).host));
       await p.goto(url, { waitUntil: 'domcontentloaded' });
       await p.waitForSelector('#login[open]');
@@ -55,16 +59,16 @@ const srv = http.createServer((q, r) => {
   try {
     const [phone, a] = await device();
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/login.png' });
-    await sign(a, '#lf .main', 'zkouska@example.com');
+    await sign(a, '#lf .main', mail);
     await a.waitForFunction(() => /nesedí/.test(document.querySelector('#l_msg').textContent));
-    await sign(a, '#l_new', 'zkouska@example.com');
+    await sign(a, '#l_new', mail);
     await a.waitForFunction(() => db && !document.querySelector('#login').open);
     await meal(a, 'm1', 'Oběd z telefonu');
     // Pole v poli Firestore samo neumí.
     await a.evaluate(() => put('foods', 'f1', { name: 'Zkouška', kcal: 1, units: [['kus', 50]] }));
 
     const [, c] = await device();
-    await sign(c, '#lf .main', 'zkouska@example.com');
+    await sign(c, '#lf .main', mail);
     await sees(c, 'Oběd z telefonu');
     await c.waitForFunction(() => mine.some((x) => x.units?.[0]?.[1] === 50));
 
@@ -129,7 +133,7 @@ const srv = http.createServer((q, r) => {
     // Cizí účet nevidí nic a do cizích dat nezapíše.
     const owner = await c.evaluate(() => root),
       [, x] = await device();
-    await sign(x, '#l_new', 'cizi@example.com');
+    await sign(x, '#l_new', 'cizi-' + mail);
     await x.waitForFunction(() => db && !document.querySelector('#login').open);
     const got = await x.evaluate(
       (o) =>

@@ -71,12 +71,13 @@ const later = { code: 'later' },
     callTool: () => Promise.reject(later),
     watchTool: (_, __, ___, h) => void setTimeout(() => h({ type: 'error', error: later })),
   };
-// Open Food Facts dovolí 10 hledání za minutu, častější dotazy počkají.
-let nextFind = 0;
+// Open Food Facts dovolí 10 hledání za minutu. Prvních deset jde hned, další počká, až se místo uvolní.
+const sent = [];
 const spaced = async (q) => {
-  const wait = Math.max(0, nextFind - Date.now());
-  nextFind = Date.now() + wait + 6500;
-  await new Promise((ok) => setTimeout(ok, wait));
+  while (sent.length && sent[0] <= Date.now() - 61000) sent.shift();
+  const free = sent.length < 10 ? 0 : sent[sent.length - 10] + 61000 - Date.now();
+  sent.push(Date.now() + Math.max(0, free));
+  if (free > 0) await new Promise((ok) => setTimeout(ok, free));
   return find(q);
 };
 window.claude = {
