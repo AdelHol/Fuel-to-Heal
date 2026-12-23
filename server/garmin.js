@@ -91,7 +91,11 @@ function readActivities(v) {
 
 const minutes = (sec) => (typeof sec === 'number' && sec > 0 ? Math.round(sec / 60) : undefined),
   // Místní čas chodí jako počet milisekund, který už posun pásma obsahuje.
-  clock = (ms) => (typeof ms === 'number' && ms > 0 ? new Date(ms).toISOString().slice(11, 16) : undefined);
+  // nebo jako text s datem, ve kterém stačí přečíst hodiny.
+  clock = (v) =>
+    typeof v === 'number' && v > 0
+      ? new Date(v).toISOString().slice(11, 16)
+      : (String(v || '').match(/T(\d\d:\d\d)/) || [])[1];
 function readWellness(sleep, hrv, daily, vo2) {
   const out = {},
     day = (o) => (out[o.calendarDate.slice(0, 10)] ??= { sleep: '', hrv: 0, rhr: 0 });
@@ -212,7 +216,8 @@ async function sync(token, back = 0) {
     now = new Date(new Date().setDate(new Date().getDate() - back)),
     to = iso(now),
     from = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DAYS));
-  const missing = [];
+  const missing = [],
+    codes = {};
   // Jedna nedostupná část nesmí shodit celé načtení, ale musí být vidět.
   const part = async (name, path) => {
     try {
@@ -221,6 +226,7 @@ async function sync(token, back = 0) {
     } catch (e) {
       if (e.code === 'rate_limited' || e.code === 'server_unavailable') throw e;
       if (name) missing.push(name);
+      codes[name] = e.detail || e.message;
       return null;
     }
   };
@@ -234,9 +240,27 @@ async function sync(token, back = 0) {
     c = await part('cyklus', `/periodichealth-service/menstrualcycle/summary/${to}`),
     o = await part('', `/metrics-service/metrics/maxmet/daily/${from}/${to}`),
     w = await part('váha', `/weight-service/weight/range/${from}/${to}?includeAll=true`);
+  let sleep = s;
+  // Souhrn za období může být prázdný nebo odmítnutý. Pak se poslední noci stáhnou po jedné.
+  if (!back && !Object.values(readWellness(s)).length) {
+    codes.sleep = s == null ? codes['spánek'] || 'empty' : dayRows(s).length ? 'unread' : 'no_rows';
+    const l = [];
+    for (let i = 0; i < 14; i++) {
+      const k = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - i)),
+        x = await part('', `/sleep-service/sleep/dailySleep?date=${k}`);
+      if (x) l.push(x);
+    }
+    const n = Object.values(readWellness(l)).length;
+    codes.sleep += n ? '_days_ok' : l.length ? '_days_unread' : '_days_' + (codes[''] || 'empty');
+    if (n) {
+      sleep = l;
+      if (missing.includes('spánek')) missing.splice(missing.indexOf('spánek'), 1);
+    }
+  } else codes.sleep = 'ok';
   return {
+    sleepCode: codes.sleep,
     acts: readActivities(a),
-    well: readWellness(s, v, d, o),
+    well: readWellness(sleep, v, d, o),
     cycle: readCycle(c, to),
     body: readBody(w),
     missing,
