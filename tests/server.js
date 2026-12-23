@@ -315,26 +315,39 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       await p.screenshot({ path: path.join(os.tmpdir(), `v-hora-${share}.png`) });
     }
     assert.match(await p.textContent('#sub'), /letíš/);
-    // Motivy: tři dny po sobě tři různé, čtvrtý den zase první.
-    const order = await p.evaluate(() => [0, 1, 2, 3].map((n) => sceneOf(shift(now(), n))));
-    assert.equal(new Set(order.slice(0, 3)).size, 3);
-    assert.equal(order[3], order[0]);
-    for (const [i, name, re] of [
-      [1, 'maraton', /km/],
-      [2, 'triatlon', /plavání|kolo|běh/],
-      [0, 'hora', /kcal$/],
-    ]) {
+    await p.screenshot({ path: path.join(os.tmpdir(), 'v-den.png') });
+    // Každý den jeden sport, po pěti dnech znovu první.
+    const order = await p.evaluate(() => [0, 1, 2, 3, 4, 5].map((n) => sceneOf(shift(now(), n))));
+    assert.equal(new Set(order.slice(0, 5)).size, 5);
+    assert.equal(order[5], order[0]);
+    for (const i of [0, 1, 2, 3, 4]) {
       await p.click(`[data-sc="${i}"]`);
-      await p.setViewportSize({ width: 1440, height: 900 });
-      await slide('simfood', need * 0.6);
-      await p.evaluate(() => scrollTo(0, 0));
-      await p.screenshot({ path: path.join(os.tmpdir(), `v-${name}-pc.png`) });
-      await p.setViewportSize({ width: 390, height: 844 });
-      for (const share of [0.05, 0.25, 0.5, 0.8, 1, 1.3]) {
-        await slide('simfood', need * share);
-        if (share === 0.5) assert.match(await p.textContent('#of'), re);
-        if (share === 1 && i) assert.equal(await p.textContent('#big'), 'Cíl');
-        await p.screenshot({ path: path.join(os.tmpdir(), `v-${name}-${share}.png`) });
+      for (const [width, height] of [
+        [1200, 900],
+        [390, 844],
+      ]) {
+        await p.setViewportSize({ width, height });
+        for (const share of [0.05, 0.5, 1, 1.3]) {
+          await slide('simfood', need * share);
+          if (share === 0.5 && i) assert.match(await p.textContent('#of'), /km$/);
+          if (share === 1) assert.equal(await p.textContent('#big'), i ? 'Cíl' : 'Vrchol');
+          const [feet, tabs] = await p.evaluate(() => [
+            document.querySelector('#h_fig').getBoundingClientRect().bottom,
+            document.querySelector('.tabs').getBoundingClientRect().top,
+          ]);
+          assert(feet <= tabs + 2, `${i} ${width} ${share}: záložky zakrývají panáčka`);
+        }
+      }
+      // Alkohol: panáček stárne po stupních, bez alkoholu je zase mladý.
+      await slide('simfood', need * 0.4);
+      for (const [alk, age] of [
+        [100, '1'],
+        [250, '2'],
+        [500, '3'],
+        [0, '0'],
+      ]) {
+        await slide('simalk', alk);
+        assert.equal(await p.getAttribute('#h_fig', 'data-age'), age);
       }
     }
     await slide('simfood', need * 0.5);

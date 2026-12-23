@@ -19,35 +19,65 @@ function heroMode(kcal, need, isNow) {
   if (kcal > need + 100) return 'fly';
   return kcal / need < (isNow ? 0.15 : 0.75) ? 'camp' : 'climb';
 }
+// Úsek z jídla je žlutý, úsek z alkoholu fialový.
+const FOOD_C = '#ffd95a',
+  ALK_C = '#b07be0';
+// Hora: panáček jde po klikaté cestě, celá je vidět najednou.
+function onMountain(mode, share, food, alk) {
+  const line = trailTo(share),
+    draw = (l, c) => `<polyline points="${l}" fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="bevel"/>`;
+  $('h_path').innerHTML =
+    (alk && share > food ? draw(line, ALK_C) : '') + (food > 0 ? draw(trailTo(food), FOOD_C) : '');
+  return mode === 'camp' ? [470, 406] : mode === 'fly' ? [735, 180] : line.at(-1);
+}
+// Závod: panáček je uprostřed a krajina ubíhá, vzdálenější vrstvy pomaleji.
+function onCourse(mode, share, food, alk) {
+  const x = mode === 'camp' ? 0 : share * TRACK,
+    bar = (a, b, y, h, c) => (b > a ? `<path d="M${a} ${y}H${b}V${y + h}H${a}z" fill="${c}"/>` : ''),
+    mini = (q) => 440 + 320 * q;
+  $('w_near').setAttribute('transform', `translate(${600 - x} 0)`);
+  $('w_mid').setAttribute('transform', `translate(${-x * 0.35} 0)`);
+  $('w_far').setAttribute('transform', `translate(${-x * 0.12} 0)`);
+  $('h_path').innerHTML =
+    bar(0, Math.min(x, food * TRACK), ROAD_Y + 6, 6, FOOD_C) + (alk ? bar(food * TRACK, x, ROAD_Y + 6, 6, ALK_C) : '');
+  $('h_mini').innerHTML =
+    bar(440, 760, 411, 6, '#5d7f66') +
+    bar(440, mini(food), 411, 6, FOOD_C) +
+    (alk ? bar(mini(food), mini(share), 411, 6, ALK_C) : '') +
+    `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
+  return [600, mode === 'fly' ? 150 : ROAD_Y + 6];
+}
 function paintHero({ kcal, alk, need, isNow }) {
   const mode = heroMode(kcal, need, isNow),
     sc = SCENES[scene],
     share = need ? Math.min(1, kcal / need) : 0,
     food = need ? Math.min(1, Math.max(0, kcal - alk) / need) : 0,
-    line = trailTo(share),
-    over = Math.min(1, (kcal - need) / (need * 0.4 || 1)),
-    at = mode === 'camp' ? [452, 404] : mode === 'fly' ? [sc.fly[0], sc.fly[1] - 40 * over] : line.at(-1);
-  // Úsek cesty z alkoholu je fialový: žlutá se kreslí přes něj jen tam, kam vede jídlo.
-  $('h_path').innerHTML =
-    (alk > 0 && share > food
-      ? `<polyline points="${line}" fill="none" stroke="#b07be0" stroke-width="7" stroke-linejoin="bevel"/>`
-      : '') +
-    (food > 0
-      ? `<polyline points="${trailTo(food)}" fill="none" stroke="#ffd95a" stroke-width="7" stroke-linejoin="bevel"/>`
-      : '');
-  $('h_flag').setAttribute('fill', need && need - kcal < 50 ? '#19cfa9' : '#ff6b81');
-  $('h_camp').style.display = mode === 'camp' ? '' : 'none';
-  // V závodě se panáček dívá, kam běží, na horu stoupá s hůlkou pořád stejně.
-  const back = scene && mode === 'climb' && line.length > 1 && line.at(-1)[0] < line.at(-2)[0];
-  $('h_fig').setAttribute(
-    'transform',
-    `translate(${at[0] - 14} ${at[1] - 48})` + (back ? ' translate(28 0) scale(-1 1)' : ''),
-  );
+    goal = need && need - kcal < 50,
+    age = ageOf(alk),
+    [x, y] = (sc.trail ? onMountain : onCourse)(mode, share, food, alk > 0),
+    size = sc.trail ? 2.5 : 4,
+    pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
+  $('h_flag').setAttribute('fill', goal ? '#19cfa9' : '#ff6b81');
+  $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
-  const fig = mode === 'fly' ? WING + CLIMBER : mode === 'camp' ? CLIMBER : sc.figure(share);
-  if (figure !== fig) $('h_move').innerHTML = figure = fig;
-  $('h_move').setAttribute('class', (mode === 'fly' ? 'fly' : '') + (alk > 0 ? ' tipsy' : ''));
-  $('h_fog').style.opacity = alk > 0 ? Math.min(0.85, 0.3 + alk / 700) : 0;
+  $('h_fig').dataset.age = age;
+  // Nohy jsou ve 28. řádku a střed těla ve 14. sloupci sítě.
+  const k = pose === 'fly' ? 0.72 : 1;
+  $('h_fig').setAttribute('transform', `translate(${x - 14 * size * k} ${y - 28 * size * k}) scale(${k})`);
+  const want = [scene, pose, age].join();
+  if (figure !== want) {
+    figure = want;
+    $('h_move').innerHTML =
+      pose === 'stand'
+        ? sprite(aged(STAND, age, 'foot'), size)
+        : pose === 'cheer'
+          ? sprite(aged(CHEER, age, 'ski'), size)
+          : pose === 'fly'
+            ? `<g transform="translate(${size * 14 - 21} ${size * 2}) scale(1.5)">${WING}</g>` +
+              (sc.post ? sprite(aged(CHEER, age, 'ski'), size) : sc.film(age))
+            : sc.film(age);
+  }
+  $('h_move').setAttribute('class', mode === 'fly' ? 'fly' : '');
 }
 let figure = '',
   heroNow = null,
@@ -114,7 +144,7 @@ function drawHero(jump) {
   $('big').textContent = big;
   $('sub').textContent = sub;
   $('of').textContent = t
-    ? `${sim ? 'Simulace: ' : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' ? sc.note(Math.min(1, kcal / need)) : ''}`
+    ? `${sim ? 'Simulace: ' : ''}${nf(kcal)} z ${nf(need)} kcal${mode === 'climb' && sc.km ? `, ${(sc.km * Math.min(1, kcal / need)).toLocaleString('cs-CZ', { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString('cs-CZ')} km` : ''}`
     : '';
   $('alk').hidden = !(t && alk > 0);
   $('alk').textContent =
@@ -125,7 +155,7 @@ function drawHero(jump) {
   $('hero').classList.toggle('small', tab !== 'dnes');
   $('plate').setAttribute(
     'aria-label',
-    `${big} ${sub}. Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ', kolem je mlha z alkoholu' : ''}.`,
+    `${big} ${sub}. Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`,
   );
   moveHero({ kcal, alk, need, isNow }, jump === true || heroDay !== day);
   heroDay = day;

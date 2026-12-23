@@ -109,6 +109,18 @@ p {
   font-size: 16px;
   margin: 4px auto 0;
 }
+/* Obrázek stojí nad záložkami, aby byl vidět i začátek trasy. */
+.hero:not(.small) {
+  background:
+    linear-gradient(#234a2d, #234a2d) bottom / 100% 48px no-repeat,
+    linear-gradient(#13233f, #234a78 52%, #6ba7cb 88%);
+}
+.hero:not(.small) #plate {
+  bottom: 44px;
+}
+.hero:not(.small) #sum {
+  padding-bottom: calc(max(430px, 35.9vw) - 14px);
+}
 .small #sum {
   display: none;
 }
@@ -637,23 +649,38 @@ em.per {
   margin: 0;
   color: var(--soft);
 }
-#h_fog {
-  opacity: 0;
-  transition: opacity 0.4s;
+/* Čtyři snímky pohybu, bez animací stojí první. */
+.fr1,
+.fr2,
+.fr3 {
+  visibility: hidden;
+}
+#simsc button {
+  flex: 1 1 auto;
 }
 @media (prefers-reduced-motion: no-preference) {
   .fly {
     animation: fly 2.4s steps(6) infinite alternate;
   }
-  .tipsy {
-    animation: tipsy 1.6s steps(5) infinite alternate;
-    transform-origin: 14px 48px;
+  .fr {
+    animation: frame 0.8s step-end infinite;
   }
-  .drift {
-    animation: drift 7s steps(14) infinite alternate;
+  .fr1 {
+    animation-delay: -0.6s;
   }
-  .drift.back {
-    animation-direction: alternate-reverse;
+  .fr2 {
+    animation-delay: -0.4s;
+  }
+  .fr3 {
+    animation-delay: -0.2s;
+  }
+}
+@keyframes frame {
+  0% {
+    visibility: visible;
+  }
+  25% {
+    visibility: hidden;
   }
 }
 @keyframes fly {
@@ -662,21 +689,5 @@ em.per {
   }
   to {
     transform: translate(8px, -7px);
-  }
-}
-@keyframes tipsy {
-  from {
-    transform: rotate(-9deg);
-  }
-  to {
-    transform: rotate(9deg);
-  }
-}
-@keyframes drift {
-  from {
-    transform: translateX(-18px);
-  }
-  to {
-    transform: translateX(18px);
   }
 }
