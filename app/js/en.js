@@ -308,7 +308,13 @@ const EN = {
   'Čtu InBody…': 'Reading InBody…',
   'Hodnoty jsem v souboru nenašla. Zkus ostřejší fotku nebo PDF, nebo hodnoty opiš níže.':
     'I did not find the values in the file. Try a sharper photo or a PDF, or copy the values below.',
-  'Opsáno. Porovnej čísla s výsledkem a ulož.': 'Copied. Compare the numbers with your result and save.',
+  'Opsáno, ještě není uložené.': 'Copied, not saved yet.',
+  'Porovnej čísla s výsledkem a dole klepni na Uložit měření.':
+    'Compare the numbers with your result and tap Save measurement below.',
+  'Tenhle obrázek prohlížeč neotevře. Ulož ho jako JPG nebo PNG a zkus to znovu.':
+    'Your browser cannot open this picture. Save it as JPG or PNG and try again.',
+  'Čtečka se nestáhla. Zkontroluj internet a zkus to znovu.':
+    'The reader did not download. Check your connection and try again.',
   'Datum měření jsem nenašla, doplň ho níže.': 'I did not find the measurement date, add it below.',
   'Měření je starší než dva měsíce.': 'The measurement is more than two months old.',
   'Tenhle formát přečíst neumím. Nahraj PDF, obrázek nebo CSV.':

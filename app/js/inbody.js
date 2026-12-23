@@ -141,17 +141,23 @@ $('ibshot').onchange = async (ev) => {
     $('i_date').value = ok ? x.date : '';
     $('i_date').onchange();
     m(
-      'Opsáno. Porovnej čísla s výsledkem a ulož.' +
+      'Opsáno, ještě není uložené. Porovnej čísla s výsledkem a dole klepni na Uložit měření.' +
         (x.odd ? ' Pozor, složky těla nedávají dohromady váhu, některé číslo je asi přečtené špatně.' : '') +
         (ok ? '' : ' Datum měření jsem nenašla, doplň ho níže.') +
         (ok && gapd(x.date, now()) > 60 ? ' Měření je starší než dva měsíce.' : ''),
     );
+    $('ib_msg').scrollIntoView({ block: 'center' });
   } catch (e) {
     if (run !== ibRun) return;
+    console.error('InBody', e);
     m(
       e?.code === 'type'
         ? 'Tenhle formát přečíst neumím. Nahraj PDF, obrázek nebo CSV.'
-        : why(e, 'Soubor se nepodařilo přečíst. Zkus to znovu, nebo hodnoty opiš níže.'),
+        : e?.code === 'image'
+          ? 'Tenhle obrázek prohlížeč neotevře. Ulož ho jako JPG nebo PNG a zkus to znovu.'
+          : e?.code === 'reader'
+            ? 'Čtečka se nestáhla. Zkontroluj internet a zkus to znovu.'
+            : why(e, 'Soubor se nepodařilo přečíst. Zkus to znovu, nebo hodnoty opiš níže.'),
     );
   }
 };

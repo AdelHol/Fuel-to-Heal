@@ -23,6 +23,7 @@ function ibDate(s) {
 }
 // CSV z aplikace InBody: v prvním řádku názvy, na dalších jednotlivá měření. Bere se nejnovější.
 function ibCsv(text) {
+  if (!text.trim()) return null;
   const lines = text
       .replace(/^\ufeff/, '')
       .split(/\r?\n/)
@@ -181,7 +182,9 @@ async function pdfText(f) {
 }
 // Zmenší fotku na rozměr, který rozpoznávání zvládne i v telefonu.
 async function ocrCanvas(blob) {
-  const img = await createImageBitmap(blob),
+  const img = await createImageBitmap(blob).catch(() => {
+      throw { code: 'image' };
+    }),
     k = Math.min(1, 2400 / Math.max(img.width, img.height)),
     make = (w, h, src) => {
       const c = document.createElement('canvas');
@@ -230,17 +233,26 @@ async function ocrCanvas(blob) {
 }
 // Angličtina lépe čte čísla, čeština popisky. Každá přečte list zvlášť a výsledky se spojí.
 async function ocr(blobs) {
-  if (!window.Tesseract) await script('vendor/ocr/tesseract.min.js');
+  if (!window.Tesseract)
+    await script('vendor/ocr/tesseract.min.js').catch(() => {
+      throw { code: 'reader' };
+    });
   const dir = new URL('vendor/ocr', document.baseURI).href,
     pages = [];
   for (const b of blobs) pages.push(await ocrCanvas(b));
   const out = [];
   for (const lang of ['eng', 'ces']) {
-    const w = await Tesseract.createWorker(lang, 1, {
-      workerPath: dir + '/worker.min.js',
-      corePath: dir,
-      langPath: dir,
-      workerBlobURL: false,
+    // Když se čtečka nestáhne, knihovna by čekala navždy.
+    const w = await Promise.race([
+      Tesseract.createWorker(lang, 1, {
+        workerPath: dir + '/worker.min.js',
+        corePath: dir,
+        langPath: dir,
+        workerBlobURL: false,
+      }),
+      new Promise((_, no) => setTimeout(no, 90000)),
+    ]).catch(() => {
+      throw { code: 'reader' };
     });
     try {
       let t = '';
@@ -259,18 +271,34 @@ function ibJoin(a, b) {
     x[k] = a[k] == null || a[k] === b[k] ? (b[k] ?? null) : b[k] == null ? a[k] : null;
   return x;
 }
+// Druh souboru podle jeho začátku, protože název ani typ z telefonu nemusí sedět.
+async function ibKind(f) {
+  const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()),
+    t = String.fromCharCode(...b);
+  if (t.startsWith('%PDF')) return 'pdf';
+  if (b[0] === 0xff && b[1] === 0xd8) return 'img';
+  if (/^(\x89PNG|GIF8|BM)/.test(t) || (t.startsWith('RIFF') && t.slice(8, 12) === 'WEBP')) return 'img';
+  if (/^ftyp(hei|hev|mif|msf|avi)/.test(t.slice(4)) || /^(II\*|MM\0)/.test(t) || f.type.startsWith('image/'))
+    return 'img';
+  if (/csv|text\/plain/.test(f.type) || /\.(csv|txt)$/i.test(f.name)) return 'text';
+  throw { code: 'type' };
+}
 async function ibLocal(fs) {
   const images = [];
   let text = '';
   for (const f of fs) {
-    if (f.type === 'text/csv' || /\.csv$/i.test(f.name)) return ibCsv(await f.text());
-    if (f.type === 'application/pdf' || /\.pdf$/i.test(f.name)) {
+    const kind = await ibKind(f);
+    if (kind === 'text') {
+      const t = await f.text(),
+        x = ibCsv(t);
+      if (x) return x;
+      text += t + '\n';
+    } else if (kind === 'pdf') {
       const t = await pdfText(f);
       // Naskenované PDF text nemá, přečte se jako obrázek.
       if (ibSheet(t).w) text += t + '\n';
       else images.push(...(await pdfPages(f)));
-    } else if (f.type.startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name)) images.push(f);
-    else throw { code: 'type' };
+    } else images.push(f);
   }
   const x = images.length ? await ocr(images) : null;
   return x && text ? ibJoin(ibSheet(text), x) : x || ibSheet(text);

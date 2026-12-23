@@ -58,6 +58,8 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
     await Promise.all(
       [
         ['list.jpg', 'image/jpeg', jpg],
+        // Bez přípony a typu, jak ho někdy pošle telefon.
+        ['InBody', '', jpg],
         ['list.pdf', 'application/pdf', pdf],
         ['list.csv', 'text/csv', Buffer.from(csv)],
       ].map(async ([name, mimeType, buffer]) => {
@@ -83,6 +85,18 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
           Object.keys(WANT),
         );
         assert.deepEqual(got, WANT, name + ' ' + (await p.textContent('#ib_msg')));
+        // Poškozený nebo neznámý obrázek a cizí formát řeknou, co s tím.
+        if (name === 'list.pdf')
+          for (const [bytes, say] of [
+            ['\0\0\0\x18ftypheic0000', /ulož ho jako JPG/i],
+            ['PK\x03\x04 neznámý', /Tenhle formát přečíst neumím/],
+          ]) {
+            await p.setInputFiles('#ibshot', { name: 'soubor', mimeType: '', buffer: Buffer.from(bytes, 'latin1') });
+            await p.waitForFunction(
+              (r) => new RegExp(r, 'i').test(document.querySelector('#ib_msg').textContent),
+              say.source,
+            );
+          }
         // Cizí text nesmí nic vyplnit.
         if (name === 'list.csv') {
           await p.evaluate(() => document.querySelector('#ibf').reset());
