@@ -340,6 +340,9 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     // Bazální výdej z InBody je základ cíle, nesmyslná hodnota se nepoužije.
     assert.equal(await p.inputValue('#s_r'), '1433');
     const parts = await p.evaluate(() => {
+      // Údaje bez volby aktivity (uložené dřív) počítají 80 %.
+      delete set.ak;
+      draw();
       const t = target(now()),
         keep = set.r;
       set.r = 700;

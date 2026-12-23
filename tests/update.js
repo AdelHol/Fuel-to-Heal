@@ -50,7 +50,11 @@ srv.listen(0, async () => {
       document.querySelectorAll('dialog[open]').forEach((d) => d.close());
       show('trenink');
     });
-    await p.fill('#city', 'Rozepsáno');
+    // Okno přihlášení se otevírá se zpožděním a psaní by si vzalo, proto se text vloží přímo.
+    await p.evaluate(() => {
+      document.querySelector('#city').value = 'Rozepsáno';
+      document.querySelector('#city').dispatchEvent(new Event('input', { bubbles: true }));
+    });
     await p.evaluate(async () => (await navigator.serviceWorker.getRegistration()).update());
     await p.waitForSelector('#newver:not([hidden])');
     assert.equal(await p.inputValue('#city'), 'Rozepsáno');

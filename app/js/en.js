@@ -1,5 +1,12 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  'po alkoholu je z něj stařec': 'turned into an old man by alcohol',
+  'Poprvé tady?': 'First time here?',
+  'Vyplň e-mail, vymysli si heslo aspoň o 12 znacích a klepni na Založit účet.':
+    'Enter your e-mail, choose a password of at least 12 characters and tap Create account.',
+  'Každý vidí jen svoje zápisy.': 'Everyone sees only their own entries.',
+  'Ukládají se u Googlu (Firebase) v projektu, který spravuje autorka aplikace.':
+    'They are stored with Google (Firebase) in a project run by the author of the app.',
   Bazál: 'Basal',
   'Pohyb a aktivita': 'Movement and activity',
   'Celkem snědeno': 'Eaten in total',
@@ -24,11 +31,11 @@ const EN = {
   Červená: 'Red',
   // Doplňky, spánek a cyklus
   'Vitaminy a doplňky': 'Vitamins and supplements',
-  'Přidej, co užíváš, a každý den odškrtni, co sis vzala.': 'Add what you take and tick it off each day.',
+  'Přidej, co užíváš, a každý den odškrtni, co už máš.': 'Add what you take and tick it off each day.',
   'Započítá se k nutrientům nahoře, energii nemění.':
     'It counts towards the nutrients above and does not change your energy.',
   'Zatím žádný doplněk.': 'No supplements yet.',
-  '✓ Vzala jsem': '✓ Taken',
+  '✓ Hotovo': '✓ Taken',
   Vzít: 'Take',
   'Vzít všechno': 'Take all',
   '+ Přidat doplněk': '+ Add supplement',
@@ -110,7 +117,7 @@ const EN = {
   'Otevřít kalendář': 'Open calendar',
   'Hlavní živiny': 'Main nutrients',
   'Ostatní nutrienty': 'Other nutrients',
-  'Co jsi snědla': 'What you ate',
+  Snědeno: 'What you ate',
   'Zapsat jídlo': 'Log food',
   'Čím to doplnit': 'How to fill the gap',
   'Navrhnout jídlo na míru': 'Suggest a meal for me',
@@ -153,7 +160,7 @@ const EN = {
   'Vyfotit čárový kód': 'Photograph a barcode',
   'Přidat vlastní potravinu': 'Add my own food',
   'Popsat nebo vyfotit': 'Describe or photograph',
-  'Co jsi jedla': 'What did you eat',
+  'Co bylo k jídlu': 'What did you eat',
   'Třeba: ovesná kaše s banánem a hrstí ořechů, dva rohlíky se šunkou':
     'For example: porridge with a banana and a handful of nuts, two rolls with ham',
   'Zapsat popis': 'Log description',
@@ -182,7 +189,7 @@ const EN = {
   'Zápis se neuložil.': 'The entry was not saved.',
   'Odhad se nepovedl. Zkus to znovu nebo potravinu najdi v seznamu.':
     'The estimate failed. Try again or find the food in the list.',
-  'Nejdřív napiš, co jsi jedla.': 'First write what you ate.',
+  'Nejdřív napiš, co bylo k jídlu.': 'First write what you ate.',
   'Čtení fotek tu není dostupné. Jídlo prosím popiš.':
     'Reading photos is not available here. Please describe the food.',
   'Fotku se nepodařilo otevřít.': 'The photo could not be opened.',
@@ -236,7 +243,7 @@ const EN = {
   'Připojit Garmin': 'Connect Garmin',
   'Načíst znovu': 'Load again',
   'Co ještě plánuješ?': 'What else are you planning?',
-  'Započítá se hned, abys mohla jíst dopředu.': 'It counts right away, so you can eat ahead.',
+  'Započítá se hned, ať můžeš jíst dopředu.': 'It counts right away, so you can eat ahead.',
   Minuty: 'Minutes',
   'Počasí na trénink': 'Weather for training',
   'Kde dnes trénuješ': 'Where are you training today',
@@ -540,8 +547,8 @@ const EN = {
   'Jak se to počítá a kde to může být nepřesné': 'How it is worked out and where it may be inaccurate',
   'Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.':
     'The base is your resting expenditure from fat-free mass (Katch–McArdle equation), or from the Mifflin–St Jeor equation if body fat is missing. It is multiplied by everyday movement. That day’s training is added and nothing else. If you fill in body fat, you also see energy availability: how much energy is left for your body after training, per kilogram of fat-free mass. In RED-S the usual aim is around 45, but it is not a sharp limit for everyone.',
-  'U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Z aktivity se do cíle počítá 80 %, v Moje údaje jde přepnout na celou. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.':
-    'For strength training, climbing and yoga, watches often underestimate expenditure from heart rate, so the higher of the Garmin value and an estimate from time and weight is used. 80 % of activity counts towards the goal, you can switch to all of it in My data. Carbohydrates follow training volume, protein is 1.8 g per kilogram, and fat is the rest, at least 1 g per kilogram and up to about 35% of energy. The other nutrients have a daily goal for women: calcium 1,500 mg, iron 18 mg, magnesium 300 mg, zinc 10 mg, vitamin D 15 µg and vitamin B12 4 µg. Vitamin D from food is usually not enough, ask your doctor about a supplement based on blood tests.',
+  'U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Aktivita se počítá celá, nebo o 20 % nižší, podle volby v Moje údaje. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Pro muže je železo 11 mg, hořčík 350 mg a zinek 12 mg, zbytek stejně. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.':
+    'For strength training, climbing and yoga, watches often underestimate expenditure from heart rate, so the higher of the Garmin value and an estimate from time and weight is used. Activity counts in full or 20 % lower, as chosen in My data. Carbohydrates follow training volume, protein is 1.8 g per kilogram, and fat is the rest, at least 1 g per kilogram and up to about 35% of energy. The other nutrients have a daily goal for women: calcium 1,500 mg, iron 18 mg, magnesium 300 mg, zinc 10 mg, vitamin D 15 µg and vitamin B12 4 µg. For men iron is 11 mg, magnesium 350 mg and zinc 12 mg, the rest is the same. Vitamin D from food is usually not enough, ask your doctor about a supplement based on blood tests.',
   'Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Balené výrobky s čárovými kódy jsou z':
     'Staple foods have values from the US Department of Agriculture database (USDA SR28), Czech ones may differ slightly. Packaged products with barcodes come from',
   '(licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem.':
@@ -735,8 +742,8 @@ const EN_RULES = [
   ['{#} dní', '{0} days'],
   ['přijaté {}, celkové {}, aktivní {} kcal', 'eaten {0}, total {1}, active {2} kcal'],
   ['bilance {#} kcal', 'balance {0} kcal'],
-  ['Z {#} zapsaného dne jsi celý výdej pokryla {#}×.', 'You covered your full expenditure on {1} of {0} logged day.'],
-  ['Z {#} zapsaných dní jsi celý výdej pokryla {#}×.', 'You covered your full expenditure on {1} of {0} logged days.'],
+  ['Z {#} zapsaného dne máš celý výdej pokrytý {#}×.', 'You covered your full expenditure on {1} of {0} logged day.'],
+  ['Z {#} zapsaných dní máš celý výdej pokrytý {#}×.', 'You covered your full expenditure on {1} of {0} logged days.'],
   ['{#} úroveň', 'level {0}'],
   ['{#} bodů', '{0} points'],
   ['{#}: bez zápisu', '{0}: nothing logged'],

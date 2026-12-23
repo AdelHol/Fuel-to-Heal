@@ -197,7 +197,7 @@ function drawHero(jump) {
   $('hero').classList.toggle('small', tab !== 'dnes');
   $('plate').setAttribute(
     'aria-label',
-    `${big} ${sub}. ${only ? 'Na konci trasy je rakev a smrtka. ' : ''}${end ? '' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`}`.trim(),
+    `${big} ${sub}. ${only ? 'Na konci trasy je rakev a smrtka. ' : ''}${end ? '' : `Panáček ${sc.say[mode === 'climb' && goal ? 'goal' : mode]}${alk > 0 ? ['', ', po alkoholu šediví', ', po alkoholu zestárl', set?.s === 'm' ? ', po alkoholu je z něj stařec' : ', po alkoholu je z něj stařena'][ageOf(alk)] : ''}.`}`.trim(),
   );
   moveHero({ kcal, alk, need, isNow, only, first }, jump === true || heroDay !== day);
   heroDay = day;

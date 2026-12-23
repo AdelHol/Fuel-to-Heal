@@ -7,7 +7,7 @@ const covered = (k) => {
 };
 const summary = (l) =>
   l.length
-    ? `Z ${l.length} ${l.length === 1 ? 'zapsaného dne' : 'zapsaných dní'} jsi celý výdej pokryla ${l.filter((h) => h.r >= 0.97 && !onlyAlcohol(h.k)).length}×.`
+    ? `Z ${l.length} ${l.length === 1 ? 'zapsaného dne' : 'zapsaných dní'} máš celý výdej pokrytý ${l.filter((h) => h.r >= 0.97 && !onlyAlcohol(h.k)).length}×.`
     : 'Sloupce přibydou s prvními zapsanými dny.';
 function drawPeriods() {
   const month = span === 365,

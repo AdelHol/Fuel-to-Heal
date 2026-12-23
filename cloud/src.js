@@ -115,6 +115,7 @@ function loginBox() {
     'beforeend',
     `<dialog id="login"><form id="lf" method="dialog"><h2>Přihlášení</h2>
 <p class="note">Po přihlášení uvidíš stejnou historii v telefonu i na počítači.</p>
+<p class="note"><b>Poprvé tady?</b> <span>Vyplň e-mail, vymysli si heslo aspoň o 12 znacích a klepni na Založit účet. Každý vidí jen svoje zápisy. Ukládají se u Googlu (Firebase) v projektu, který spravuje autorka aplikace.</span></p>
 <div class="form"><label>E-mail<input id="l_mail" type="email" autocomplete="username" required></label><label>Heslo<input id="l_pass" type="password" autocomplete="current-password" minlength="6" required></label></div>
 <p class="note" id="l_msg" role="status"></p>
 <div class="row"><button class="main" type="submit">Přihlásit</button><button type="button" id="l_new">Založit účet</button><button type="button" id="l_lost">Zapomenuté heslo</button></div></form></dialog>`,

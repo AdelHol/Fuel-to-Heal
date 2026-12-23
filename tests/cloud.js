@@ -386,6 +386,51 @@ const srv = http.createServer((q, r) => {
       owner,
     );
     assert.equal(got, 'permission-denied');
+    // Nový člověk začíná prázdný: vyplní svoje údaje, cíl je z nich, aktivita celá a muž nemá cyklus.
+    const start = await x.evaluate(() => [
+      set,
+      meals.length,
+      acts.length,
+      !$('first').hidden,
+      $('s_ak').value,
+      look.av,
+    ]);
+    assert.deepEqual(start, [null, 0, 0, true, '1', undefined]);
+    await x.evaluate(() => $('firstset').click());
+    for (const [k, v] of Object.entries({ w: 80, h: 182, a: 40 })) await x.fill('#s_' + k, String(v));
+    await x.selectOption('#s_s', 'm');
+    await x.click('#setf button[type=submit]');
+    await x.waitForFunction(() => set?.w === 80);
+    const man = await x.evaluate(async () => {
+      await put('plans', 'p1', { date: now(), g: 'run', min: 60, id: 'p1' });
+      await new Promise((ok) => setTimeout(ok, 400));
+      const t = target(now());
+      show('kalendar');
+      const legend = document.querySelector('.legend .cycle').offsetHeight;
+      show('telo');
+      return [
+        Math.round(t.rmr),
+        t.base / t.rmr,
+        t.ex === t.exAll && t.ex > 0,
+        t.fe,
+        legend,
+        document.querySelector('[data-b=garmin]').hidden,
+        $('ring').getClientRects().length,
+        $('garmin').textContent,
+      ];
+    });
+    // Mifflin–St Jeor pro muže: 10 × 80 + 6,25 × 182 − 5 × 40 + 5.
+    assert.deepEqual(man, [
+      1743,
+      1.5,
+      true,
+      11,
+      0,
+      true,
+      0,
+      'Garmin ještě není připojený. Trénink zatím zapisuj ručně v Aktivitě.',
+    ]);
+    if (process.env.SHOTS) await x.screenshot({ path: process.env.SHOTS + '/muz.png', fullPage: true });
     // Ani bez přihlášení se k datům nikdo nedostane.
     const bare = await fetch(
       `http://127.0.0.1:8080/v1/projects/demo-fuel/databases/(default)/documents/${owner}/lists/meals`,

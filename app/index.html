@@ -16,8 +16,8 @@
  <div class="card" id="simbox" hidden><div class="seg" id="simsc" role="group" aria-label="Motiv"><button data-sc="0">Hora</button><button data-sc="1">Maraton</button><button data-sc="2">Kolo</button></div><label>Jídlo, kcal<input id="simfood" type="range" min="0" step="10"></label><label>Alkohol, kcal<input id="simalk" type="range" min="0" step="10"></label><p>Posouvej a sleduj panáčka. Nic se nezapisuje.</p></div>
  <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
- <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div><div id="vitbox" hidden><h2 class="next">Vitaminy a doplňky</h2><p class="note">Přidej, co užíváš, a každý den odškrtni, co sis vzala. Započítá se k nutrientům nahoře, energii nemění.</p><ul id="vits"></ul><p id="vitwarn" role="status"></p><div class="row"><button class="main" id="vitnew">+ Přidat doplněk</button><button id="vitall" hidden>Vzít všechno</button></div></div></div>
- <div class="two" style="margin-top:20px"><div class="card"><h2>Co jsi snědla</h2><ul id="meals"></ul><div class="row"><button class="main" data-t="jidlo">Zapsat jídlo</button></div></div>
+ <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div><div id="vitbox" hidden><h2 class="next">Vitaminy a doplňky</h2><p class="note">Přidej, co užíváš, a každý den odškrtni, co už máš. Započítá se k nutrientům nahoře, energii nemění.</p><ul id="vits"></ul><p id="vitwarn" role="status"></p><div class="row"><button class="main" id="vitnew">+ Přidat doplněk</button><button id="vitall" hidden>Vzít všechno</button></div></div></div>
+ <div class="two" style="margin-top:20px"><div class="card"><h2>Snědeno</h2><ul id="meals"></ul><div class="row"><button class="main" data-t="jidlo">Zapsat jídlo</button></div></div>
  <div class="card"><h2>Čím to doplnit</h2><ul id="tips"></ul><div class="row" data-ai><button id="ask">Navrhnout jídlo na míru</button></div><p id="advice" translate="no" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
  <div class="card" style="margin-top:20px"><h2>Z čeho se cíl skládá</h2><table id="calc"></table></div>
 </div></section>
@@ -31,7 +31,7 @@
   <ul id="res" aria-live="polite"></ul>
   <button id="more" style="margin-bottom:10px" hidden>Hledat ve velkých databázích</button><p id="moremsg" class="note" role="status"></p>
   <div data-ai><h2 class="next">Popsat jídlo</h2>
-  <label for="food">Co jsi jedla</label>
+  <label for="food">Co bylo k jídlu</label>
   <textarea id="food" rows="3" placeholder="Třeba: ovesná kaše s banánem a hrstí ořechů, dva rohlíky se šunkou"></textarea>
   <div class="row"><button class="main" id="addtext">Zapsat popis</button></div>
   <p class="note" style="margin-top:10px">Text v poli se k fotce přidá jako upřesnění, třeba „pánev s lžící oleje, rýže 250 g“.</p>
@@ -44,7 +44,7 @@
 </div></section>
 <section class="band" id="trenink" hidden><div class="in two">
  <div class="card"><h2>Aktivita a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px" data-g><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
-  <p style="margin-top:16px" id="planask"><b>Co ještě plánuješ?</b> Započítá se hned, abys mohla jíst dopředu.</p>
+  <p style="margin-top:16px" id="planask"><b>Co ještě plánuješ?</b> Započítá se hned, ať můžeš jíst dopředu.</p>
   <div class="form"><label>Aktivita<select id="ptype"></select></label><label>Minuty<input id="pmin" type="number" min="5" max="600" inputmode="numeric" placeholder="60"></label><button id="addplan">Přidat</button></div></div>
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
 </div></section>
@@ -57,7 +57,7 @@
 <label>Tělesný tuk, %<input id="s_bf" type="number" min="5" max="60" step="any" placeholder="nepovinné"></label>
 <label>Bazální výdej z InBody, kcal<input id="s_r" type="number" min="700" max="3500" step="any" placeholder="nepovinné"></label>
 <label>Den mimo trénink<select id="s_n"><option value="1.4">Většinou sedím</option><option value="1.5" selected>Dost chodím</option><option value="1.65">Celý den na nohou</option></select></label>
-<label>Aktivita z hodinek<select id="s_ak"><option value="0.8" selected>O 20 % méně</option><option value="1">Celá</option></select></label>
+<label>Aktivita z hodinek<select id="s_ak"><option value="1" selected>Celá</option><option value="0.8">O 20 % méně</option></select></label>
 <label>Základ od odborníka bez tréninku, kcal<input id="s_b" type="number" min="1200" max="6000" placeholder="nepovinné"></label></div>
 <div class="row"><button class="main" type="submit">Uložit</button></div></form></div>
 <div class="card"><h2>Bolest</h2>
@@ -70,7 +70,7 @@
 <div class="card"><h2>Garmin</h2><p class="note gstat" role="status">Načítám Garmin…</p><div class="row"><button data-garmin>Připojit Garmin</button><button id="glink">Propojení</button></div><div id="gbody" style="margin-top:16px"></div></div>
 <div class="card"><h2>Regenerace</h2><div id="rec">Čekám na Garmin.</div></div></div>
 <div class="card" id="recbox" style="margin-top:20px" data-g hidden><h2>Posledních 30 dní</h2><div class="seg" id="recseg" role="group" aria-label="Graf"></div><svg id="recchart" viewBox="0 0 600 160" role="img" aria-label="Graf posledních 30 dní"></svg><p id="recsay"></p><p class="note">Klepnutím do grafu otevřeš den.</p></div>
-<div class="two" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cyfacts"></p><p id="cymsg" style="margin-inline:auto"></p>
+<div class="two cycle" style="margin-top:20px"><div class="card"><h2>Menstruační cyklus</h2><svg id="ring" viewBox="0 0 300 300" role="img"></svg><p id="cyfacts"></p><p id="cymsg" style="margin-inline:auto"></p>
   <div class="row"><button class="main" id="cytoday">Dnes mi začala menstruace</button><label class="btn" data-ai>Snímek z Garmin Connect<input id="cyshot" type="file" accept="image/*" class="fi" multiple></label></div>
   <p class="note" data-ai id="cystat" role="status" style="margin-top:10px">V Garmin Connect otevři Menstruační cyklus, udělej snímek kalendáře nebo historie a nahraj ho sem.</p>
   <label style="display:flex;align-items:center;gap:10px;margin-top:12px"><input type="checkbox" id="cyhc">Užívám hormonální antikoncepci</label></div>
@@ -80,7 +80,7 @@
 </div></section>
 <section class="band" id="kalendar" hidden><div class="in"><div class="two">
 <div class="card"><h2 id="calname"></h2><div class="row"><button id="calprev" aria-label="Předchozí měsíc">‹</button><button id="caltoday">Dnes</button><button id="calnext" aria-label="Další měsíc">›</button></div><div id="calgrid"></div>
-<p class="note legend"><span><em class="plan"></em>plán</span><span><em class="done"></em>hotové měření</span><span><em class="act"></em>trénink</span><span><em class="per"></em>menstruace</span></p>
+<p class="note legend"><span><em class="plan"></em>plán</span><span><em class="done"></em>hotové měření</span><span><em class="act"></em>trénink</span><span class="cycle"><em class="per"></em>menstruace</span></p>
 <h2 id="calday" style="margin-top:20px"></h2><div id="calbal"></div><ul id="calmeals"></ul><ul id="callist"></ul><div class="row"><button id="calopen">Otevřít den</button></div></div>
 <div class="card"><h2>Kontrolní měření</h2><ul id="cknext"></ul>
 <h2 style="margin-top:24px">Naplánovat</h2><form id="ckf" class="form"><label>Co<select id="ck_t"></select></label><label>Kdy<input id="ck_d" type="date" required></label><label>Opakování<select id="ck_r"></select></label><label>Poznámka<input id="ck_n" maxlength="120" placeholder="nepovinné"></label><button class="main">Přidat do kalendáře</button></form></div></div>
@@ -89,7 +89,7 @@
 <p class="note" style="margin-top:14px" id="trnote"></p>
 <details><summary>Jak se to počítá a kde to může být nepřesné</summary>
 <p>Základ je klidový výdej podle beztukové hmoty (rovnice Katch–McArdle), bez údaje o tělesném tuku podle rovnice Mifflin–St Jeor. Násobí se běžným pohybem. K němu se přičte trénink toho dne a nic navíc. Když vyplníš tělesný tuk, uvidíš i energetickou dostupnost: kolik energie zbude tělu po odečtení tréninku na kilogram beztukové hmoty. U RED-S se obvykle míří zhruba na 45, není to ale ostrá hranice pro každého.</p>
-<p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Z aktivity se do cíle počítá 80 %, v Moje údaje jde přepnout na celou. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
+<p>U posilování, lezení a jógy hodinky podle tepu výdej často podhodnotí, proto se bere vyšší z údaje Garminu a odhadu podle času a váhy. Aktivita se počítá celá, nebo o 20 % nižší, podle volby v Moje údaje. Sacharidy se řídí objemem tréninku, bílkoviny jsou 1,8 g na kilogram, tuky dopočítané, nejméně 1 g na kilogram a zhruba do 35 % energie. Ostatní nutrienty mají pro ženy denní cíl: vápník 1 500 mg, železo 18 mg, hořčík 300 mg, zinek 10 mg, vitamin D 15 µg a vitamin B12 4 µg. Pro muže je železo 11 mg, hořčík 350 mg a zinek 12 mg, zbytek stejně. Vitamin D z jídla většinou nestačí, o doplňku se poraď s lékařkou nebo lékařem podle krevních testů.</p>
 <p>Základní potraviny mají hodnoty z databáze amerického ministerstva zemědělství (USDA SR28), české se mohou mírně lišit. Tlačítko „Hledat ve velkých databázích“ přidá dalších 7 785 položek USDA (anglicky) a hledání na internetu, u každého výsledku je zdroj. Balené výrobky s čárovými kódy jsou z <a href="https://world.openfoodfacts.org" style="color:inherit">Open Food Facts</a> (licence ODbL), plní je dobrovolníci, takže čísla občas porovnej s obalem. <span data-ai>U popisu a fotky Claude určí potraviny a odhadne gramy, živiny se pak berou z databáze, pokud v ní potravina je. Gramy z fotky jsou nejméně přesné, nejvíc pomůže kuchyňská váha. </span>RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.</p></details></div></div></section>
 
 <dialog id="links"><h2>Propojení</h2><ul>

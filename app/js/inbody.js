@@ -76,6 +76,7 @@ $('ibf').onsubmit = async (ev) => {
     v = {
       n: 1.5,
       b: 0,
+      ...(set ? {} : { ak: 1 }),
       ...set,
       ...ibMore,
       w: m.w,

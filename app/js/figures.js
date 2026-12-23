@@ -239,7 +239,8 @@ const ageOf = (alk) => (alk <= 0 ? 0 : alk < 150 ? 1 : alk < 350 ? 2 : 3);
 // Hlava se středem v x, y. Vlasy vlají podle snímku.
 function headOf(v, age, x, y, wave) {
   const hair = ['', '#a9a29c', '#eef0f3', '#eef0f3'][age] || v.hair,
-    cut = age > 1 ? 'bun' : v.cut,
+    man = set?.s === 'm',
+    cut = age > 1 && !man ? 'bun' : v.cut,
     w = wave * 0.35,
     back = {
       tail: [
@@ -263,7 +264,7 @@ function headOf(v, age, x, y, wave) {
       short: [],
     }[cut],
     top =
-      age === 3
+      age === 3 && !man
         ? [
             bar(SCARF, 0.95, x - 1, y - 1.1, x + 0.7, y - 1.4),
             bar(SCARF, 0.85, x - 1.3, y - 0.8, x - 1.1, y + 1.2),
@@ -284,7 +285,7 @@ function headOf(v, age, x, y, wave) {
               ...(v.band && age < 2 ? [flat(box(v.band, x - 1.9, y - 1.1, 3.6, 0.5))] : []),
             ];
   return [
-    ...(age === 3 ? [] : back),
+    ...(age === 3 && !man ? [] : back),
     oval(v.skin, x, y, 1.85, 1.8),
     oval(v.skin, x + 1.75, y + 0.35, 0.4, 0.35),
     ...(v.beard
