@@ -590,6 +590,14 @@ summary {
   min-height: 44px;
   display: flex;
   align-items: center;
+  gap: 10px;
+}
+summary::before {
+  content: '▸';
+  color: var(--teal);
+}
+[open] > summary::before {
+  content: '▾';
 }
 td,
 th {
