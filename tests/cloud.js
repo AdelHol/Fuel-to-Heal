@@ -99,6 +99,17 @@ const srv = http.createServer((q, r) => {
       }),
       /function/,
     );
+    // Ruční trénink se počítá i zpětně, jinak by včerejšek vypadal lépe pokrytý, než byl. Budoucí zůstává plán.
+    const train3 = await a.evaluate(async () => {
+      await put('settings', 'main', { w: 60, h: 170, a: 30, s: 'f', n: 1.5 });
+      const rest = target(shift(now(), -1)).kcal;
+      await put('plans', 't1', { date: shift(now(), -1), g: 'run', min: 60 });
+      await put('plans', 't2', { date: shift(now(), 1), g: 'run', min: 60 });
+      await new Promise((ok) => setTimeout(ok, 300));
+      const b = balance(shift(now(), -1));
+      return [b.total - rest > 300, b.act > 300, acts.length, plans.length];
+    });
+    assert.deepEqual(train3, [true, true, 1, 1]);
     // Záloha obsahuje, co je zapsané.
     await a.click('#openlinks');
     const [file] = await Promise.all([a.waitForEvent('download'), a.click('#backup')]);

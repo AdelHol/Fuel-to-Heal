@@ -2,9 +2,10 @@ function drawTraining() {
   const tr = train(day);
   $('acts').innerHTML =
     [
-      ...tr.done.map(
-        (a) =>
-          `<li><span>${T[a.g][0]}, ${a.min} min<small>${esc(a.time)}, ${set ? nf(a.use) : a.kcal} kcal${a.up ? `, odhad (Garmin ${a.kcal || 'bez údaje'})` : ''}</small></span></li>`,
+      ...tr.done.map((a) =>
+        a.hand
+          ? `<li><span>${T[a.g][0]}, ${a.min} min<small>zapsáno ručně, asi ${nf(a.use)} kcal</small></span><button data-pd="${esc(a.id)}">Smazat</button></li>`
+          : `<li><span>${T[a.g][0]}, ${a.min} min<small>${esc(a.time)}, ${set ? nf(a.use) : a.kcal} kcal${a.up ? `, odhad (Garmin ${a.kcal || 'bez údaje'})` : ''}</small></span></li>`,
       ),
       ...tr.pl.map(
         (p) =>

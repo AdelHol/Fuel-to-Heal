@@ -31,6 +31,7 @@ function drawFrame() {
       : (day >= now() ? 'Ještě chybí ' : 'Chybělo ') + nf(gap) + ' kcal.';
 }
 function draw() {
+  if (handLog) splitHand();
   drawFrame();
   drawHero();
   drawToday();
@@ -169,7 +170,7 @@ document.addEventListener('click', async (ev) => {
     b.disabled = false;
   }
   if (D.pd) {
-    const x = plans.find((v) => v.id === D.pd);
+    const x = (handLog || plans).find((v) => v.id === D.pd);
     if (x && (await del('plans', x.id))) toast('Smazáno.', () => put('plans', x.id, strip(x)));
   }
   if (D.day) {

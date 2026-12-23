@@ -2,7 +2,9 @@
 // Nabízí stejné služby jako claude.ai, zbytek aplikace je společný.
 import { initializeApp } from 'firebase/app';
 import {
-  getAuth,
+  initializeAuth,
+  indexedDBLocalPersistence,
+  browserLocalPersistence,
   connectAuthEmulator,
   onAuthStateChanged,
   signInWithEmailAndPassword,
@@ -197,7 +199,8 @@ addEventListener('DOMContentLoaded', () => {
     return $('login').showModal();
   }
   const app = initializeApp(cfg);
-  auth = getAuth(app);
+  // Bez podpory přihlašovacích oken, která by stahovala skripty z Googlu.
+  auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   store = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
   });
