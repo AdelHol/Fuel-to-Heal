@@ -42,7 +42,7 @@ Aplikace nenahrazuje lékařku, lékaře ani nutriční terapii. Pokud máš od 
 
 Bez Garminu aplikace funguje také, tréninky se zapisují ručně v **Aktivitě**.
 
-Garmin dává každému klíč jen k jeho vlastním datům. Aby tvůj klíč ani heslo neviděl nikdo jiný, uděláš si na GitHubu vlastní kopii tohoto projektu a vložíš je tam. Kopie pak každou hodinu mezi ránem a večerem stáhne tvoje data a uloží je do tvého účtu v aplikaci.
+Garmin dává každému klíč jen k jeho vlastním datům. Aby tvůj klíč ani heslo neviděl nikdo jiný, uděláš si na GitHubu vlastní kopii tohoto projektu a vložíš je tam. Kopie pak několikrát denně mezi ránem a večerem stáhne tvoje data a uloží je do tvého účtu v aplikaci.
 
 **Klíč ani heslo nikomu neposílej a nevkládej je nikam jinam než do kroku 4.**
 
@@ -171,6 +171,6 @@ python3 scripts/add_packs.py cz.tsv app/foods.json
 
 ### Garmin v telefonu
 
-`.github/workflows/garmin.yml` každou hodinu spustí `server/garmin_cloud.js`: stáhne posledních 30 dní z Garmin Personal API (poprvé i rok zpátky) a uloží je do účtu v aplikaci. Bez tajných hodnot skončí hned a nic nedělá. Výpis běhu je veřejný, proto obsahuje jen kód výsledku. `kontrola.yml` jednou denně ověří, že nasazená aplikace běží.
+`.github/workflows/garmin.yml` má plán dvakrát za hodinu (GitHub ho často zpozdí nebo vynechá, hned jde spustit přes **Run workflow**) a spustí `server/garmin_cloud.js`: stáhne posledních 30 dní z Garmin Personal API (poprvé i rok zpátky) a uloží je do účtu v aplikaci. Bez tajných hodnot skončí hned a nic nedělá. Výpis běhu je veřejný, proto obsahuje jen kód výsledku. `kontrola.yml` jednou denně ověří, že nasazená aplikace běží.
 
 InBody čte `app/js/inread.js` přímo v zařízení (test `npm run test:inbody`).

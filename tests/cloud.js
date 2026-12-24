@@ -343,7 +343,7 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual(g[0], ['ride', 'run']);
     assert.deepEqual(g[1], [612]);
     assert.equal(g[2], 700);
-    assert.match(g[3], /^Garmin načtený .*každou hodinu\. Garmin neposlal: váha\.$/);
+    assert.match(g[3], /^Garmin načtený .*několik hodin\. Garmin neposlal: váha\.$/);
     assert.deepEqual(g.slice(4), ['Zdravotní data', false]);
     if (process.env.SHOTS) {
       await a.evaluate(() => show('trenink'));
