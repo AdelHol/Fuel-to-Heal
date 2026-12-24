@@ -104,10 +104,10 @@ async function api(q, url) {
     if (text.length < 2 || text.length > 100) throw Object.assign(new Error('q'), { status: 400 });
     return { foods: await off.find(text) };
   }
-  if (route === 'GET /api/food') {
+  if (route === 'GET /api/food' || route === 'GET /api/label') {
     const code = url.searchParams.get('code') || '';
     if (!/^\d{8,13}$/.test(code)) throw Object.assign(new Error('code'), { status: 400 });
-    return { food: await off.product(code) };
+    return { food: await (route.endsWith('label') ? off.label : off.product)(code) };
   }
   if (route === 'GET /api/weather') {
     const place = (url.searchParams.get('place') || '').trim().slice(0, 60);

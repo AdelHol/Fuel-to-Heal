@@ -30,7 +30,7 @@ import {
   terminate,
   clearIndexedDbPersistence,
 } from 'firebase/firestore';
-import { find, product } from '../server/off.js';
+import { find, label, product } from '../server/off.js';
 import { forecast } from '../server/weather.js';
 
 const cfg = window.FIREBASE,
@@ -88,6 +88,7 @@ window.claude = {
     weather: forecast,
     foods: spaced,
     food: product,
+    label,
   },
   use: async (n) => {
     if (n === 'mcp') return mcp;

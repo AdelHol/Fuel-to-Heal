@@ -42,15 +42,27 @@ const srv = http.createServer((q, r) => {
     const u = r.request().url();
     if (/geocoding/.test(u))
       return r.fulfill({ json: { results: [{ name: 'Brno', latitude: 49.2, longitude: 16.6, country_code: 'CZ' }] } });
+    if (/product/.test(u)) return r.fulfill({ json: { product: { product_name: 'Železo forte', brands: 'Značka' } } });
     return r.fulfill({ status: 503, body: '' });
   });
+  // Vymyšlená etiketa doplňku.
+  const e = await b.newPage({ viewport: { width: 900, height: 520 }, deviceScaleFactor: 2 });
+  await e.setContent(
+    `<body style="font:30px Arial;margin:40px"><p>Obsah účinných látek v denní dávce (2 tablety):</p><table cellpadding="10">
+    <tr><td>Železo</td><td>14 mg</td><td>100 %</td></tr><tr><td>Hořčík</td><td>100 mg</td><td>27 %</td></tr>
+    <tr><td>Vitamin D3</td><td>25 µg (1000 IU)</td><td>500 %</td></tr></table><p>Obsahuje bisglycinát železnatý.</p>`,
+  );
+  const shot = await e.screenshot();
+  await e.close();
   const tap = async (s, o) => {
       step = s;
       const l = typeof s === 'string' ? p.locator(s).first() : s;
       await l.tap(o);
     },
-    text = (s, re) =>
-      p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s).textContent), [s, re.source]),
+    text = (s, re, timeout = 6000) =>
+      p.waitForFunction(([s, r]) => new RegExp(r).test(document.querySelector(s).textContent), [s, re.source], {
+        timeout,
+      }),
     open = (s) => p.waitForSelector(s + '[open]'),
     shut = (s) => p.waitForFunction((s) => !document.querySelector(s).open, s),
     tab = (t) => tap(`.tabs [data-t=${t}]`),
@@ -102,6 +114,27 @@ const srv = http.createServer((q, r) => {
     await p.waitForFunction(() => meals.length === 0);
     await tap('#toast button');
     await p.waitForFunction(() => meals.length === 1);
+    // Alkohol v decilitrech a mililitrech, uloží se tak, jak byl zadaný
+    await p.fill('#q', 'víno červené');
+    await text('#res li', /Víno červené/);
+    await tap('#res li');
+    await open('#pd');
+    await p.selectOption('#p_unit', { label: 'dl' });
+    assert.equal(await p.inputValue('#p_n'), '1.5');
+    await p.fill('#p_n', '2');
+    await tap('#pf .main');
+    await text('#logged', /2 dl, /);
+    assert.deepEqual(await p.evaluate(() => meals.filter((m) => m.q).map((m) => [m.g, m.q])), [[200, '2 dl']]);
+    await p.evaluate(() => del('meals', meals.find((m) => m.q).id));
+    await p.fill('#q', 'vodka');
+    await text('#res li', /Destilát/);
+    await tap('#res li');
+    await p.selectOption('#p_unit', { label: 'ml' });
+    assert.equal(await p.inputValue('#p_n'), '40');
+    await p.selectOption('#p_unit', { label: 'l' });
+    assert.equal(await p.inputValue('#p_n'), '0.04');
+    await tap('#pd [data-x]');
+    await p.waitForFunction(() => meals.length === 1);
     // Vlastní potravina, historie, moje jídla
     await p.fill('#q', '');
     await tap('#newfood');
@@ -125,17 +158,42 @@ const srv = http.createServer((q, r) => {
     // Dnes: záložky živin, doplňky, simulace
     await tab('dnes');
     await tap('[data-n="1"]');
+    // Doplněk jen značkou a počtem, bez složení
     await tap('#vitnew');
     await open('#vd');
     await p.fill('#v_name', 'Zkušební hořčík');
+    await p.fill('#v_n', '2');
     await tap('#vf .main');
-    await shut('#vd').catch(() => {});
-    if (await p.locator('#vd[open]').count()) {
-      await p.locator('#v_nut input').first().fill('10');
-      await tap('#vf .main');
-      await shut('#vd');
-    }
-    await text('#dnes', /Zkušební hořčík/);
+    await shut('#vd');
+    await text('#vits', /Zkušební hořčík2× · složení chybí/);
+    await p.waitForFunction(() => vitDay(now())[0]?.n === 2);
+    // Naskenovaný kód: poprvé se doplní název, složení se přečte z fotky, podruhé stačí počet tablet.
+    await p.setInputFiles('#vitbar', path.join(__dirname, 'ean.png'));
+    await open('#vd');
+    await p.waitForFunction(() => document.querySelector('#v_name').value === 'Značka Železo forte');
+    await tap('#v_more summary');
+    await p.setInputFiles('#v_shot', { name: 'etiketa.png', mimeType: 'image/png', buffer: shot });
+    await text('#v_msg', /Opsáno/, 60000);
+    assert.deepEqual(await p.evaluate(() => ['fe', 'mg', 'd', 'b12', 'zn', 'per'].map((k) => $('v_' + k).value)), [
+      '14',
+      '100',
+      '25',
+      '',
+      '',
+      '2',
+    ]);
+    await tap('#vf .main');
+    await shut('#vd');
+    await p.waitForFunction(() => vitSum(now()).fe === 7);
+    await p.setInputFiles('#vitbar', path.join(__dirname, 'ean.png'));
+    await open('#vqd');
+    await p.fill('#vq_n', '3');
+    await tap('#vq .main');
+    await p.waitForFunction(() => vitSum(now()).fe === 21);
+    // Počet jde změnit i klepnutím na název
+    await tap('#vits [data-vq]');
+    await open('#vqd');
+    await tap('#vqd [data-x]');
     await tap('[data-n="0"]');
     await tap('#simopen');
     await p.waitForSelector('#simbox:not([hidden])');

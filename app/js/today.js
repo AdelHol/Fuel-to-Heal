@@ -2,7 +2,7 @@
 function mealList(k, save) {
   const ms = meals.filter((m) => m.date === k).sort((a, b) => (a.at || 0) - (b.at || 0)),
     row = (m) =>
-      `<li><span>${named(m.name)}<small>${CHOD[m.meal] && m.at ? clock(new Date(m.at)) + ', ' : ''}${m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
+      `<li><span>${named(m.name)}<small>${CHOD[m.meal] && m.at ? clock(new Date(m.at)) + ', ' : ''}${m.q ? esc(m.q) + ', ' : m.g ? nf(m.g) + ' g, ' : ''}${nf(num(m.kcal))} kcal, S&nbsp;${nf(num(m.c))}&nbsp;g, B&nbsp;${nf(num(m.p))}&nbsp;g, T&nbsp;${nf(num(m.f))}&nbsp;g${m.src === 'kt' ? ', Kalorické tabulky' : m.src === 'text' || m.src === 'photo' ? ', množství odhadnuté' : ''}</small></span><button data-e="${esc(m.id)}">Upravit</button><button data-d="${esc(m.id)}" aria-label="Smazat ${esc(m.name)}">Smazat</button></li>`,
     part = (c, l) => {
       const a = ms.filter((m) => (CHOD[m.meal] ? m.meal : '') === c);
       return a.length && l
@@ -134,5 +134,7 @@ $('edf').onsubmit = async (ev) => {
   const h = $('e_time').value;
   if (h && (!edit.at || h !== clock(new Date(edit.at)))) v.at = atTime(edit.date, h);
   if (edit.g) v.g = part === 1 ? edit.g : num($('e_g').value);
-  if (await put('meals', edit.id, { ...strip(edit), ...v })) $('ed').close();
+  const all = { ...strip(edit), ...v };
+  if (part !== 1) delete all.q;
+  if (await put('meals', edit.id, all)) $('ed').close();
 };

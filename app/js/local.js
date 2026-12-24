@@ -107,6 +107,7 @@ window.claude = (() => {
       weather: async (place, date) => (await api('GET', '/api/weather?' + new URLSearchParams({ place, date }))).day,
       foods: async (q) => (await api('GET', '/api/foods?' + new URLSearchParams({ q }))).foods,
       food: async (code) => (await api('GET', '/api/food?code=' + code)).food,
+      label: async (code) => (await api('GET', '/api/label?code=' + code)).food,
       hasClaude,
     },
     use: async (n) =>

@@ -55,13 +55,26 @@ async function find(q) {
       .slice(0, 10)
   );
 }
-async function product(code) {
+// Jen značka a název. U doplňků bývají živiny v databázi chybně nebo vůbec.
+async function label(code) {
+  const p = await load(code),
+    name = String(p?.product_name_cs || p?.product_name || '').trim(),
+    brand = String(p?.brands || '')
+      .split(',')[0]
+      .replace(/^[a-z]{2}:/, '')
+      .trim();
+  if (!name) return brand ? { name: brand } : null;
+  return { name: (fits(name, brand) ? name : brand + ' ' + name).slice(0, 120) };
+}
+const fits = (name, brand) => !brand || name.toLowerCase().includes(brand.toLowerCase());
+const product = async (code) => clean(await load(code));
+async function load(code) {
   const r = await fetch(`${BASE}/api/v2/product/${code}.json?fields=${FIELDS}`, {
     headers,
     signal: AbortSignal.timeout(10000),
   });
   if (r.status === 404) return null;
   if (!r.ok) throw new Error('off ' + r.status);
-  return clean((await r.json()).product);
+  return (await r.json()).product;
 }
-module.exports = { product, find };
+module.exports = { product, label, find };

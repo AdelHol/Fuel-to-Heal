@@ -281,6 +281,10 @@ const srv = http.createServer((q, r) => {
       $('v_other').value = 'vitamin K2 100 µg';
       $('vf').requestSubmit();
       await wait();
+      // Nový doplněk se rovnou zapíše, tlačítko ho zase zruší.
+      const auto = vitSum(day).fe;
+      document.querySelector('[data-vt]').click();
+      await wait();
       const out = [$('vits').innerText, vitSum(day)];
       document.querySelector('[data-vt]').click();
       await wait();
@@ -290,14 +294,14 @@ const srv = http.createServer((q, r) => {
       $('v_d').value = 10;
       $('vf').requestSubmit();
       await wait();
-      out.push(vitSum(day).d, vits[0].d);
+      out.push(vitSum(day).d, vits[0].d, auto);
       return out;
     });
     assert.match(sup[0], /Déčko <b>[^]*2× · Železo 28 mg, Vitamin D 100 µg \(4.?000 IU\), vitamin K2/);
     assert.equal(sup[1].d, 0);
     assert.deepEqual([sup[2].d, sup[2].fe], [100, 28]);
     assert.match(sup[3], /Z toho doplňky 28 mg/);
-    assert.deepEqual(sup.slice(6), ['50', 100, 10]);
+    assert.deepEqual(sup.slice(6), ['50', 100, 10, 28]);
     // Šest barevných kombinací, výběr se uloží k účtu i do telefonu.
     await a.evaluate(() => $('opentheme').click());
     for (const [t, m] of ['green', 'navy', 'red'].flatMap((t) => [
