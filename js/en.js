@@ -674,7 +674,10 @@ const EN_RULES = [
     'Pozor, Garmin se naposledy načetl {}. Novější tréninky dopiš ručně, jinak výdej vyjde nízko.',
     'Careful, Garmin last loaded {0}. Enter newer training by hand, otherwise your expenditure will come out too low.',
   ],
-  ['Garmin načtený {}. Nové tréninky přibývají každou hodinu.', 'Garmin loaded {0}. New training arrives every hour.'],
+  [
+    'Garmin načtený {}. Nová data přicházejí sama, někdy až za několik hodin.',
+    'Garmin loaded {0}. New data arrive on their own, sometimes after several hours.',
+  ],
   ['Z alkoholu je {#} % energie.', '{0} % of the energy is from alcohol.'],
   ['{} průměr {#} %, zapsáno {#} z {#} dní', '{0} average {1} %, logged {2} of {3} days'],
   ['{} bez zápisu', '{0} nothing logged'],
