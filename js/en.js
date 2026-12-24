@@ -1,5 +1,35 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  'Značka a název': 'Brand and name',
+  'Třeba: Walmark Hořčík': 'E.g.: Walmark Magnesium',
+  'Kolik tablet denně': 'Tablets per day',
+  'Složení, nepovinné': 'Composition, optional',
+  'Bez složení se doplněk zapíše, ale do nutrientů se nezapočítá.':
+    'Without composition the supplement is logged but not counted towards nutrients.',
+  'Stačí ho zadat jednou.': 'You only need to enter it once.',
+  'Vyfotit složení': 'Photograph composition',
+  'Hodnoty platí pro kolik tablet': 'Values are for how many tablets',
+  'Kolik tablet': 'How many tablets',
+  'Naskenovat kód': 'Scan code',
+  'Klepnutím na název změníš počet tablet pro ten den.': 'Tap the name to change the number of tablets for that day.',
+  'složení chybí, do nutrientů se nepočítá': 'composition missing, not counted towards nutrients',
+  'Kód se nepodařilo přečíst. Vyfoť ho zblízka a rovně, nebo doplněk přidej ručně.':
+    'The code could not be read. Photograph it close up and straight, or add the supplement by hand.',
+  'Hledám značku a název…': 'Looking up brand and name…',
+  'Nalezeno v Open Food Facts. Zkontroluj název a zadej počet tablet.':
+    'Found in Open Food Facts. Check the name and enter the number of tablets.',
+  'Tenhle kód v databázi není. Napiš značku a název, příště už ho poznám.':
+    'This code is not in the database. Enter the brand and name, next time it will be recognised.',
+  'Čtu etiketu, může to trvat i minutu…': 'Reading the label, this may take a minute…',
+  'Složení jsem nepřečetla. Vyfoť tabulku zblízka a rovně, nebo ho opiš.':
+    'The composition could not be read. Photograph the table close up and straight, or type it in.',
+  'Opsáno. Porovnej čísla s etiketou a zkontroluj, pro kolik tablet platí.':
+    'Copied. Compare the numbers with the label and check how many tablets they are for.',
+  'Čtení se nepovedlo, zkus to znovu nebo složení opiš.': 'Reading failed, try again or type the composition in.',
+  'Kolik ml': 'How many ml',
+  'Kolik cl': 'How many cl',
+  'Kolik dl': 'How many dl',
+  'Kolik l': 'How many l',
   Nabídka: 'Menu',
   'Ukázat ten den': 'Show that day',
   'Jestli menstruace přišla, doplň tady její začátek.': 'If your period did come, add its start date here.',

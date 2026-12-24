@@ -14,6 +14,8 @@ async function addMeals(items, src, d) {
         f: num(x.f),
         ...Object.fromEntries(MK.map((k) => [k, nn(x[k])])),
         g: nn(x.g),
+        // Množství tak, jak bylo zadané, třeba „5 dl“.
+        ...(x.q ? { q: String(x.q).slice(0, 20) } : {}),
         src,
         // Popis, fotka a návrhy dostanou chod podle času zápisu, převzatý jídelníček čas nezná.
         ...(x.meal || src !== 'kt' ? { meal: x.meal || chodAt(clock(new Date())) } : {}),
@@ -135,7 +137,29 @@ $('res').onclick = (ev) => {
   if (!ev.target.closest('button')) ev.target.closest('li')?.querySelector('[data-h]')?.click();
 };
 // Detail potraviny: velikost porce krát počet, „gramy“ znamenají přesné množství.
-const pGrams = () => num($('p_n').value) * ($('p_unit').value === 'g' ? 1 : num($('p_unit').value));
+// Hodnota volby: „g“, objem jako „dl:95“ (jednotka a kolik gramů váží), jinak gramy jedné porce.
+const pVol = () => ($('p_unit').value.includes(':') ? $('p_unit').value.split(':')[0] : ''),
+  pEach = (v) => (v === 'g' ? 1 : num(v.split(':').pop())),
+  pGrams = () => num($('p_n').value) * pEach($('p_unit').value);
+// Alkoholické nápoje (a pivo bez alkoholu) jdou zadat objemem. Hustotu má líh nižší, sladký likér vyšší než voda.
+const VOL = [
+  ['ml', 1],
+  ['cl', 10],
+  ['dl', 100],
+  ['l', 1000],
+];
+function volumes(x) {
+  const n = fold(x.name);
+  if (!alcoholOf(scale(x, 100)) && !/\bpivo\b/.test(n)) return [];
+  const d = /liker|liqueur/.test(n)
+    ? 1.1
+    : /destilat|vodk|\brum|whisk|\bgin\b|bourbon|slivovic|palenk|hruskovic|merunkovic|tequil|konak|brandy|absint|tuzemak|spirits/.test(
+          n,
+        )
+      ? 0.95
+      : 1;
+  return VOL.map(([u, ml]) => [u, Math.round(ml * d * 1000) / 1000]);
+}
 const pSum = () => {
   const o = scale(pick, pGrams()),
     alk = alcoholOf(o),
@@ -163,7 +187,11 @@ function choose(x) {
   $('p_unit').innerHTML =
     portions(x)
       .map((u) => `<option value="${u[1]}">${portion(u)}</option>`)
-      .join('') + '<option value="g">Zadat v gramech</option>';
+      .join('') +
+    volumes(x)
+      .map(([u, g]) => `<option value="${u}:${g}">${u}</option>`)
+      .join('') +
+    '<option value="g">Zadat v gramech</option>';
   $('p_unit').selectedIndex = 0;
   $('p_n').value = 1;
   $('p_nl').textContent = 'Počet porcí';
@@ -175,10 +203,12 @@ function choose(x) {
 }
 let pUnit = '';
 $('p_unit').onchange = () => {
-  const g = $('p_unit').value === 'g';
-  // Při přepnutí na gramy zůstane stejné množství, jinak se začne od jedné porce.
-  $('p_n').value = g ? r1(num($('p_n').value) * num(pUnit)) : 1;
-  $('p_nl').textContent = g ? 'Kolik gramů' : 'Počet porcí';
+  const g = $('p_unit').value === 'g',
+    vol = pVol();
+  // Při přepnutí na gramy nebo objem zůstane stejné množství, jinak se začne od jedné porce.
+  $('p_n').value =
+    g || vol ? Math.round(((num($('p_n').value) * pEach(pUnit)) / pEach($('p_unit').value)) * 100) / 100 : 1;
+  $('p_nl').textContent = g ? 'Kolik gramů' : vol ? 'Kolik ' + vol : 'Počet porcí';
   pUnit = $('p_unit').value;
   pSum();
 };
@@ -190,6 +220,7 @@ $('pf').onsubmit = async (ev) => {
   if (!(g > 0)) return;
   if (g > 5000) return void ($('p_per').textContent = 'Najednou jde zapsat nejvýš 5 000 g. Zkontroluj počet.');
   const o = { ...scale(pick, g), meal: $('p_meal').value, at: atTime(day, $('p_time').value) };
+  if (pVol()) o.q = `${num($('p_n').value).toLocaleString('cs')} ${pVol()}`;
   if (pick.brand) o.name += ', ' + pick.brand;
   if (await addMeals([o], 'db', day)) {
     // Nález z velké databáze se uloží mezi vlastní potraviny, příště se najde hned a i bez internetu.

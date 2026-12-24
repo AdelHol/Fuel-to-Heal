@@ -234,7 +234,7 @@ async function ocrCanvas(blob) {
   return c;
 }
 // Angličtina lépe čte čísla, čeština popisky. Každá přečte list zvlášť a výsledky se spojí.
-async function ocr(blobs) {
+async function ocr(blobs, sheet = ibSheet, join = ibJoin, ok = (x) => x.w) {
   if (!window.Tesseract)
     await script('vendor/ocr/tesseract.min.js').catch(() => {
       throw { code: 'reader' };
@@ -261,24 +261,24 @@ async function ocr(blobs) {
       let t = '';
       for (let i = 0; i < pages.length; i++) {
         let best = await read(pages[i]);
-        // Fotka položená na bok nebo vzhůru nohama: zkusí se otočit, dokud se nenajde váha.
-        if (!out.length && !ibSheet(best).w)
+        // Fotka položená na bok nebo vzhůru nohama: zkusí se otočit, dokud se nenajde, co se hledá.
+        if (!out.length && !ok(sheet(best)))
           for (const deg of [90, 270, 180]) {
             const c = turned(pages[i], deg),
               x = await read(c);
-            if (!ibSheet(x).w) continue;
+            if (!ok(sheet(x))) continue;
             pages[i] = c;
             best = x;
             break;
           }
         t += best;
       }
-      out.push(ibSheet(t));
+      out.push(sheet(t));
     } finally {
       w.terminate();
     }
   }
-  return ibJoin(...out);
+  return join(...out);
 }
 function turned(src, deg) {
   const c = document.createElement('canvas'),
