@@ -53,6 +53,7 @@ function openVit(v, code) {
   $('v_unit').value = 'µg';
   $('v_err').textContent = $('v_msg').textContent = '';
   $('v_more').open = !!v;
+  vitHits();
   $('v_shotrow').hidden = !window.claude?.local;
   $('v_del').hidden = !v;
   $('vd').showModal();
@@ -62,6 +63,84 @@ $('v_nut').innerHTML = M.map(([k, l, u]) =>
     ? `<label>${l}<span class="pair"><input id="v_d" type="number" min="0" step="any" inputmode="decimal"><select id="v_unit" aria-label="Jednotka vitaminu D"><option>µg</option><option>IU</option></select></span></label>`
     : `<label>${l}, ${u}<input id="v_${k}" type="number" min="0" step="any" inputmode="decimal"></label>`,
 ).join('');
+// Doplňky, u kterých je složení jedné tablety (u prášku odměrky) dohledané na stránkách prodejců.
+// Evropská a australská verze se liší, proto jsou zvlášť. Před uložením je uživatelka porovná s etiketou.
+const VITDB = [
+  { name: 'Pillar Performance Ultra Omega, kapsle', other: 'omega-3 1500 mg (EPA 540 mg, DHA 360 mg)' },
+  { name: 'Pillar Performance Triple Magnesium, tablety (EU)', mg: 125 },
+  { name: 'Pillar Performance Triple Magnesium, tablety (Austrálie)', mg: 155 },
+  { name: 'Pillar Performance Triple Magnesium, prášek 5 g (Austrálie)', mg: 310 },
+  {
+    name: 'Pillar Performance Ultra B Active',
+    b12: 300,
+    other: 'B1 79 mg, B2 30 mg, B3 100 mg, B5 50 mg, B6 15 mg, folát 500 µg, biotin 100 µg',
+  },
+  { name: 'Pillar Performance Ultra Immune C, prášek 5 g', zn: 15, d: 25, other: 'vitamin C 1000 mg' },
+];
+let vHits = [];
+// Vlastní doplňky a známé výrobky se hledají při psaní, Open Food Facts až na klepnutí kvůli limitu dotazů.
+function vitHits(far = []) {
+  const q = $('v_name').value.trim(),
+    w = fold(q)
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean),
+    fits = (x) => w.every((t) => fold(x.name).includes(t)),
+    on = !vitEd && q.length > 1 && w.length > 0;
+  vHits = on
+    ? [...vits.filter(fits), ...VITDB.filter((x) => fits(x) && !vits.some((v) => v.name === x.name)), ...far]
+    : [];
+  $('v_hits').innerHTML = vHits
+    .slice(0, 12)
+    .map(
+      (x, i) =>
+        `<li><span data-vh="${i}">${own(x.name)}<small>${x.id || !far.includes(x) ? vitDose({ n: 1, ...x }) : 'Open Food Facts, složení doplníš'}</small></span><button type="button" data-vh="${i}" aria-label="Vybrat ${esc(x.name)}">+</button></li>`,
+    )
+    .join('');
+  $('v_far').hidden = !on || !window.claude?.local?.labels;
+}
+$('v_name').oninput = () => vitHits();
+$('v_far').onclick = async () => {
+  const q = $('v_name').value.trim(),
+    m = (t) => ($('v_msg').textContent = t);
+  $('v_far').disabled = true;
+  m('Hledám v Open Food Facts…');
+  const l = await claude.local.labels(q).catch(() => null);
+  $('v_far').disabled = false;
+  if (!$('vd').open || $('v_name').value.trim() !== q) return m('');
+  vitHits(l || []);
+  m(
+    l?.length
+      ? 'Vyber výrobek ze seznamu.'
+      : l
+        ? 'Nic jsem nenašla. Nech značku a název tak, jak je máš, a zadej počet tablet.'
+        : 'Databáze teď neodpověděla, zkus to za chvíli.',
+  );
+};
+$('v_hits').onclick = (ev) => {
+  const x = vHits[ev.target.closest('[data-vh]')?.dataset.vh];
+  if (!x) return;
+  // Co už má v seznamu, tomu stačí počet.
+  if (x.id) {
+    $('vd').close();
+    return askVit(x);
+  }
+  $('v_name').value = x.name;
+  if (x.code) vitCode = x.code;
+  const full = MK.some((k) => x[k]) || x.other;
+  if (full) {
+    for (const k of MK) $('v_' + k).value = x[k] || '';
+    $('v_unit').value = 'µg';
+    $('v_per').value = 1;
+    $('v_other').value = x.other || '';
+  }
+  // Složení zůstane vidět v řádku, formulář se sám nerozbalí, aby bylo hned po ruce uložení.
+  $('v_hits').innerHTML = full ? `<li><span><small>${vitDose({ n: 1, ...x })}</small></span></li>` : '';
+  $('v_far').hidden = true;
+  $('v_more').open = !full;
+  $('v_msg').textContent = full
+    ? 'Složení je ze stránek prodejce a platí pro jeden kus. Porovnej ho s etiketou a zadej počet tablet.'
+    : 'Zadej počet tablet. Složení můžeš opsat nebo vyfotit z etikety.';
+};
 const vitCount = (id) => Math.min(50, num($(id).value)) || 1;
 $('vf').onsubmit = async (ev) => {
   ev.preventDefault();
