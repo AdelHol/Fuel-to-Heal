@@ -42,6 +42,8 @@ const srv = http.createServer((q, r) => {
     const u = r.request().url();
     if (/geocoding/.test(u))
       return r.fulfill({ json: { results: [{ name: 'Brno', latitude: 49.2, longitude: 16.6, country_code: 'CZ' }] } });
+    if (/search\.openfoodfacts/.test(u))
+      return r.fulfill({ json: { hits: [{ product_name: 'omega forte', brands: ['Zkušební'], code: '85912345' }] } });
     if (/product/.test(u)) return r.fulfill({ json: { product: { product_name: 'Železo forte', brands: 'Značka' } } });
     return r.fulfill({ status: 503, body: '' });
   });
@@ -167,6 +169,24 @@ const srv = http.createServer((q, r) => {
     await shut('#vd');
     await text('#vits', /Zkušební hořčík2× · složení chybí/);
     await p.waitForFunction(() => vitDay(now())[0]?.n === 2);
+    // Hledání podle značky: známý výrobek i se složením, další z Open Food Facts jen názvem
+    await tap('#vitnew');
+    await p.fill('#v_name', 'pillar omega');
+    await text('#v_hits', /Ultra Omega.*EPA 540 mg/);
+    assert.equal(await p.locator('#v_hits li').count(), 1);
+    await tap('#v_far');
+    await text('#v_hits', /Zkušební omega forte/);
+    await tap('#v_hits li');
+    assert.match(await p.inputValue('#v_other'), /DHA 360 mg/);
+    await p.fill('#v_n', '3');
+    await tap('#vf .main');
+    await shut('#vd');
+    await text('#vits', /Ultra Omega, kapsle3× · omega-3/);
+    await tap('#vitnew');
+    await p.fill('#v_name', 'omega pillar');
+    await tap('#v_hits li');
+    await open('#vqd');
+    await tap('#vqd [data-x]');
     // Naskenovaný kód: poprvé se doplní název, složení se přečte z fotky, podruhé stačí počet tablet.
     await p.setInputFiles('#vitbar', path.join(__dirname, 'ean.png'));
     await open('#vd');

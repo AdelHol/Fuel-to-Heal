@@ -30,7 +30,7 @@ import {
   terminate,
   clearIndexedDbPersistence,
 } from 'firebase/firestore';
-import { find, label, product } from '../server/off.js';
+import { find, label, labels, product } from '../server/off.js';
 import { forecast } from '../server/weather.js';
 
 const cfg = window.FIREBASE,
@@ -75,20 +75,21 @@ const later = { code: 'later' },
   };
 // Open Food Facts dovolí 10 hledání za minutu. Prvních deset jde hned, další počká, až se místo uvolní.
 const sent = [];
-const spaced = async (q) => {
+const spaced = async (q, search = find) => {
   while (sent.length && sent[0] <= Date.now() - 61000) sent.shift();
   const free = sent.length < 10 ? 0 : sent[sent.length - 10] + 61000 - Date.now();
   sent.push(Date.now() + Math.max(0, free));
   if (free > 0) await new Promise((ok) => setTimeout(ok, free));
-  return find(q);
+  return search(q);
 };
 window.claude = {
   local: {
     phone: true,
     weather: forecast,
-    foods: spaced,
+    foods: (q) => spaced(q),
     food: product,
     label,
+    labels: (q) => spaced(q, labels),
   },
   use: async (n) => {
     if (n === 'mcp') return mcp;

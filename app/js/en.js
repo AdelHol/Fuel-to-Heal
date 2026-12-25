@@ -1,7 +1,18 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  'Třeba: pillar omega': 'E.g.: pillar omega',
+  'Hledat v Open Food Facts': 'Search Open Food Facts',
+  'Hledám v Open Food Facts…': 'Searching Open Food Facts\u2026',
+  'Open Food Facts, složení doplníš': 'Open Food Facts, you add the composition',
+  'Vyber výrobek ze seznamu.': 'Pick a product from the list.',
+  'Nic jsem nenašla. Nech značku a název tak, jak je máš, a zadej počet tablet.':
+    'Nothing found. Keep the brand and name as they are and enter the number of tablets.',
+  'Databáze teď neodpověděla, zkus to za chvíli.': 'The database did not answer, try again in a moment.',
+  'Složení je ze stránek prodejce a platí pro jeden kus. Porovnej ho s etiketou a zadej počet tablet.':
+    "The composition is from a seller's page and is for one piece. Compare it with the label and enter the number of tablets.",
+  'Zadej počet tablet. Složení můžeš opsat nebo vyfotit z etikety.':
+    'Enter the number of tablets. You can type in or photograph the composition from the label.',
   'Značka a název': 'Brand and name',
-  'Třeba: Walmark Hořčík': 'E.g.: Walmark Magnesium',
   'Kolik tablet denně': 'Tablets per day',
   'Složení, nepovinné': 'Composition, optional',
   'Bez složení se doplněk zapíše, ale do nutrientů se nezapočítá.':

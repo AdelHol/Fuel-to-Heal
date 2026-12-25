@@ -99,10 +99,10 @@ async function api(q, url) {
       throw Object.assign(new Error('input'), { status: 400 });
     return { text: await claude.ask(text, images.map(String)) };
   }
-  if (route === 'GET /api/foods') {
+  if (route === 'GET /api/foods' || route === 'GET /api/labels') {
     const text = (url.searchParams.get('q') || '').trim();
     if (text.length < 2 || text.length > 100) throw Object.assign(new Error('q'), { status: 400 });
-    return { foods: await off.find(text) };
+    return { foods: await (route.endsWith('labels') ? off.labels : off.find)(text) };
   }
   if (route === 'GET /api/food' || route === 'GET /api/label') {
     const code = url.searchParams.get('code') || '';

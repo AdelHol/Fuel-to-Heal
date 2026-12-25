@@ -56,10 +56,10 @@ async function find(q) {
   );
 }
 // Jen značka a název. U doplňků bývají živiny v databázi chybně nebo vůbec.
-async function label(code) {
-  const p = await load(code),
-    name = String(p?.product_name_cs || p?.product_name || '').trim(),
-    brand = String(p?.brands || '')
+const label = async (code) => titled(await load(code));
+function titled(p) {
+  const name = String(p?.product_name_cs || p?.product_name || '').trim(),
+    brand = String([].concat(p?.brands || '')[0])
       .split(',')[0]
       .replace(/^[a-z]{2}:/, '')
       .trim();
@@ -77,4 +77,15 @@ async function load(code) {
   if (!r.ok) throw new Error('off ' + r.status);
   return (await r.json()).product;
 }
-module.exports = { product, label, find };
+// Doplňky podle názvu: energie u nich většinou chybí, proto jen značka, název a kód.
+async function labels(q) {
+  const u = `${SEARCH}/search?` + new URLSearchParams({ q, langs: 'cs,en', page_size: 20, fields: FIELDS }),
+    r = await fetch(u, { headers, signal: AbortSignal.timeout(12000) });
+  if (!r.ok) throw new Error('off ' + r.status);
+  const seen = new Set();
+  return ((await r.json()).hits || [])
+    .map((p) => ({ name: titled(p)?.name, code: /^\d{8,14}$/.test(p.code) ? p.code : '' }))
+    .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name))
+    .slice(0, 8);
+}
+module.exports = { product, label, labels, find };
