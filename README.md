@@ -20,7 +20,7 @@ A food and training diary that shows how much energy and which nutrients are sti
 |---|---|
 | Today | What is eaten, what is missing, how to fill it, supplements |
 | Food | Search, barcode, own foods and saved meals |
-| Activity | Workouts from Garmin or by hand, plans, weather |
+| Activity | Workouts from Garmin or by hand, plans, food before, during and after, weather |
 | Body | Your data, pain, InBody, cycle and Garmin health data |
 | Calendar | Daily balance and planned check-ups |
 | Progress | Coverage over 14 days, 3 months and a year |

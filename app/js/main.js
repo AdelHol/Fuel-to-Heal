@@ -46,6 +46,7 @@ function draw() {
   drawHero();
   drawToday();
   drawTraining();
+  drawFuel();
   fillSet();
   drawBody();
   drawInbody();

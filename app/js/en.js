@@ -1,5 +1,16 @@
 // English texts. EN holds whole texts, EN_RULES patterns with variables. The key is the exact Czech text in the app.
 const EN = {
+  'Jídlo kolem tréninku': 'Food around workouts',
+  'Je to rozdělení denního cíle, nic se k němu nepřičítá.': "This splits the day's goal, nothing is added to it.",
+  'Z každé části vyber jednu možnost.': 'Pick one option from each part.',
+  'Množství jsou orientační, drž se toho, co ti sedí.': 'Amounts are a guide, stick to what agrees with you.',
+  'Tady stačí běžné jídlo během dne.': 'Normal meals during the day are enough here.',
+  'Hotovo, teď je na řadě jídlo po aktivitě.': 'Done, now it is time to eat after the activity.',
+  'Před, 1 až 3 hodiny předem': 'Before, 1 to 3 hours ahead',
+  Během: 'During',
+  'Po, do 2 hodin': 'After, within 2 hours',
+  'Přidej, co máš v plánu, a ukážu, kolik sníst před, během a po.':
+    'Add what you plan and see how much to eat before, during and after.',
   Motivace: 'Rewards',
   'Týden k závodům se počítá z tvého cíle. Nejdřív vyplň údaje.':
     'The week towards races is computed from your goal. Fill in your data first.',
@@ -694,6 +705,9 @@ const EN = {
 };
 // Order matters, more specific patterns come first.
 const EN_RULES = [
+  ['sacharidy {#} g, asi {#} g za hodinu', 'carbs {0} g, about {1} g an hour'],
+  ['sacharidy {#} g, bílkoviny {#} g', 'carbs {0} g, protein {1} g'],
+  ['sacharidy {#} g', 'carbs {0} g'],
   ['{}: celý cíl', '{0}: whole goal'],
   ['{}: aspoň bazál', '{0}: at least basal'],
   ['{}: nesplněno', '{0}: not met'],

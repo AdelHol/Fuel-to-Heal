@@ -1438,3 +1438,11 @@ li.chod button {
 #racel a {
   color: var(--teal);
 }
+
+/* Food around workouts */
+.phase {
+  margin-top: 14px;
+}
+.phase > div > span {
+  color: var(--soft);
+}

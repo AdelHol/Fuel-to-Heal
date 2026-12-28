@@ -281,6 +281,22 @@ const srv = http.createServer((q, r) => {
     await p.fill('#pmin', '45');
     await tap('#addplan');
     await p.waitForFunction(() => /Kolo, 45 min/.test(document.querySelector('#acts').textContent));
+    // Food around the workout: within the goal, logged with one tap and undone
+    await text('#fuellist', /Kolo, 45 min.*Před.*sacharidy 60 g.*Po, do 2 hodin.*sacharidy 60 g, bílkoviny 18 g/);
+    const goal = await p.evaluate(() => target(now()).kcal),
+      count = await p.evaluate(() => meals.length);
+    await tap('#fuellist [data-fuel]');
+    await p.waitForFunction((n) => meals.length === n + 3, count);
+    assert.equal(await p.evaluate(() => target(now()).kcal), goal);
+    await tap('#toast button');
+    await p.waitForFunction((n) => meals.length === n, count);
+    assert.deepEqual(
+      await p.evaluate(() => {
+        const f = (g, min) => fuelFor({ g, min });
+        return [f('run', 20), f('yoga', 60), f('run', 45).hour, f('run', 75).hour, f('ride', 180).hour];
+      }),
+      [null, null, 0, 30, 60],
+    );
     await p.fill('#city', 'Brno');
     await tap('#wxb');
     await p.waitForFunction(() => document.querySelector('#weather').textContent.trim());

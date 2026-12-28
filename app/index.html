@@ -47,6 +47,7 @@
  <div class="card"><h2>Aktivita a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px" data-g><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
   <p style="margin-top:16px" id="planask"><b>Co ještě plánuješ?</b> Započítá se hned, ať můžeš jíst dopředu.</p>
   <div class="form"><label>Aktivita<select id="ptype"></select></label><label>Minuty<input id="pmin" type="number" min="5" max="600" inputmode="numeric" placeholder="60"></label><button id="addplan">Přidat</button></div></div>
+ <div class="card" id="fuel" hidden><h2>Jídlo kolem tréninku</h2><p class="note">Je to rozdělení denního cíle, nic se k němu nepřičítá. Z každé části vyber jednu možnost. Množství jsou orientační, drž se toho, co ti sedí.</p><div id="fuellist"></div></div>
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
 </div></section>
 <section class="band" id="telo" hidden><div class="in">
@@ -143,6 +144,7 @@
 <script src="js/sets.js"></script>
 <script src="js/kt.js"></script>
 <script src="js/training.js"></script>
+<script src="js/fuel.js"></script>
 <script src="js/body.js"></script>
 <script src="js/inbody.js"></script>
 <script src="js/inread.js"></script>
