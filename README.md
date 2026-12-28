@@ -34,6 +34,8 @@ Denní přehled: co je snědeno, kolik energie a živin ještě chybí do celéh
 
 Na trase jsou dva cíle. První je bazální výdej, to je jen zastávka. Cíl dne je až na konci a zahrnuje i běžný pohyb a aktivitu.
 
+Když každý den od pondělí do neděle vyjde jídlo aspoň na bazál, odemkne se na Dnes do konce dalšího týdne prohlížení běžeckých závodů. Podmínku jde změnit na celý cíl dne. Bazál je jen nejnižší mez, cíl dne zůstává stejný.
+
 Zápisy fungují i bez signálu, odešlou se po připojení. Nová verze aplikace se načte sama.
 
 Aplikace nenahrazuje lékařku, lékaře ani nutriční terapii. Pokud máš od nich vlastní číslo, zadej ho v **Tělo > Ručně** jako základ od odborníka.
