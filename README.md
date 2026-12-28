@@ -101,7 +101,7 @@ Kopie je veřejná, stejně jako tento projekt. Vidět je v ní jen kód a výsl
 - `app/js/`: logika podle oblastí, soubory se načítají v pořadí z `index.html` a sdílejí proměnné
   - `core.js` pomocné funkce, stav a ukládání, `main.js` záložky, dny a nastavení, `sources.js` načtení databáze, `garmin.js` propojení s Garminem
   - `target.js` výpočet denního cíle, `foods.js` seznamy potravin
-  - `figures.js` avataři, pózy a stárnutí po alkoholu, `scenes.js` motivy hora, maraton a kolo, `hero.js` pohyb panáčka a simulace, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `trend.js` Vývoj, `lang.js` přepínač jazyka, `en.js` anglický slovník
+  - `figures.js` avataři, pózy a stárnutí po alkoholu, `scenes.js` motivy hora, maraton a kolo, `hero.js` pohyb panáčka a simulace, `today.js` Dnes, `log.js` Jídlo, `kt.js` Kalorické tabulky, `training.js` Trénink, `body.js` Tělo, `races.js` týden k závodům, `trend.js` Vývoj, `lang.js` přepínač jazyka, `en.js` anglický slovník
 - `app/foods.json`: výrobky prodávané v Česku s čárovými kódy
 - `app/basic.json`: 150 základních potravin
 - `DISH` v `app/js/foods.js`: běžná česká jídla z domácích receptů, hodnoty se počítají ze surovin v `basic.json` a jsou orientační

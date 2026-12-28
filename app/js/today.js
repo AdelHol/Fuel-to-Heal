@@ -45,6 +45,7 @@ function drawToday() {
     : '';
   const list = mealList(day, true) || '<li><span>Zatím nic zapsaného.</span></li>';
   drawVits();
+  drawWeek();
   for (const id of ['meals', 'logged']) $(id).innerHTML = list;
   drawRecent();
   const score = (x) =>

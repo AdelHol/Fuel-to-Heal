@@ -1,5 +1,21 @@
 // Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
 const EN = {
+  'Týden k závodům': 'A week towards races',
+  'Kalendáře běžeckých závodů': 'Running race calendars',
+  'Všechny běhy v Česku': 'All runs in Czechia',
+  'Trailové běhy': 'Trail runs',
+  'Uložit závod': 'Save a race',
+  Závod: 'Race',
+  'Odkaz, nepovinný': 'Link, optional',
+  Podmínka: 'Condition',
+  'Každý den v týdnu aspoň': 'Every day of the week at least',
+  'Celý cíl dne': 'The whole goal of the day',
+  'Některý den nevyšel. Jestli jídlo jen chybí v zápisu, doplň ho. Jinak začíná nový týden v pondělí.':
+    'One of the days fell short. If food is only missing from the log, add it. Otherwise a new week starts on Monday.',
+  'Když každý den pokryješ celý cíl, odemknou se závody.': 'Cover the whole goal every day and races unlock.',
+  'Prohlížení je odměna, ne zelená na start. Kdy závodit, rozhodni s lékařem nebo fyzioterapeutem.':
+    'Browsing is a reward, not a green light to start. Decide when to race with a doctor or physiotherapist.',
+  'už proběhl': 'already over',
   'Třeba: pillar omega': 'E.g.: pillar omega',
   'Hledat v Open Food Facts': 'Search Open Food Facts',
   'Hledám v Open Food Facts…': 'Searching Open Food Facts\u2026',
@@ -675,6 +691,22 @@ const EN = {
 };
 // Pořadí rozhoduje, konkrétnější vzory jsou výš.
 const EN_RULES = [
+  ['{}: celý cíl', '{0}: whole goal'],
+  ['{}: aspoň bazál', '{0}: at least basal'],
+  ['{}: nesplněno', '{0}: not met'],
+  ['{}: ještě přijde', '{0}: still to come'],
+  ['Závody jsou odemčené do {}.', 'Races are unlocked until {0}.'],
+  ['Tenhle týden zatím {#} ze 7 dní.', 'This week {0} of 7 days so far.'],
+  ['Tenhle týden {#} ze 7 dní.', 'This week {0} of 7 days.'],
+  [
+    'Když každý den sníš aspoň bazál {#} kcal, odemknou se závody.',
+    'Eat at least your basal {0} kcal every day and races unlock.',
+  ],
+  ['Celý cíl pokrytý {#}×.', 'Whole goal covered {0}×.'],
+  [
+    'Bazál je jen nejnižší mez, k zotavení potřebuješ celý cíl, dnes {#} kcal.',
+    'Basal is only the lowest limit, recovery needs the whole goal, today {0} kcal.',
+  ],
   ['Poslední data jsou z {}.', 'The latest data are from {0}.'],
   ['Mezi {} a {} chybí zápis.', 'There is no record between {0} and {1}.'],
   ['Garmin tam má jen nepotvrzený odhad začátku {}.', 'Garmin only has an unconfirmed estimated start there, {0}.'],

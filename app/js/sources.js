@@ -116,6 +116,10 @@ function splitHand() {
     hc = !!(s.exists && s.data().hc);
     draw();
   }, bad);
+  db.doc(col('settings') + '/races').onSnapshot((s) => {
+    races = s.exists ? { ...s.data() } : {};
+    draw();
+  }, bad);
   db.doc(col('settings') + '/look').onSnapshot((s) => {
     look = s.exists ? { ...s.data() } : {};
     if (look.theme || look.mode) setTheme(look.theme, look.mode);

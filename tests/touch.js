@@ -98,6 +98,44 @@ const srv = http.createServer((q, r) => {
     await tap('#painf button');
     await p.waitForFunction(() => pains.length === 1);
 
+    // Týden k závodům: zamčené, po splněném minulém týdnu odemčené, přísnější mez a alkohol je zase zamknou
+    await tab('dnes');
+    await text('#wksay', /Tenhle týden 0 ze 7 dní/);
+    assert.equal(await p.locator('#races').isVisible(), false);
+    const fill = (kcal, name = 'Zkušební jídlo') =>
+      p.evaluate(
+        async ([kcal, name]) => {
+          for (const k of weekOf(shift(now(), -7)))
+            await put('meals', 'tyden' + k, { date: k, time: '12:00', meal: 'oběd', name, kcal, c: 0, p: 0, f: 0 });
+        },
+        [kcal, name],
+      );
+    const rmr = await p.evaluate(() => target(now()).rmr);
+    await fill(Math.round(rmr * 0.9));
+    await p.waitForFunction(() => meals.length === 7 && meals.every((m) => m.kcal > 0));
+    assert.equal(await p.evaluate(() => racesUntil()), '');
+    await fill(Math.round(rmr) + 5);
+    await p.waitForSelector('#races', { state: 'visible' });
+    assert.equal(await p.evaluate(() => racesUntil() === weekOf(now())[6]), true);
+    await tap('#raceadd summary');
+    await p.fill('#r_name', 'Zkušební běh');
+    await p.fill('#r_date', await p.evaluate(() => shift(now(), 30)));
+    await p.fill('#r_url', 'https://example.com/beh');
+    await tap('#racef .main');
+    await text('#racel', /Zkušební běh.*za 30 dní/);
+    if (process.env.SHOT) await p.locator('#week').screenshot({ path: process.env.SHOT });
+    await tap('#racel [data-race]');
+    await p.waitForFunction(() => !document.querySelector('#racel li'));
+    await tap('#week > details summary');
+    await p.selectOption('#wkgoal', 'full');
+    await p.waitForSelector('#races', { state: 'hidden' });
+    await p.selectOption('#wkgoal', 'min');
+    await p.waitForSelector('#races', { state: 'visible' });
+    await fill(Math.round(rmr) + 5, 'vodka');
+    await p.waitForSelector('#races', { state: 'hidden' });
+    await p.evaluate(() => Promise.all(meals.map((m) => del('meals', m.id))));
+    await p.waitForFunction(() => meals.length === 0);
+
     // Jídlo: hledání, porce, úprava, smazání a vrácení
     await tab('jidlo');
     await p.fill('#q', 'rohlík');

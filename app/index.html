@@ -17,6 +17,10 @@
  <div id="first" class="card" hidden><p style="font-size:19px">Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.</p><button class="main" id="firstset">Vyplnit údaje</button></div>
  <div class="card" id="due" hidden><p></p><button data-t="kalendar">Otevřít kalendář</button></div>
  <div class="card" id="dash"><div class="seg" role="tablist"><button role="tab" data-n="0" aria-selected="true">Hlavní živiny</button><button role="tab" data-n="1" aria-selected="false">Ostatní nutrienty</button></div><div id="nuts"></div><div id="vitbox" hidden><h2 class="next">Vitaminy a doplňky</h2><p class="note">Přidej, co užíváš, a každý den odškrtni, co už máš. Klepnutím na název změníš počet tablet pro ten den. Započítá se k nutrientům nahoře, energii nemění.</p><ul id="vits"></ul><p id="vitwarn" role="status"></p><div class="row"><button class="main" id="vitnew">+ Přidat doplněk</button><label class="btn">Naskenovat kód<input id="vitbar" type="file" accept="image/*" class="fi" capture="environment"></label><button id="vitall" hidden>Vzít všechno</button></div></div></div>
+ <div class="card" id="week" style="margin-top:20px" hidden><h2>Týden k závodům</h2><ol id="wk"></ol><p id="wksay" role="status"></p><p class="note" id="wknote"></p>
+  <div id="races" hidden><ul id="racel"></ul><h3>Kalendáře běžeckých závodů</h3><ul id="racew"><li><a href="https://www.hdsports.org/running/behani-ceske-republice-vsechny-zavody-bezecky-kalendar" target="_blank" rel="noopener noreferrer">Všechny běhy v Česku</a></li><li><a href="https://gotrail.run/trailove-behy/cesko" target="_blank" rel="noopener noreferrer">Trailové běhy</a></li></ul>
+  <details id="raceadd"><summary>Uložit závod</summary><form id="racef" class="form"><label>Závod<input id="r_name" required maxlength="80"></label><label>Kdy<input id="r_date" type="date" required></label><label>Odkaz, nepovinný<input id="r_url" type="url" maxlength="300" placeholder="https://"></label><button class="main">Uložit</button></form></details></div>
+  <details><summary>Podmínka</summary><label>Každý den v týdnu aspoň<select id="wkgoal"><option value="min">Bazál</option><option value="full">Celý cíl dne</option></select></label></details></div>
  <div class="two" style="margin-top:20px"><div class="card"><h2>Snědeno</h2><ul id="meals"></ul><div class="row"><button class="main" data-t="jidlo">Zapsat jídlo</button></div></div>
  <div class="card"><h2>Čím to doplnit</h2><ul id="tips"></ul><div class="row" data-ai><button id="ask">Navrhnout jídlo na míru</button></div><p id="advice" translate="no" style="white-space:pre-wrap;margin-top:12px"></p></div></div>
  <div class="card" style="margin-top:20px"><h2>Z čeho se cíl skládá</h2><table id="calc"></table></div>
@@ -130,6 +134,7 @@
 <script src="js/hero.js"></script>
 <script src="js/today.js"></script>
 <script src="js/supps.js"></script>
+<script src="js/races.js"></script>
 <script src="js/log.js"></script>
 <script src="js/online.js"></script>
 <script src="js/sets.js"></script>
