@@ -1,13 +1,13 @@
-// Přepínač češtiny a angličtiny. Aplikace píše česky, anglický text se doplní až na stránce podle slovníku v en.js.
+// Czech / English switch. The app writes Czech, English is filled in on the page from the dictionary in en.js.
 let lang = 'cs';
 try {
   if (localStorage.getItem('lang') === 'en') lang = 'en';
 } catch (e) {}
 const loc = () => (lang === 'en' ? 'en-GB' : 'cs-CZ'),
-  // Jazyk, ve kterém má odpovídat Claude.
+  // Language Claude should answer in.
   inLang = () => (lang === 'en' ? 'anglicky' : 'česky');
 const CZECH = /[ěščřžýáíéúůťďňó]/i;
-// Ve vzoru je {#} číslo a {} libovolný text, překlad se na ně odkazuje pořadím {0}, {1}.
+// In patterns {#} is a number and {} any text, the translation refers to them as {0}, {1}.
 const RULES = EN_RULES.map(([cs, en]) => [
   new RegExp(
     '^' +
@@ -34,7 +34,7 @@ function lookup(s) {
   }
   return null;
 }
-// Složený text přeloží po větách a pak po částech oddělených čárkou, vždy od nejdelší známé části.
+// Translates compound text by sentences, then by comma-separated parts, longest known part first.
 function pieces(s, cut, glue) {
   const p = s.split(cut);
   if (p.length < 2) return null;
@@ -51,14 +51,14 @@ function pieces(s, cut, glue) {
   }
   return hit || glue === ' ' ? out.join(glue) : null;
 }
-// Totéž bez interpunkce na začátku nebo na konci. Pořadová číslice v angličtině tečku nemá.
+// Same without leading or trailing punctuation. English ordinals have no dot.
 const dot = (t) => {
   if (/^\d{1,2}\.$/.test(t)) return t.slice(0, -1);
   const [, a, core, z] = t.match(/^([, ]*)(.*?)([.,: ]*)$/),
     v = (a || z) && core ? lookup(core) : null;
   return v == null ? null : a + v + z;
 };
-// Číslo a jednotka zůstanou na jednom řádku.
+// Keep a number and its unit on one line.
 const glue = (t) =>
   t.replace(/(\d) (?=(g|kg|mg|µg|kcal|km|min|h)\b)/g, '$1\u00a0').replace(/\b([CPF]) (?=\d)/g, '$1\u00a0');
 function english(s) {
@@ -78,15 +78,15 @@ function english(s) {
   known.set(s, out);
   return out;
 }
-// Pro místa s textem od Clauda, která se samo nepřekládají.
+// For places with text from Claude, which are not translated automatically.
 const tell = (s) => (lang === 'en' ? english(s) : s);
-// Názvy, které napsala uživatelka, se nepřekládají, jen ty ze seznamu základních potravin.
+// Names typed by the user are not translated, only those from the basic food list.
 const shownName = (s) => (lang === 'en' && Object.hasOwn(EN_FOOD, s) ? EN_FOOD[s] : s),
   own = (s) => `<bdi translate="no">${esc(s)}</bdi>`,
   named = (s) => (Object.hasOwn(EN_FOOD, s) ? esc(s) : own(s));
 const ATTRS = ['placeholder', 'aria-label', 'title'],
   was = new WeakMap();
-// Přeloží jeden text a zapamatuje si český originál pro přepnutí zpátky.
+// Translates one text and remembers the Czech original for switching back.
 function turn(node, name, get, set) {
   const all = was.get(node) || {},
     now = get();

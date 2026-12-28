@@ -1,4 +1,4 @@
-// Kalendář: naplánovaná kontrolní měření, InBody, tréninky a menstruace po dnech.
+// Calendar: planned check-ups, InBody, workouts and periods by day.
 const CK = {
   inbody: 'InBody',
   blood: 'Krevní odběr',
@@ -17,23 +17,23 @@ const options = (o) =>
     .join('');
 $('ck_t').innerHTML = options(CK);
 $('ck_r').innerHTML = options(REP);
-// Stejný den o n měsíců dál, v kratším měsíci jeho poslední den.
+// Same day n months later, or the last day of a shorter month.
 const addMonths = (k, n) => {
   const [y, m, d] = k.split('-').map(Number),
     last = new Date(y, m + n, 0).getDate();
   return key(new Date(y, m - 1 + n, Math.min(d, last)));
 };
 const signed = (v) => (Math.round(v) > 0 ? '+' : Math.round(v) < 0 ? '−' : '') + nf(Math.abs(v));
-// Naplánovaný trénink, který se ještě počítá do celkových kalorií.
+// Planned workout that still counts towards total calories.
 const openPlans = (k) => (k < now() ? [] : train(k).pl.filter((p) => !p.hit));
 const planText = (p) => `${T[p.g][0]} ${p.min} min, v plánu, asi ${nf(p.use)} kcal`;
 const okBal = (b) => b.bal > -50;
-// Dnešek ještě neskončil, záporné číslo proto není varování.
+// Today isn't over yet, so a negative number is not a warning.
 const balCls = (b, k) => (b.bal == null ? '' : okBal(b) && !onlyAlcohol(k) ? 'yes' : k === now() ? 'wait' : 'low');
 const actText = (a) =>
   `${T[a.g][0]} ${a.min} min` +
   (a.hand ? ', zapsáno ručně' : intensity(a) ? `, ${intensity(a)} intenzita (tep ${a.hr})` : ', intenzita neznámá');
-// Tabulka jednoho dne. Den bez zapsaného jídla nemá bilanci, aby nevypadal jako velký schodek.
+// One day's table. A day without food has no balance, so it doesn't look like a large deficit.
 function balTable(k) {
   if (k > now()) return '';
   const b = balance(k),
@@ -78,7 +78,7 @@ function drawBalances(len) {
       )
       .join('') || '<li><span>V tomto měsíci zatím nic není.</span></li>';
 }
-// Na telefonu je vidět jen posledních sedm dní, zbytek se rozbalí.
+// Phones show the last seven days, the rest expands.
 $('balall').onclick = () => $('ballist').classList.add('all');
 const ckName = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + c.note : ''),
   ckHtml = (c) => (CK[c.type] || CK.other) + (c.note ? ': ' + own(c.note) : '');

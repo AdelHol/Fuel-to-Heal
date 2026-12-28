@@ -1,4 +1,4 @@
-// InBody bez Claude: CSV a text z PDF se čtou rovnou, fotku a sken přečte rozpoznávání písma v zařízení.
+// InBody without Claude: CSV and PDF text are read directly, photos and scans by OCR on the device.
 const IBHEAD = {
   w: /^(hmotnost|vaha|weight|telesna hmotnost)$/,
   smm: /kosterni\w* sval|skeletal muscle mass|^smm$/,
@@ -21,7 +21,7 @@ function ibDate(s) {
     d = v && v.map((x) => x.padStart(2, '0')).join('-');
   return d && isD(d) && d <= now() ? d : null;
 }
-// CSV z aplikace InBody: v prvním řádku názvy, na dalších jednotlivá měření. Bere se nejnovější.
+// CSV from the InBody app: names in the first row, then measurements. The newest is used.
 function ibCsv(text) {
   if (!text.trim()) return null;
   const lines = text
@@ -56,12 +56,12 @@ function ibCsv(text) {
     .filter((r) => r.w);
   return rows.sort((a, b) => ((a.date || '') < (b.date || '') ? 1 : -1))[0] || null;
 }
-// List InBody jako řádky textu. Co si neodpovídá, zůstane prázdné.
+// InBody sheet as text lines. Whatever doesn't add up stays empty.
 function ibSheet(text) {
   const L = text.split('\n').map((l) => fold(l).replace(/[|_]/g, ' ')),
     lim = Object.fromEntries(IBALL.map(([k, , , a, b]) => [k, [a, b]])),
     inside = (k, v) => v >= lim[k][0] && v <= lim[k][1],
-    // Desetinná čísla na řádku za popiskem, bez normálního rozmezí v závorce na konci.
+    // Decimals on the line after the label, without the normal range in brackets at the end.
     dec = (l) =>
       [...l.replace(/\([^)]*[~\-–][^)]*\)?/g, ' ').matchAll(/\d{1,3}[.,]\d{1,2}(?!\d)/g)].map((m) => ibNum(m[0])),
     most = (a) => {
@@ -82,7 +82,7 @@ function ibSheet(text) {
   const wl = L.filter(
     (l) => /hmotnost|weight/.test(l) && !/cilov|kontrol|kostern|target|control|index|bmi|hodnocen/.test(l),
   );
-  // Řádek se součtem složení těla má za váhou normální rozmezí, je nejspolehlivější.
+  // The body composition summary line has the normal range after the weight and is the most reliable.
   x.w =
     row('w', /(^|souce\w* .*)(hmotnost|weight)\b.*\(.*[~\-–]/) ?? most(wl.flatMap(dec).filter((v) => inside('w', v)));
   x.water = row('water', /telesna ?voda|body water/);
@@ -91,7 +91,7 @@ function ibSheet(text) {
   x.fat = row('fat', /telesneho tuku.*\(.*[~\-–]|body fat mass/);
   x.ffm = row('ffm', /beztukov|tukuprost|fat ?free mass/);
   if (x.w && x.fat >= x.w) x.fat = null;
-  // Ztracená desetinná čárka (93 místo 9,3) se doplní, jen když pak součet složek sedí na váhu.
+  // A lost decimal point (93 for 9.3) is restored only if the parts then add up to the weight.
   const parts = ['water', 'prot', 'min', 'fat'],
     LABEL = {
       water: /telesna ?voda|body water/,
@@ -125,14 +125,15 @@ function ibSheet(text) {
     L.flatMap((l, i) => (re.test(l) ? [i - 1, i, i + 1] : []))
       .filter((i, n, a) => L[i] != null && a.indexOf(i) === n)
       .flatMap((i) => dec(L[i]));
-  // Svaly stojí v grafu vedle stupnice. Bere se hodnota, která odpovídá celkové vodě a není to váha ani tuk.
+  // Muscle mass sits in a chart next to the scale. Take the value that fits total water and is neither weight nor
+  // fat.
   const lean = x.w && x.fat ? x.w - x.fat : 0;
   x.smm = most(
     near(/kostern|skeletal|\bsmm\b/).filter(
       (v) => inside('smm', v) && v !== x.w && v !== x.fat && (!lean || (v > lean * 0.45 && v < lean * 0.65)),
     ),
   );
-  // Procento tuku se ověří podílem tuku a váhy, jinak by se mohla opsat čárka ze stupnice.
+  // Body fat % is checked against fat / weight, or a tick of the scale could be copied.
   const want = x.w && x.fat ? (x.fat / x.w) * 100 : 0;
   x.bf = want ? (L.flatMap(dec).find((v) => Math.abs(v - want) <= 0.25 && inside('bf', v)) ?? null) : null;
   const int = (re, k) => {
@@ -143,7 +144,7 @@ function ibSheet(text) {
     }
     return null;
   };
-  // Čísla v závorce jsou normální rozmezí. Když je známá beztuková hmota, musí jí výdej odpovídat.
+  // Numbers in brackets are the normal range. If fat-free mass is known, the metabolic rate must fit it.
   for (const l of L) {
     const m = l.match(/(?:bazaln|basal)[^\d(]*(\d)[ ,.]?(\d{3})\b|(?:bazaln|basal)[^\d(]*(\d{3})\b/),
       v = m && +(m[3] || m[1] + m[2]);
@@ -160,7 +161,7 @@ function ibSheet(text) {
   x.date = L.map(ibDate).find(Boolean) || null;
   return x;
 }
-// Text z PDF po řádcích podle polohy na stránce.
+// PDF text in lines by position on the page.
 async function pdfText(f) {
   await pdfLib();
   const d = await pdfjsLib.getDocument({ data: await f.arrayBuffer(), isEvalSupported: false }).promise,
@@ -180,12 +181,12 @@ async function pdfText(f) {
   d.destroy();
   return rows.join('\n');
 }
-// Zmenší fotku na rozměr, který rozpoznávání zvládne i v telefonu.
+// Shrinks the photo to a size a phone can process.
 async function ocrCanvas(blob) {
   const img = await createImageBitmap(blob).catch(() => {
       throw { code: 'image' };
     }),
-    // Malý obrázek, třeba poslaný přes chat, se zvětší, jinak se čísla nepřečtou.
+    // Small images, e.g. sent through chat, are enlarged, or the numbers would be unreadable.
     long = Math.max(img.width, img.height),
     k = long < 1500 ? 2100 / long : Math.min(1, 2400 / long),
     make = (w, h, src) => {
@@ -201,7 +202,7 @@ async function ocrCanvas(blob) {
     },
     [c, g] = make(img.width * k, img.height * k, img);
   img.close();
-  // Stín na fotce se srovná podle nejsvětlejšího místa v okolí.
+  // Evens out shadows by the brightest spot nearby.
   const S = 24,
     W = c.width,
     H = c.height,
@@ -233,7 +234,7 @@ async function ocrCanvas(blob) {
   g.putImageData(d, 0, 0);
   return c;
 }
-// Angličtina lépe čte čísla, čeština popisky. Každá přečte list zvlášť a výsledky se spojí.
+// English reads numbers better, Czech reads labels. Both read the sheet and the results are merged.
 async function ocr(blobs, sheet = ibSheet, join = ibJoin, ok = (x) => x.w) {
   if (!window.Tesseract)
     await script('vendor/ocr/tesseract.min.js').catch(() => {
@@ -244,7 +245,7 @@ async function ocr(blobs, sheet = ibSheet, join = ibJoin, ok = (x) => x.w) {
   for (const b of blobs) pages.push(await ocrCanvas(b));
   const out = [];
   for (const lang of ['eng', 'ces']) {
-    // Když se čtečka nestáhne, knihovna by čekala navždy.
+    // If the OCR files don't download, the library would wait forever.
     const w = await Promise.race([
       Tesseract.createWorker(lang, 1, {
         workerPath: dir + '/worker.min.js',
@@ -261,7 +262,7 @@ async function ocr(blobs, sheet = ibSheet, join = ibJoin, ok = (x) => x.w) {
       let t = '';
       for (let i = 0; i < pages.length; i++) {
         let best = await read(pages[i]);
-        // Fotka položená na bok nebo vzhůru nohama: zkusí se otočit, dokud se nenajde, co se hledá.
+        // Sideways or upside-down photo: rotate until the expected text is found.
         if (!out.length && !ok(sheet(best)))
           for (const deg of [90, 270, 180]) {
             const c = turned(pages[i], deg),
@@ -291,14 +292,14 @@ function turned(src, deg) {
   g.drawImage(src, -src.width / 2, -src.height / 2);
   return c;
 }
-// Kde se dvě čtení neshodnou, zůstane pole prázdné.
+// Where the two readings disagree, the field stays empty.
 function ibJoin(a, b) {
   const x = { odd: a.odd || b.odd };
   for (const k of [...IBALL.map(([k]) => k), 'h', 'a', 's', 'date'])
     x[k] = a[k] == null || a[k] === b[k] ? (b[k] ?? null) : b[k] == null ? a[k] : null;
   return x;
 }
-// Druh souboru podle jeho začátku, protože název ani typ z telefonu nemusí sedět.
+// File type from its first bytes, the name and type from a phone may be wrong.
 async function ibKind(f) {
   const b = new Uint8Array(await f.slice(0, 16).arrayBuffer()),
     t = String.fromCharCode(...b);
@@ -322,7 +323,7 @@ async function ibLocal(fs) {
       text += t + '\n';
     } else if (kind === 'pdf') {
       const t = await pdfText(f);
-      // Naskenované PDF text nemá, přečte se jako obrázek.
+      // A scanned PDF has no text and is read as an image.
       if (ibSheet(t).w) text += t + '\n';
       else images.push(...(await pdfPages(f)));
     } else images.push(f);

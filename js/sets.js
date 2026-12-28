@@ -1,4 +1,4 @@
-// Uložená jídla: víc potravin s gramy pod jedním názvem, zapíšou se jedním klepnutím.
+// Saved meals: several foods with grams under one name, logged with one tap.
 let sets = [],
   setItems = [];
 const setKcal = (s) => s.items.reduce((a, x) => a + num(x.kcal), 0),

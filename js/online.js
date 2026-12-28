@@ -1,5 +1,5 @@
-// Hledání mimo vlastní seznam: databáze USDA, na vlastním serveru živě Open Food Facts, na claude.ai web přes Clauda.
-// Běžné americké míry česky, zvláštní popisy zůstanou anglicky.
+// Search beyond own lists: USDA, live Open Food Facts on the local server, the web through Claude on claude.ai.
+// Common US measures are in Czech, unusual descriptions stay in English.
 const MEASURE = {
   ...{ cup: 'hrnek', tbsp: 'lžíce', tablespoon: 'lžíce', tsp: 'lžička', teaspoon: 'lžička', slice: 'plátek' },
   ...{ piece: 'kus', serving: 'porce', fillet: 'filet', package: 'balení', can: 'konzerva', bar: 'kus' },
@@ -32,7 +32,8 @@ const host = (u) => {
     return '';
   }
 };
-// Hodnoty z webu projdou stejnou kontrolou jako opis obalu. Alkohol má energie víc, než vychází ze živin, míň mít nesmí.
+// Web values pass the same check as a copied label. Alcohol has more energy than its nutrients give, less is not
+// allowed.
 function fromWeb(x) {
   const v = { name: String(x?.name || '').slice(0, 120), src: host(x?.url), web: true };
   for (const k of ef) v[k] = nn(x?.[k]);
@@ -55,7 +56,7 @@ async function findMore() {
   if (raw.length < 2 || $('more').disabled) return;
   $('more').disabled = true;
   say('Hledám ve velkých databázích…');
-  // Pomalejší zdroj nebo jeho výpadek nezahodí výsledky z druhého.
+  // A slow or failed source doesn't discard results from the other.
   let bad = null;
   const [far, near] = await Promise.all([
     wider(raw).catch((e) => ((bad = e || {}), [])),
@@ -88,7 +89,7 @@ $('more').onclick = findMore;
 $('q').onkeydown = (ev) => {
   if (ev.key === 'Enter' && !$('more').hidden) findMore();
 };
-// Naposledy a často jedená jídla, hodnoty na 100 g se spočítají ze zapsané porce.
+// Recent and frequent foods, values per 100 g are computed from the logged portion.
 function recent(n = 8) {
   const by = new Map();
   for (const m of meals) {
@@ -108,7 +109,7 @@ function recent(n = 8) {
       return x;
     });
 }
-// Než je z čeho vybírat, nabídnou se běžné potraviny.
+// Offer common foods until there is a history.
 const POPULAR = [
   ...['Káva černá', 'Rohlík, bílé pečivo', 'Vejce vařené', 'Banán', 'Ovesné vločky', 'Bílý jogurt'],
   ...['Kuřecí prsa, pečená', 'Rýže bílá, vařená', 'Jahody', 'Chléb žitný'],

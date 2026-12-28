@@ -1,5 +1,5 @@
-// Porce základních potravin: první se předvyplní, čísla jsou gramy. Hmotnosti vycházejí z domácích měr USDA SR28,
-// hrnek je 250 ml. Kde USDA míru nemá (porce masa, kelímek, talíř), je to běžná česká porce.
+// Portions of basic foods: the first is the default, numbers are grams. Weights follow USDA SR28 household measures,
+// a mug is 250 ml. Where USDA has none (meat, cup, plate), a common Czech portion is used.
 const PORTIONS = Object.fromEntries(
   `
 Ovesné vločky|porce 50|lžíce 6|hrnek 85
@@ -405,7 +405,7 @@ Svařák|sklenice 200|velká sklenice 300
     .map((l) => l.split('|'))
     .map(([name, ...a]) => [name, a.map((t) => [t.slice(0, t.lastIndexOf(' ')), +t.slice(t.lastIndexOf(' ') + 1)])]),
 );
-// Výrobky z obchodu bez vlastní porce: obvyklá míra podle druhu, hledá se v názvu bez diakritiky.
+// Shop products without a portion: usual measure by type, matched in the name without diacritics.
 const KINDS = [
   [/obalovan|smazen|breaded/, 'porce', 100],
   [/^(?!.*pomazan).*(slanin|bacon)/, 'plátek', 10],
@@ -466,7 +466,7 @@ const KINDS = [
   [/mouka|flour|\bcukr\b|kakao|cocoa/, 'lžíce', 10],
   [/salat|salad|zeli|zelenin|vegetable|kukuric|hrasek/, 'porce', 100],
 ];
-// Možnosti velikosti porce, první se předvyplní. Sto gramů a přesné gramy jdou zvolit vždycky.
+// Portion size options, the first is the default. 100 g and exact grams are always available.
 function portions(x) {
   const out = [],
     add = (u, g) => g > 0 && !out.some((o) => o[0] === u || (o[1] === g && u)) && out.push([u, g]);
@@ -477,15 +477,15 @@ function portions(x) {
     const [all, one] = x.pack || [],
       kind = KINDS.find(([re]) => re.test(x.k || fold(x.name)));
     if (one) add('kus', one);
-    // Zápis „porce“ bývá i celé balení, proto má u velkého čísla přednost obvyklá míra.
+    // A "portion" entry is often the whole pack, so for large numbers the usual measure wins.
     if (kind && x.s > kind[2] * 2.5 && !(all && kind[2] > all)) add(kind[1], kind[2]);
     if (x.s && x.s !== 100) add('porce', x.s);
-    // Malé balení se jí celé, u většího se nabídne obvyklá míra a balení zůstane jako další volba.
+    // Small packs are eaten whole; larger ones offer the usual measure first and the pack as an option.
     if (all && all <= 60) add('balení', all);
     if (kind && !(all && kind[2] > all)) add(kind[1], kind[2]);
     if (all) add('balení', all);
   }
-  // Velké balení nebo porce nad 700 kcal bývá celý výrobek, proto se samy nepředvyplní.
+  // A large pack or a portion over 700 kcal is usually the whole product, so it is never the default.
   const huge = ([u, g]) =>
     u !== 'naposledy' &&
     ((u === 'balení' && g > 200) || (u === 'porce' && g >= 300 && g === x.pack?.[0]) || (num(x.kcal) * g) / 100 > 700);
@@ -526,5 +526,5 @@ for (const [id, none] of [
     Object.entries(CHOD)
       .map(([k, l]) => `<option value="${k}">${l}</option>`)
       .join('');
-// Čas jídla v daném dni jako číslo, sekundy drží pořadí zápisu.
+// Meal time within the day as a number, seconds keep the order of entry.
 const atTime = (d, h) => new Date(`${d}T${h || '12:00'}`).getTime() + (Date.now() % 6e4);

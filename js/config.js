@@ -1,4 +1,4 @@
-// Nastavení projektu ve Firebase. Není tajné, data chrání přihlášení a firestore.rules.
+// Firebase project settings. Not secret, data are protected by sign-in and firestore.rules.
 window.FIREBASE = {
   apiKey: 'AIzaSyA7qkjttU0-HGVwNm3HuyPe3HRU4atQ0KM',
   authDomain: 'fuel-to-heal.firebaseapp.com',

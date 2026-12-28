@@ -1,4 +1,4 @@
-// Garmin přes konektor Running Workout: čtení, stav propojení a poslední uložená data.
+// Garmin through the Running Workout connector: reading, connection state and last saved data.
 const txt = (r) =>
   typeof r?.payload === 'string' ? r.payload : (r?.content || []).map((c) => c.text || '').join('\n');
 function pActs(s) {
@@ -56,7 +56,8 @@ const GARMIN_ERR = {
 };
 let garminBody = null,
   gCode = '';
-// V telefonu data přicházejí samy, GitHub ale plánované běhy často zpozdí nebo vynechá. Když se zastaví, musí to být vidět, výdej by vyšel nízko.
+// On the phone data arrive by themselves, but GitHub often delays or skips scheduled runs. A stall must be visible,
+// or expenditure would look too low.
 function phoneGarmin(when) {
   const gone = garminMissing.length ? ` Garmin neposlal: ${garminMissing.join(', ')}.` : '';
   if (gCode === 'key_invalid')
@@ -92,7 +93,7 @@ function garminFail(code) {
   garminErr = GARMIN_ERR[code] || 'Garmin se nepodařilo načíst, zkus to znovu.';
   drawGarmin();
 }
-// Garmin posílá posledních 30 dní, starší dny pro kalendář zůstávají z uložených dat, nejvýš rok.
+// Garmin sends the last 30 days. Older days stay from saved data, up to a year.
 const older = (l) => l.filter((a) => a.date < shift(now(), -30) && a.date > shift(now(), -366));
 const trimWell = (w) => Object.fromEntries(Object.entries(w).filter(([k]) => k > shift(now(), -366)));
 function garminOk(kind, result) {
@@ -106,7 +107,7 @@ function garminOk(kind, result) {
         : pWell(s);
   if (result?.missing) garminMissing = result.missing;
   if (result?.body) garminBody = result.body;
-  // Prázdná nebo nečitelná odpověď nesmí přepsat uložená data.
+  // An empty or unreadable reply must not overwrite saved data.
   if (!Object.keys(v).length) {
     if (kind === 'acts') garminFail('empty');
     return;
@@ -122,7 +123,7 @@ function garminOk(kind, result) {
   draw();
   garminSave();
 }
-// Poslední načtená data zůstanou v databázi, aby byla vidět i bez spojení.
+// The last loaded data stay in the database for offline use.
 function garminSave() {
   const k = JSON.stringify([acts, well, garminBody]);
   if (!db || !live || k === savedKey || !Object.keys(well).length) return;
@@ -158,7 +159,7 @@ function garminSaved(d) {
   draw();
 }
 const garminInput = () => ({ startDate: shift(now(), -30), limit: 100 });
-// Tlačítko: na rozdíl od sledování na pozadí si volání umí říct o povolení.
+// Button: unlike background watching, this call may ask for permission.
 async function garminConnect() {
   if (garminBusy) return;
   if (!mcp) return garminFail('unsupported');
@@ -179,7 +180,7 @@ async function garminConnect() {
 document.addEventListener('click', (ev) => {
   if (ev.target.closest('[data-garmin]')) garminConnect();
 });
-// Pole na klíč má jen vlastní verze, na claude.ai se Garmin připojuje přes Running Workout.
+// Only the self-hosted version has a key field, claude.ai uses Running Workout.
 function garminKeyBox() {
   document.querySelector('.gsrc').textContent = 'Tréninky, kalorie, spánek, HRV, klidový tep a cyklus.';
   document

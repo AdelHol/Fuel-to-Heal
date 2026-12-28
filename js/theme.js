@@ -1,4 +1,4 @@
-// Barva a světlý nebo tmavý vzhled. Načítá se v hlavičce, aby stránka neblikla v jiných barvách.
+// Colour and light / dark mode. Loaded in the head so the page doesn't flash in other colours.
 const THEMES = { green: 'Zelená', navy: 'Modrá', red: 'Červená' };
 let theme = 'green',
   mode = 'dark';

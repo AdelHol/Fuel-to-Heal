@@ -1,4 +1,4 @@
-// Avatar a motiv pro obrázek na Dnes i pro simulaci. Kreslí se jen při změně výběru.
+// Avatar and theme for the picture on Dnes and the simulation. Redrawn only when the choice changes.
 let lookDrawn = '';
 function drawLook() {
   const key = [look.av, look.sc].join();
@@ -28,7 +28,7 @@ $('look').onclick = async (ev) => {
 };
 function drawBody() {
   drawLook();
-  // Muži cyklus nemají.
+  // Men have no cycle part.
   const man = set?.s === 'm';
   document.body.classList.toggle('man', man);
   document.querySelector('[data-b=cycle]').hidden = man;
@@ -107,7 +107,8 @@ function drawCycle() {
           `<li><span>${dm(x.date)}${x.end ? ' až ' + dm(x.end) : ''}</span><button data-cd="${esc(x.date)}" aria-label="Smazat ${dm(x.date)}">Smazat</button></li>`,
       )
       .join('') || '<li><span>Zatím nic zapsaného.</span></li>';
-  // Dlouhá mezera bývá zapomenutý zápis. Datum se nedoplňuje samo, i odhad z Garminu musí potvrdit uživatelka.
+  // A long gap is usually a forgotten record. Never fill in the date, even Garmin's estimate needs the user's
+  // confirmation.
   const i = a.findIndex((x, i) => a[i + 1] && gapd(a[i + 1].date, x.date) > 45),
     g = i < 0 ? '' : cyGuess.filter((d) => gapd(a[i + 1].date, d) > 14 && gapd(d, a[i].date) > 14).map(dm)[0];
   $('cygap').innerHTML =
@@ -182,7 +183,7 @@ $('painf').onsubmit = (ev) => {
   if (v === '') return;
   put('pain', day, { date: day, v: Math.min(10, num(v)), where: $('where').value.trim() });
 };
-// Váha z Garminu se do výpočtu cíle dostane jen po klepnutí.
+// Garmin weight enters the goal only after a tap.
 $('gbody').onclick = async (ev) => {
   if (ev.target.id !== 'guse') return;
   const { w, bf } = garminBody;

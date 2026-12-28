@@ -1,4 +1,4 @@
-// Jídla jednoho dne po chodech. Uložit chod jako jídlo jde jen u otevřeného dne.
+// One day's food by meal. Only the open day can be saved as a set.
 function mealList(k, save) {
   const ms = meals.filter((m) => m.date === k).sort((a, b) => (a.at || 0) - (b.at || 0)),
     row = (m) =>
@@ -10,7 +10,7 @@ function mealList(k, save) {
             a.map(row).join('')
         : a.map(row).join('');
     };
-  // Jídla bez zvoleného chodu mají nadpis, jen když už nějaký chod zapsaný je.
+  // Food without a meal gets a heading only if another meal is logged.
   return (
     Object.entries(CHOD)
       .map(([c, l]) => part(c, l))
@@ -30,7 +30,7 @@ function drawToday() {
             g = Math.max(0, t[k] - have),
             ok = g < t[k] * 0.03,
             n = nt ? unk(k) : 0;
-          // Jedna čára, dvě části: do značky bazál, za ní běžný pohyb a aktivita. Dělí se stejně jako trasa na hoře.
+          // One bar, two parts: basal up to the mark, then daily movement and activity. Same split as the route.
           const q = !nt && t.rmr < t.kcal ? t.rmr / t.kcal : 0,
             first = t[k] * q,
             half = (name, v, of) =>
@@ -122,9 +122,9 @@ $('e_g').oninput = () => {
 $('edf').onsubmit = async (ev) => {
   ev.preventDefault();
   const v = { name: $('e_name').value.trim() };
-  // Přeložený název základní potraviny se uloží zpátky česky.
+  // A translated basic food name is saved back in Czech.
   if (v.name === shownName(edit.name)) v.name = edit.name;
-  // Pole ukazují zaokrouhlená čísla. Co uživatelka nezměnila, uloží se přesně.
+  // Fields show rounded numbers. Unchanged ones are saved exactly.
   const part = edit.g && num($('e_g').value) ? num($('e_g').value) / r1(edit.g) : 1;
   ef.forEach((k) => {
     const exact = edit[k] == null ? null : part === 1 ? edit[k] : (edit[k] * num($('e_g').value)) / edit.g,

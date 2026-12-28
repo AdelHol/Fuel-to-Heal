@@ -139,7 +139,7 @@ async function del(c, id) {
 }
 const nn = (v) => (v == null || v === '' ? null : num(v));
 const strip = ({ id, ...v }) => v;
-// Načte obrázek ze souboru. Když ho jeden způsob neotevře, zkusí druhý.
+// Loads an image from a file, with a fallback method.
 const picture = (f) =>
   createImageBitmap(f).catch(
     () =>
@@ -163,14 +163,14 @@ const small = async (f) => {
   const i = await picture(f);
   return crop(i, 0, i.height, 2000);
 };
-// List na výšku rozdělí na dvě překrývající se půlky, aby drobná čísla zůstala po zmenšení čitelná.
+// Splits a portrait page into two overlapping halves so small numbers stay readable after downscaling.
 const halves = async (f) => {
   const i = await picture(f);
   if (i.height < i.width * 1.2 || i.height < 1200) return [await crop(i, 0, i.height, 2000)];
   const h = Math.round(i.height * 0.55);
   return [await crop(i, 0, h, 1600), await crop(i, i.height - h, h, 1600)];
 };
-// Srozumitelný důvod, proč Claude obrázek nebo text nepřečetl.
+// Plain reason why Claude could not read an image or text.
 const WHY = {
   claude_login:
     'Claude na tomto počítači není přihlášený. Otevři Terminál, spusť claude auth login, přihlas se a nahraj soubor znovu.',

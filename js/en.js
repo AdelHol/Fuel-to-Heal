@@ -1,5 +1,8 @@
-// Anglické texty. EN jsou celé texty, EN_RULES vzory s proměnnou částí. Klíčem je přesný český text z aplikace.
+// English texts. EN holds whole texts, EN_RULES patterns with variables. The key is the exact Czech text in the app.
 const EN = {
+  Motivace: 'Rewards',
+  'Týden k závodům se počítá z tvého cíle. Nejdřív vyplň údaje.':
+    'The week towards races is computed from your goal. Fill in your data first.',
   'Týden k závodům': 'A week towards races',
   'Kalendáře běžeckých závodů': 'Running race calendars',
   'Všechny běhy v Česku': 'All runs in Czechia',
@@ -92,7 +95,7 @@ const EN = {
   Zelená: 'Green',
   Modrá: 'Navy blue',
   Červená: 'Red',
-  // Doplňky, spánek a cyklus
+  // Supplements, sleep and cycle
   'Vitaminy a doplňky': 'Vitamins and supplements',
   'Přidej, co užíváš, a každý den odškrtni, co už máš.': 'Add what you take and tick it off each day.',
   'Započítá se k nutrientům nahoře, energii nemění.':
@@ -117,7 +120,7 @@ const EN = {
   'Ukázat tu noc': 'Show that night',
   'Poslední celý cyklus': 'Last full cycle',
   'zatím neznám, potřebuju dva začátky': 'not known yet, two starts are needed',
-  // Záhlaví a záložky
+  // Header and tabs
   Dnes: 'Today',
   dnes: 'today',
   Jídlo: 'Food',
@@ -129,7 +132,7 @@ const EN = {
   'Moje údaje': 'My data',
   'Předchozí den': 'Previous day',
   'Další den': 'Next day',
-  // Obrázek a simulace
+  // Picture and simulation
   Simulace: 'Simulation',
   Ukázka: 'Demo',
   'Zpět na skutečnost': 'Back to my day',
@@ -173,7 +176,7 @@ const EN = {
   'po alkoholu šediví': 'going grey from alcohol',
   'po alkoholu zestárl': 'aged by alcohol',
   'po alkoholu je z něj stařena': 'turned into an old woman by alcohol',
-  // Dnes
+  // Today
   'Než spočítám, kolik ti chybí, potřebuju váhu, výšku a věk. Z nich a z tréninků vyjde celý denní výdej.':
     'To work out how much you still need, I need your weight, height and age. Together with your workouts they give your full daily expenditure.',
   'Vyplnit údaje': 'Fill in my data',
@@ -216,7 +219,7 @@ const EN = {
   'Návrh tu teď není dostupný.': 'Suggestions are not available here right now.',
   'Návrh se nepovedl, zkus to za chvíli.': 'The suggestion failed, try again in a moment.',
   'Celý výdej je pokrytý.': 'Your full expenditure is covered.',
-  // Jídlo
+  // Food
   'Najít potravinu': 'Find a food',
   'Název nebo čárový kód': 'Name or barcode',
   'Třeba: tvaroh, rohlík, 8594…': 'For example: egg, rice, 8594…',
@@ -285,7 +288,7 @@ const EN = {
   'Snímek se nepodařilo otevřít.': 'The screenshot could not be opened.',
   'domácí recept': 'home recipe',
   orientačně: 'approximate',
-  // Důvody, proč Claude nečte
+  // Why Claude can't read
   'Claude na tomto počítači není přihlášený. Otevři Terminál, spusť claude auth login, přihlas se a nahraj soubor znovu.':
     'Claude is not signed in on this computer. Open Terminal, run claude auth login, sign in and upload the file again.',
   'V tomto počítači není Claude Code, bez něj soubory přečíst nejde.':
@@ -300,7 +303,7 @@ const EN = {
   'Teď je moc požadavků nebo máš vyčerpaný limit Claude. Zkus to později.':
     'There are too many requests, or you have reached your Claude limit. Try again later.',
   'Přihlášení vypršelo. Obnov stránku a přihlas se.': 'Your sign-in has expired. Refresh the page and sign in.',
-  // Aktivita
+  // Activity
   'Aktivita a výdej': 'Activity and expenditure',
   'Načítám Garmin…': 'Loading Garmin…',
   'Připojit Garmin': 'Connect Garmin',
@@ -343,7 +346,7 @@ const EN = {
   přeháňky: 'showers',
   'sněhové přeháňky': 'snow showers',
   bouřky: 'thunderstorms',
-  // Tělo
+  // Body
   Ručně: 'Manual',
   InBody: 'InBody',
   'Zdravotní data': 'Health data',
@@ -494,7 +497,7 @@ const EN = {
   'Použít pro výpočet cíle': 'Use for the goal',
   'Váhu Garmin za posledních 30 dní neposlal.': 'Garmin sent no weight in the last 30 days.',
   'Váha z Garminu je ve výpočtu cíle.': 'The Garmin weight is now used for the goal.',
-  // Cyklus
+  // Cycle
   'Menstruační cyklus': 'Menstrual cycle',
   'Dnes mi začala menstruace': 'My period started today',
   'Snímek z Garmin Connect': 'Garmin Connect screenshot',
@@ -535,7 +538,7 @@ const EN = {
   'Cyklus načten ze snímku.': 'Cycle loaded from the screenshot.',
   'Snímek se nepodařilo přečíst. Zkus to znovu, nebo data zapiš ručně.':
     'The screenshot could not be read. Try again, or enter the dates by hand.',
-  // Kalendář
+  // Calendar
   'Předchozí měsíc': 'Previous month',
   'Další měsíc': 'Next month',
   plán: 'plan',
@@ -601,7 +604,7 @@ const EN = {
   'zapsáno ručně': 'entered by hand',
   'Co máš za sebou nebo plánuješ?': 'What have you done or what are you planning?',
   'Započítá se hned do výdeje dne, který máš otevřený.': 'It counts right away for the day you have open.',
-  // Vývoj
+  // Trends
   'Pokrytí výdeje za 14 dní': 'Expenditure covered over 14 days',
   'celý výdej': 'full expenditure',
   'bez zápisu': 'nothing logged',
@@ -621,7 +624,7 @@ const EN = {
     'For descriptions and photos, Claude identifies the foods and estimates grams, and nutrients are taken from the database if the food is there. Grams from a photo are the least accurate, a kitchen scale helps most.',
   'RED-S patří do péče sportovní lékařky nebo lékaře a nutriční terapeutky nebo terapeuta. Pokud od nich máš vlastní číslo, zadej ho v Tělo, část Ručně, a aplikace se jím bude řídit.':
     'RED-S belongs in the care of a sports doctor and a dietitian. If they gave you your own number, enter it in Body, Manual section, and the app will follow it.',
-  // Propojení
+  // Connections
   'Tréninky, kalorie, spánek, HRV a klidový tep přes Running Workout.':
     'Workouts, calories, sleep, HRV and resting heart rate through Running Workout.',
   'Tréninky, kalorie, spánek, HRV, klidový tep a cyklus.':
@@ -670,7 +673,7 @@ const EN = {
     'Garmin cannot be read here. Open the app while signed in to claude.ai.',
   'Garmin se nepodařilo načíst.': 'Garmin could not be loaded.',
   'Garmin se nepodařilo načíst, zkus to znovu.': 'Garmin could not be loaded, try again.',
-  // Dialogy a hlášky
+  // Dialogs and messages
   Název: 'Name',
   'Množství, g': 'Amount, g',
   'Energie, kcal': 'Energy, kcal',
@@ -689,7 +692,7 @@ const EN = {
   'Nepodařilo se uložit, zkus to znovu.': 'Could not save, try again.',
   'Nepodařilo se smazat, zkus to znovu.': 'Could not delete, try again.',
 };
-// Pořadí rozhoduje, konkrétnější vzory jsou výš.
+// Order matters, more specific patterns come first.
 const EN_RULES = [
   ['{}: celý cíl', '{0}: whole goal'],
   ['{}: aspoň bazál', '{0}: at least basal'],
@@ -836,7 +839,7 @@ const EN_RULES = [
   ['pokryto {#} procent', '{0} percent covered'],
   ['{} {#} min', '{0} {1} min'],
 ];
-// Názvy základních potravin, jídel a tipů. Slouží i k hledání anglicky.
+// Names of basic foods, dishes and tips. Also used for searching in English.
 const EN_FOOD = {
   'Ovesné vločky': 'Rolled oats',
   'Rýže bílá, vařená': 'White rice, cooked',
@@ -1291,7 +1294,7 @@ Object.assign(EN, {
   cyklus: 'cycle',
   váha: 'weight',
 });
-// Přihlášení ve verzi pro telefon.
+// Sign-in in the phone version.
 Object.assign(EN, {
   Přihlášení: 'Sign in',
   'Po přihlášení uvidíš stejnou historii v telefonu i na počítači.':
@@ -1333,7 +1336,7 @@ Object.assign(EN, {
   'Garmin ještě není připojený. Trénink zatím zapisuj ručně v Aktivitě.':
     'Garmin is not connected yet. For now, enter training by hand in Activity.',
 });
-// Míry a porce.
+// Units and portions.
 Object.assign(EN, {
   'Pokrytí výdeje': 'Expenditure covered',
   '14 dní': '14 days',
