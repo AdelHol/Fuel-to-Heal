@@ -991,8 +991,54 @@ li.chod button {
   height: auto;
   margin: 18px 0 10px;
 }
-#recchart rect {
+#recchart text {
+  fill: var(--soft);
+  font:
+    13px 'Courier Prime',
+    'Courier New',
+    monospace;
+}
+#recchart .val {
+  fill: var(--ink);
+  font-size: 15px;
+  font-weight: 700;
+}
+#recchart .grid {
+  stroke: var(--line);
+  opacity: 0.6;
+}
+#recchart .tick {
+  stroke: var(--soft);
+}
+#recchart .mean {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 5;
+  opacity: 0.8;
+}
+#recchart path {
+  fill: none;
+  stroke: var(--teal);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+#recchart rect,
+#recchart circle {
+  fill: var(--teal);
+}
+#recchart .sel {
+  fill: var(--c);
+}
+#recchart .hit {
+  fill: transparent;
   cursor: pointer;
+}
+.dash {
+  display: inline-block;
+  width: 26px;
+  margin-right: 8px;
+  border-top: 2px dashed var(--ink);
+  vertical-align: middle;
 }
 .rec th {
   padding-top: 16px;

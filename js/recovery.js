@@ -98,6 +98,17 @@ function drawRec() {
       : 'Čekám na Garmin.';
   drawRecChart();
 }
+// Round axis limits with at most four steps, for time in quarters or whole hours.
+function recScale(from, to, unit) {
+  const steps =
+    unit === 'min'
+      ? [15, 30, 60, 120, 180, 240, 360]
+      : [1, 2, 5].flatMap((n) => [n, n * 10, n * 100, n * 1e3, n * 1e4]);
+  const step = steps.sort((a, b) => a - b).find((n) => Math.ceil(to / n) - Math.floor(from / n) <= 4) || to,
+    lo = Math.floor(from / step) * step;
+  return [lo, Math.max(lo + step, Math.ceil(to / step) * step), step];
+}
+let recW = 0;
 function drawRecChart() {
   const ks = [...Array(30)].map((_, i) => shift(now(), i - 29)),
     has = Object.keys(RECG).filter((id) => ks.filter((k) => recOf(k, id) != null).length > 1),
@@ -113,27 +124,66 @@ function drawRecChart() {
     ok = v.filter((x) => x != null),
     lo0 = Math.min(...ok),
     hi0 = Math.max(...ok),
-    pad = (hi0 - lo0 || hi0 || 1) * 0.15,
-    lo = Math.max(0, lo0 - pad),
-    hi = hi0 + pad,
-    x = (i) => 8 + (i * 584) / 29,
-    y = (n) => 150 - ((n - lo) / (hi - lo || 1)) * 130,
-    mean = ok.reduce((a, b) => a + b) / ok.length;
+    mean = ok.reduce((a, b) => a + b) / ok.length,
+    // Totals are bars from zero, the rest is a line zoomed to its range.
+    bars = ['slm', 'steps'].includes(recg),
+    [lo, hi, step] = recScale(bars ? 0 : lo0, hi0, unit),
+    ticks = [...Array(Math.round((hi - lo) / step) + 1)].map((_, i) => lo + i * step),
+    name = (n) =>
+      unit === 'min' ? (step % 60 ? `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}` : n / 60 + ' h') : nf(n),
+    // Drawn in real pixels, so the texts stay readable on a phone.
+    W = Math.round(box.querySelector('.recwrap').clientWidth) || 600,
+    H = 240,
+    left = 10 + 7.5 * Math.max(...ticks.map((n) => name(n).length)),
+    band = (W - left - 16) / 30,
+    x = (i) => left + (i + 0.5) * band,
+    y = (n) => H - 34 - ((n - lo) / (hi - lo)) * (H - 64),
+    text = (a, b, anchor, t, cls = '') => `<text x="${a}" y="${b}" text-anchor="${anchor}" class="${cls}">${t}</text>`,
+    line = (x1, y1, x2, y2, cls) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${cls}"/>`;
+  recW = W;
   let d = '';
   v.forEach((n, i) => n != null && (d += `${i && v[i - 1] != null ? 'L' : 'M'}${x(i).toFixed(1)} ${y(n).toFixed(1)}`));
+  const sel = ks.indexOf(day),
+    mark = (n, i) =>
+      n == null
+        ? ''
+        : bars
+          ? `<rect class="${i === sel ? 'sel' : ''}" x="${x(i) - band * 0.36}" y="${y(n)}" width="${band * 0.72}" height="${Math.max(1, y(0) - y(n))}"/>`
+          : `<circle class="${i === sel ? 'sel' : ''}" cx="${x(i)}" cy="${y(n)}" r="${i === sel ? 6 : 3.5}"/>`;
+  $('recchart').setAttribute('viewBox', `0 0 ${W} ${H}`);
   $('recchart').innerHTML =
-    `<line x1="8" x2="592" y1="${y(mean)}" y2="${y(mean)}" stroke="var(--track)" stroke-width="2" stroke-dasharray="6 6"/><path d="${d}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round"/>` +
-    v
-      .map((n, i) =>
-        n == null
+    ticks.map((n) => line(left, y(n), W, y(n), 'grid') + text(left - 6, y(n) + 4, 'end', name(n))).join('') +
+    // A date every seven days, counted back from today.
+    ks
+      .map((k, i) =>
+        (29 - i) % 7
           ? ''
-          : `<circle cx="${x(i)}" cy="${y(n)}" r="${ks[i] === day ? 6 : 4}" fill="${ks[i] === day ? 'var(--c)' : 'var(--teal)'}"/><rect data-rd="${ks[i]}" x="${x(i) - 10}" y="0" width="20" height="160" fill="transparent"><title>${dm(ks[i])}: ${recVal(n, unit, dec)}</title></rect>`,
+          : line(x(i), H - 34, x(i), H - 27, 'tick') +
+            text(
+              x(i),
+              H - 10,
+              'middle',
+              dt(k).toLocaleDateString(loc(), { day: 'numeric', month: 'numeric' }).replace(/\s/g, ''),
+            ),
+      )
+      .join('') +
+    (bars ? '' : `<path d="${d}"/>`) +
+    v.map(mark).join('') +
+    line(left, y(mean), W, y(mean), 'mean') +
+    (sel >= 0 && v[sel] != null
+      ? line(x(sel), 20, x(sel), y(v[sel]), 'tick') +
+        text(Math.min(W - 45, Math.max(left + 45, x(sel))), 14, 'middle', recVal(v[sel], unit, dec), 'val')
+      : '') +
+    ks
+      .map(
+        (k, i) =>
+          `<rect class="hit" data-rd="${k}" x="${x(i) - band / 2}" y="0" width="${band}" height="${H}"><title>${dm(k)}: ${v[i] == null ? '–' : recVal(v[i], unit, dec)}</title></rect>`,
       )
       .join('');
   const at = ks.indexOf(day),
     k = at >= 0 && v[at] != null ? day : ks[v.findLastIndex((n) => n != null)];
   $('recsay').innerHTML =
-    `<b>${dm(k)}: ${recVal(recOf(k, recg), unit, dec)}</b><br><span>Průměr za 30 dní</span> <b>${recVal(mean, unit, dec)}</b><br><span>Rozmezí</span> <b>${recVal(lo0, unit, dec)} – ${recVal(hi0, unit, dec)}</b>`;
+    `<b>${dm(k)}: ${recVal(recOf(k, recg), unit, dec)}</b><br><i class="dash"></i><span>Průměr za 30 dní</span> <b>${recVal(mean, unit, dec)}</b><br><span>Rozmezí</span> <b>${recVal(lo0, unit, dec)} – ${recVal(hi0, unit, dec)}</b>`;
 }
 $('rec').onclick = (ev) => {
   const d = ev.target.closest('[data-rday]')?.dataset.rday;
@@ -142,6 +192,10 @@ $('rec').onclick = (ev) => {
     draw();
   }
 };
+new ResizeObserver(([e]) => {
+  const w = Math.round(e.contentRect.width);
+  if (w && w !== recW) drawRecChart();
+}).observe(document.querySelector('.recwrap'));
 $('recbox').onclick = (ev) => {
   const g = ev.target.closest('[data-rg]')?.dataset.rg,
     d = ev.target.dataset.rd;
