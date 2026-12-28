@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="cs"><head><meta charset="utf-8"><meta name="version" content="bad0547afcc6">
+<html lang="cs"><head><meta charset="utf-8"><meta name="version" content="38b9e966ef68">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; connect-src 'self' https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com https://world.openfoodfacts.org https://search.openfoodfacts.org https://api.open-meteo.com https://geocoding-api.open-meteo.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <link rel="icon" href="icon-192.png">
@@ -53,6 +53,7 @@
  <div class="card"><h2>Aktivita a výdej</h2><p class="note gstat" id="garmin" role="status">Načítám Garmin…</p><div class="row" style="margin-bottom:14px" data-g><button data-garmin>Připojit Garmin</button></div><ul id="acts"></ul>
   <p style="margin-top:16px" id="planask"><b>Co ještě plánuješ?</b> Započítá se hned, ať můžeš jíst dopředu.</p>
   <div class="form"><label>Aktivita<select id="ptype"></select></label><label>Minuty<input id="pmin" type="number" min="5" max="600" inputmode="numeric" placeholder="60"></label><button id="addplan">Přidat</button></div></div>
+ <div class="card" id="fuel" hidden><h2>Jídlo kolem tréninku</h2><p class="note">Je to rozdělení denního cíle, nic se k němu nepřičítá. Z každé části vyber jednu možnost. Množství jsou orientační, drž se toho, co ti sedí.</p><div id="fuellist"></div></div>
  <div class="card"><h2>Počasí na trénink</h2><p id="weather" role="status" style="margin-top:12px"></p><form id="wxf" class="form"><label>Kde dnes trénuješ<input id="city" maxlength="60" value="Praha"></label><button id="wxb">Zjistit počasí</button></form></div>
 </div></section>
 <section class="band" id="telo" hidden><div class="in">
@@ -152,6 +153,7 @@
 <script src="js/sets.js"></script>
 <script src="js/kt.js"></script>
 <script src="js/training.js"></script>
+<script src="js/fuel.js"></script>
 <script src="js/body.js"></script>
 <script src="js/inbody.js"></script>
 <script src="js/inread.js"></script>
