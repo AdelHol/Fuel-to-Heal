@@ -217,7 +217,8 @@ const srv = http.createServer((q, r) => {
       return [
         t,
         $('recbox').hidden,
-        document.querySelectorAll('#recchart circle').length,
+        document.querySelectorAll('#recchart rect:not(.hit)').length,
+        [...document.querySelectorAll('#recchart text')].map((e) => e.textContent).join(' '),
         gActs[0].km,
         well[day].floors,
       ];
@@ -231,7 +232,12 @@ const srv = http.createServer((q, r) => {
       /HRV v noci\s+61 ms/,
     ])
       assert.match(rec[0], w);
+    const axis = rec.splice(3, 1)[0];
     assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
+    // Value axis from zero and a date every seven days up to today.
+    assert.match(axis, /^0 h .*\d h/);
+    const today = new Date();
+    assert(axis.includes(` ${today.getDate()}.${today.getMonth() + 1}.`), axis);
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
     await a.waitForFunction(() => cyGuess.length === 1);
     // If sleep is missing, the page says so and shows the last one. Cycle has days since start and length.
