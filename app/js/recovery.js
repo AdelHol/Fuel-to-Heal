@@ -1,5 +1,5 @@
-// Regenerace a pohyb z Garminu: hodnoty dne vedle vlastního průměru a graf posledních 30 dní.
-// Klíč, název, jednotka, počet desetinných míst. Čas se ukládá v minutách.
+// Recovery and movement from Garmin: the day's values next to the own average and a 30-day chart. Key, name, unit,
+// decimals. Time is stored in minutes.
 const RECS = [
   [
     'Spánek',
@@ -42,7 +42,7 @@ let recg = 'slm';
 const recOf = (k, id) => {
     const w = well[k];
     if (!w) return null;
-    // Starší záznamy mají délku spánku jen jako text.
+    // Older records have sleep duration only as text.
     const t = id === 'slm' && w.slm == null && String(w.sleep || '').match(/(\d+) h (\d+)/),
       v = t ? t[1] * 60 + +t[2] : w[id];
     return typeof v === 'number' && !(v === 0 && /^(hrv|rhr|slm)$/.test(id)) ? v : null;
@@ -69,12 +69,12 @@ function drawRec() {
             .join('')
       : '';
   }).join('');
-  // Chybějící noc se přizná a ukáže se poslední známá, jinak spánek ze stránky beze slova zmizí.
+  // Say when a night is missing and show the last known one, or sleep would silently vanish.
   const lastNight = Object.keys(well)
       .filter((k) => k < day && recOf(k, 'slm') != null)
       .sort()
       .pop(),
-    // Den bez dat nabídne poslední den, který data má.
+    // A day without data offers the last day that has some.
     lastDay = Object.keys(well)
       .filter((k) => k < day && RECS.some(([, ...r]) => r.some(([id]) => recOf(k, id) != null)))
       .sort()
@@ -153,7 +153,7 @@ $('recbox').onclick = (ev) => {
     draw();
   }
 };
-// Podrobnosti tréninku, jen to, co hodinky poslaly.
+// Workout details, only what the watch sent.
 const actMore = (a) =>
   [
     a.km && `${a.km.toLocaleString(loc(), { maximumFractionDigits: 2 })} km`,

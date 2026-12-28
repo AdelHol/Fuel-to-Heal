@@ -1,4 +1,4 @@
-"""Vybere vyrobky prodavane v Cesku z exportu Open Food Facts na stdin: ... | python3 filter_off.py cz.tsv"""
+"""Pick products sold in Czechia from the Open Food Facts export on stdin: ... | python3 filter_off.py cz.tsv"""
 import sys,csv,gzip,json
 csv.field_size_limit(10**9)
 W=['code','product_name','brands','quantity','countries_tags','serving_quantity','energy-kcal_100g','energy_100g','carbohydrates_100g','proteins_100g','fat_100g','calcium_100g','iron_100g','unique_scans_n','completeness']

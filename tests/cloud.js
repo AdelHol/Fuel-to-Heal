@@ -1,5 +1,5 @@
-// Verze s vlastním přihlášením proti emulátoru Firebase (vyžaduje Javu a firebase-tools, viz README).
-// Dva prohlížeče jednoho účtu, zápis bez signálu, cizí účet a otevření aplikace bez signálu.
+// Version with its own sign-in against the Firebase emulator (needs Java and firebase-tools, see README). Two
+// browsers on one account, offline logging, another account, opening offline.
 const { chromium } = require('playwright-core'),
   { execFile, execFileSync } = require('child_process'),
   assert = require('assert'),
@@ -64,7 +64,7 @@ const srv = http.createServer((q, r) => {
     await sign(a, '#l_new', mail);
     await a.waitForFunction(() => db && !document.querySelector('#login').open);
     await meal(a, 'm1', 'Oběd z telefonu');
-    // Pole v poli Firestore samo neumí.
+    // Firestore itself has no nested arrays.
     await a.evaluate(() => put('foods', 'f1', { name: 'Zkouška', kcal: 1, units: [['kus', 50]] }));
 
     const [, c] = await device();
@@ -72,7 +72,7 @@ const srv = http.createServer((q, r) => {
     await sees(c, 'Oběd z telefonu');
     await c.waitForFunction(() => mine.some((x) => x.units?.[0]?.[1] === 50));
 
-    // Název s kódem se ukáže jako text a cizí skript ani cizí server prohlížeč nepustí.
+    // A name with code shows as text, and the browser blocks foreign scripts and servers.
     await meal(a, 'x1', '<img src=x onerror="window.hacked=1"><b>Pokus</b>');
     await sees(a, '<b>Pokus</b>');
     assert.equal(await a.evaluate(() => window.hacked), undefined);
@@ -90,7 +90,7 @@ const srv = http.createServer((q, r) => {
       'zakázáno',
     );
     await a.evaluate(() => del('meals', 'x1'));
-    // Čárový kód přečte čtečka uložená v aplikaci.
+    // The barcode is read by the bundled reader.
     await a.evaluate(() => (window.BarcodeDetector = undefined));
     assert.match(
       await a.evaluate(async () => {
@@ -99,7 +99,8 @@ const srv = http.createServer((q, r) => {
       }),
       /function/,
     );
-    // Ruční trénink se počítá i zpětně, jinak by včerejšek vypadal lépe pokrytý, než byl. Budoucí zůstává plán.
+    // Manual workouts count for past days too, or yesterday would look better covered than it was. Future ones stay
+    // plans.
     const train3 = await a.evaluate(async () => {
       await put('settings', 'main', { w: 60, h: 170, a: 30, s: 'f', n: 1.5 });
       const rest = target(shift(now(), -1)).kcal;
@@ -110,7 +111,8 @@ const srv = http.createServer((q, r) => {
       return [b.total - rest > 300, b.act > 300, acts.length, plans.length];
     });
     assert.deepEqual(train3, [true, true, 1, 1]);
-    // Garmin přes hodinový běh: stáhne data, uloží je do účtu a telefon je ukáže. Výpis nesmí prozradit nic osobního.
+    // Garmin through the scheduled run: loads data, saves them to the account and the phone shows them. The log must
+    // not reveal anything personal.
     let guessed = true;
     const ago = (n) => new Date(Date.now() - n * 864e5).toLocaleDateString('sv'),
       KEY = 'zkusebni-klic-pro-test-123456',
@@ -118,7 +120,7 @@ const srv = http.createServer((q, r) => {
         const u = new URL(q.url, 'http://x');
         if (u.pathname.endsWith('/token'))
           return q.headers.authorization === 'ApiKey ' + KEY ? r.end('jwt') : r.writeHead(401).end();
-        // Cyklus po 27 dnech: měsíční kroky by některý začátek přeskočily. Třetí je zatím jen odhad Garminu.
+        // A 27-day cycle: monthly steps would skip a start. The third is only Garmin's estimate so far.
         const cycleAt = (k) => {
           const n = [...Array(20)].map((_, i) => 11 + i * 27).find((n) => ago(n) <= k);
           return { startDate: { localDate: ago(n) }, periodLength: 5, predictedCycle: guessed && n === 65 };
@@ -191,13 +193,13 @@ const srv = http.createServer((q, r) => {
         ),
       );
     const who = { GARMIN_KEY: KEY, APP_EMAIL: mail, APP_PASSWORD: 'zkouska-12345' };
-    assert.deepEqual(await sync({}), [0, 'Výsledek: not_set', '']);
-    assert.deepEqual(await sync({ ...who, APP_PASSWORD: 'spatne' }), [1, 'Výsledek: login_refused', '']);
+    assert.deepEqual(await sync({}), [0, 'Result: not_set', '']);
+    assert.deepEqual(await sync({ ...who, APP_PASSWORD: 'spatne' }), [1, 'Result: login_refused', '']);
     assert(await a.isHidden('[data-garmin] >> nth=0'));
-    assert.deepEqual(await sync(who), [0, 'Výsledek: ok', '']);
+    assert.deepEqual(await sync(who), [0, 'Result: ok', '']);
     await a.waitForFunction(() => gActs.length === 2 && cyc.length > 12);
     const g = await a.evaluate(() => [
-      // Ruční běh ze stejného dne nahradil záznam z Garminu, kolo se započítalo k jinému dni.
+      // A manual run on the same day was replaced by the Garmin record, the ride counted on another day.
       acts.map((x) => x.g).sort(),
       train(shift(now(), -1)).all.map((x) => Math.round(x.kcal)),
       balance(shift(now(), -1)).act,
@@ -205,7 +207,7 @@ const srv = http.createServer((q, r) => {
       document.querySelector('[data-b=garmin]').textContent,
       document.querySelector('[data-b=garmin]').hidden,
     ]);
-    // Spánek, HRV, stres a kroky jsou v Tělo s vlastním průměrem a grafem.
+    // Sleep, HRV, stress and steps are in Tělo with own average and chart.
     const rec = await a.evaluate(() => {
       day = shift(now(), -1);
       btab = 'garmin';
@@ -232,11 +234,11 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual(rec.slice(1), [false, 7, 10.44, 0]);
     if (process.env.SHOTS) await a.screenshot({ path: process.env.SHOTS + '/regenerace.png', fullPage: true });
     await a.waitForFunction(() => cyGuess.length === 1);
-    // Když spánek nepřijde, stránka to řekne a ukáže poslední. Cyklus má dny od začátku i délku.
+    // If sleep is missing, the page says so and shows the last one. Cycle has days since start and length.
     const night = await a.evaluate(() => {
       day = now();
       draw();
-      // Den s údaji, ale bez spánku.
+      // A day with data but no sleep.
       const y = shift(now(), -1),
         full = well[y];
       day = y;
@@ -254,20 +256,20 @@ const srv = http.createServer((q, r) => {
     });
     assert.match(night[0], /zatím neposlal[^]*Poslední je z[^]*Kroky/);
     assert.match(night[1], /poslední menstruace \(.+\) 11 dní\s+Poslední celý cyklus 27 dní/);
-    // Odhad se nezapíše, ale začátky před ním ano, a stránka na mezeru upozorní.
+    // The estimate isn't saved, starts before it are, and the page points out the gap.
     assert.equal(night[2].match(/27 dní/g).length, 7);
     assert.match(night[2], /54 dní/);
     assert.match(night[4], /nic neposlal\. Poslední data jsou z/);
     assert.match(night[3], /chybí zápis\. Garmin tam má jen nepotvrzený odhad/);
-    // Po potvrzení v Garminu se začátek doplní, smazaný záznam se nevrací.
+    // Once confirmed in Garmin the start is added, a deleted record doesn't come back.
     guessed = false;
     const gone = ago(92);
     await a.evaluate((d) => del('cycle', d), gone);
-    assert.deepEqual(await sync({ ...who, CYCLE_EVERY: '1' }), [0, 'Výsledek: ok', '']);
+    assert.deepEqual(await sync({ ...who, CYCLE_EVERY: '1' }), [0, 'Result: ok', '']);
     await a.waitForFunction((d) => cyc.some((c) => c.date === d), ago(65));
     assert.equal(await a.evaluate((d) => cyc.some((c) => c.date === d), gone), false);
     await a.evaluate((d) => put('cycle', d, { date: d, end: null }), gone);
-    // Doplněk: zadání v IU, odškrtnutí, součet k jídlu, historie po úpravě, smazání.
+    // Supplement: entry in IU, tick, sum with food, history after an edit, deletion.
     const sup = await a.evaluate(async () => {
       const wait = () => new Promise((ok) => setTimeout(ok, 250));
       nt = 1;
@@ -281,7 +283,7 @@ const srv = http.createServer((q, r) => {
       $('v_other').value = 'vitamin K2 100 µg';
       $('vf').requestSubmit();
       await wait();
-      // Nový doplněk se rovnou zapíše, tlačítko ho zase zruší.
+      // A new supplement is logged at once, the button undoes it.
       const auto = vitSum(day).fe;
       document.querySelector('[data-vt]').click();
       await wait();
@@ -302,7 +304,7 @@ const srv = http.createServer((q, r) => {
     assert.deepEqual([sup[2].d, sup[2].fe], [100, 28]);
     assert.match(sup[3], /Z toho doplňky 28 mg/);
     assert.deepEqual(sup.slice(6), ['50', 100, 10, 28]);
-    // Šest barevných kombinací, výběr se uloží k účtu i do telefonu.
+    // Six colour combinations, the choice is saved to the account and the device.
     await a.evaluate(() => $('opentheme').click());
     for (const [t, m] of ['green', 'navy', 'red'].flatMap((t) => [
       [t, 'dark'],
@@ -354,8 +356,8 @@ const srv = http.createServer((q, r) => {
       await a.screenshot({ path: process.env.SHOTS + '/garmin.png', fullPage: true });
       await a.evaluate(() => show('dnes'));
     }
-    // Odmítnutý klíč uložené tréninky nesmaže. Staré načtení se přizná.
-    assert.deepEqual(await sync({ ...who, GARMIN_KEY: 'jiny-klic-ktery-neplati' }), [1, 'Výsledek: key_invalid', '']);
+    // A refused key doesn't delete saved workouts. Stale data are admitted.
+    assert.deepEqual(await sync({ ...who, GARMIN_KEY: 'jiny-klic-ktery-neplati' }), [1, 'Result: key_invalid', '']);
     await a.waitForFunction(() => gCode === 'key_invalid' && gActs.length === 2);
     assert.match(await a.textContent('#garmin'), /přestal platit/);
     assert.match(
@@ -372,13 +374,13 @@ const srv = http.createServer((q, r) => {
       /^Pozor, Garmin se naposledy načetl/,
     );
     fake.close();
-    // Záloha obsahuje, co je zapsané.
+    // The backup contains what was logged.
     await a.evaluate(() => $('openlinks').click());
     const [file] = await Promise.all([a.waitForEvent('download'), a.click('#backup')]);
     assert.match(fs.readFileSync(await file.path(), 'utf8'), /Oběd z telefonu/);
     await a.click('#links [data-x]');
 
-    // Bez signálu: zápis se ukáže hned, přežije zavření aplikace a po připojení dorazí na druhé zařízení.
+    // Offline: an entry shows at once, survives closing the app and reaches the other device after reconnecting.
     await a.waitForFunction(() => navigator.serviceWorker.controller || navigator.serviceWorker.ready.then(() => true));
     await phone.setOffline(true);
     await a.evaluate(() => dispatchEvent(new Event('offline')));
@@ -403,7 +405,7 @@ const srv = http.createServer((q, r) => {
     await a.waitForSelector('#login[open]');
     assert(!(await a.textContent('#meals')).includes('Svačina'));
 
-    // Cizí účet nevidí nic a do cizích dat nezapíše.
+    // Another account sees nothing and can't write to foreign data.
     const owner = await c.evaluate(() => root),
       [, x] = await device();
     await sign(x, '#l_new', 'cizi-' + mail);
@@ -419,7 +421,7 @@ const srv = http.createServer((q, r) => {
       owner,
     );
     assert.equal(got, 'permission-denied');
-    // Nový člověk začíná prázdný: vyplní svoje údaje, cíl je z nich, aktivita celá a muž nemá cyklus.
+    // A new person starts empty: own settings give the goal, activity counts fully and a man has no cycle.
     const start = await x.evaluate(() => [
       set,
       meals.length,
@@ -452,7 +454,7 @@ const srv = http.createServer((q, r) => {
         $('garmin').textContent,
       ];
     });
-    // Mifflin–St Jeor pro muže: 10 × 80 + 6,25 × 182 − 5 × 40 + 5.
+    // Mifflin–St Jeor for men: 10 × 80 + 6.25 × 182 − 5 × 40 + 5.
     assert.deepEqual(man, [
       1743,
       1.5,
@@ -464,12 +466,12 @@ const srv = http.createServer((q, r) => {
       'Garmin ještě není připojený. Trénink zatím zapisuj ručně v Aktivitě.',
     ]);
     if (process.env.SHOTS) await x.screenshot({ path: process.env.SHOTS + '/muz.png', fullPage: true });
-    // Ani bez přihlášení se k datům nikdo nedostane.
+    // Nobody gets to the data without signing in.
     const bare = await fetch(
       `http://127.0.0.1:8080/v1/projects/demo-fuel/databases/(default)/documents/${owner}/lists/meals`,
     );
     assert.equal(bare.status, 403);
-    // Knihovna Firestore po výpadku zkouší obrázek na www.google.com, prohlížeč ho stejně nepustí.
+    // After an outage Firestore tries an image on www.google.com, the browser blocks it anyway.
     const far = [...hosts].filter((h) => !/^127\.0\.0\.1|^$|example\.com|^www\.google\.com$/.test(h));
     assert.deepEqual(far, []);
     assert.deepEqual(errors, []);

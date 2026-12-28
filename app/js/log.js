@@ -14,10 +14,10 @@ async function addMeals(items, src, d) {
         f: num(x.f),
         ...Object.fromEntries(MK.map((k) => [k, nn(x[k])])),
         g: nn(x.g),
-        // Množství tak, jak bylo zadané, třeba „5 dl“.
+        // Amount as entered, e.g. "5 dl".
         ...(x.q ? { q: String(x.q).slice(0, 20) } : {}),
         src,
-        // Popis, fotka a návrhy dostanou chod podle času zápisu, převzatý jídelníček čas nezná.
+        // Descriptions, photos and suggestions get a meal by the time of entry, an imported menu has no time.
         ...(x.meal || src !== 'kt' ? { meal: x.meal || chodAt(clock(new Date())) } : {}),
         at: x.at ?? (d === now() ? Date.now() : atTime(d, clock(new Date()))) + i,
       }))
@@ -132,16 +132,17 @@ $('q').oninput = () => {
   ft = setTimeout(find, 180);
 };
 $('q').onfocus = () => shop();
-// Klepnout jde na celý řádek, nejen na plus.
+// The whole row is tappable, not just the plus.
 $('res').onclick = (ev) => {
   if (!ev.target.closest('button')) ev.target.closest('li')?.querySelector('[data-h]')?.click();
 };
-// Detail potraviny: velikost porce krát počet, „gramy“ znamenají přesné množství.
-// Hodnota volby: „g“, objem jako „dl:95“ (jednotka a kolik gramů váží), jinak gramy jedné porce.
+// Food detail: portion size times count, "grams" means an exact amount. Option value: "g", a volume such as "dl:95"
+// (unit and its weight in g), or the grams of one portion.
 const pVol = () => ($('p_unit').value.includes(':') ? $('p_unit').value.split(':')[0] : ''),
   pEach = (v) => (v === 'g' ? 1 : num(v.split(':').pop())),
   pGrams = () => num($('p_n').value) * pEach($('p_unit').value);
-// Alkoholické nápoje (a pivo bez alkoholu) jdou zadat objemem. Hustotu má líh nižší, sladký likér vyšší než voda.
+// Alcoholic drinks (and alcohol-free beer) can be entered by volume. Spirits are lighter than water, sweet liqueurs
+// heavier.
 const VOL = [
   ['ml', 1],
   ['cl', 10],
@@ -205,7 +206,7 @@ let pUnit = '';
 $('p_unit').onchange = () => {
   const g = $('p_unit').value === 'g',
     vol = pVol();
-  // Při přepnutí na gramy nebo objem zůstane stejné množství, jinak se začne od jedné porce.
+  // Switching to grams or volume keeps the amount, otherwise it starts at one portion.
   $('p_n').value =
     g || vol ? Math.round(((num($('p_n').value) * pEach(pUnit)) / pEach($('p_unit').value)) * 100) / 100 : 1;
   $('p_nl').textContent = g ? 'Kolik gramů' : vol ? 'Kolik ' + vol : 'Počet porcí';
@@ -223,7 +224,7 @@ $('pf').onsubmit = async (ev) => {
   if (pVol()) o.q = `${num($('p_n').value).toLocaleString('cs')} ${pVol()}`;
   if (pick.brand) o.name += ', ' + pick.brand;
   if (await addMeals([o], 'db', day)) {
-    // Nález z velké databáze se uloží mezi vlastní potraviny, příště se najde hned a i bez internetu.
+    // A find from the large database is saved to own foods, so next time it is found at once and offline.
     if (pick.web && !mine.some((x) => x.name === pick.name))
       put('foods', pick.code || uid(), {
         name: pick.name,
@@ -246,7 +247,7 @@ function openNew(code) {
   $('nd').showModal();
   if (code && window.claude?.local) lookUp(code);
 }
-// Vlastní verze zkusí chybějící kód dohledat v Open Food Facts, uložení vždy potvrdí uživatelka.
+// The self-hosted version looks up a missing code in Open Food Facts, the user always confirms saving.
 async function lookUp(code) {
   const msg = $('n_msg').textContent;
   $('n_msg').textContent = `Hledám kód ${code} v Open Food Facts…`;
@@ -269,7 +270,7 @@ $('nf').onsubmit = async (ev) => {
   if (sum > 101)
     return void ($('n_msg').textContent =
       `Sacharidy, bílkoviny a tuky dávají ${nf(sum)} g, na 100 g to nejde. Zkontroluj čísla.`);
-  // Alkohol a polyoly součet mění, proto jen upozornění a druhé klepnutí uloží.
+  // Alcohol and polyols change the sum, so only warn; a second tap saves.
   const sig = [x.kcal, sum, calc].join();
   if (Math.abs(x.kcal - calc) > Math.max(40, calc * 0.3) && oddFood !== sig) {
     oddFood = sig;
@@ -318,7 +319,7 @@ const script = (u) =>
 async function readCode(b) {
   try {
     if ('BarcodeDetector' in window) {
-      // V některých prohlížečích detect() nikdy neodpoví, pak se zkusí další způsob.
+      // In some browsers detect() never answers, then try the next method.
       const r = await Promise.race([
         new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a'] }).detect(await createImageBitmap(b)),
         new Promise((ok) => setTimeout(ok, 3000, [])),
@@ -330,7 +331,7 @@ async function readCode(b) {
   try {
     if (!window.ZXing)
       await script(
-        // Verze do telefonu má čtečku u sebe, aby nic nestahovala od cizích.
+        // The phone version bundles the reader, so nothing is loaded from third parties.
         window.claude?.local?.phone
           ? 'vendor/zxing.js'
           : 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js',

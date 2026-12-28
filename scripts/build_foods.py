@@ -1,4 +1,4 @@
-"""Vycisti cz.tsv do foods.json: python3 build_foods.py cz.tsv foods.json"""
+"""Clean cz.tsv into foods.json: python3 build_foods.py cz.tsv foods.json"""
 import csv,json,re,sys
 csv.field_size_limit(10**9)
 def n(v):

@@ -1,4 +1,4 @@
-// Soubory čtečky písma, které se podávají aplikaci pod vendor/ocr/. Jejich verze hlídá package-lock.json.
+// OCR files served to the app under vendor/ocr/. Versions are pinned in package-lock.json.
 const path = require('path');
 module.exports = Object.fromEntries(
   [

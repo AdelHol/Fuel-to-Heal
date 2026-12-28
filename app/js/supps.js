@@ -1,13 +1,13 @@
-// Vitaminy a doplňky: seznam toho, co užívá, a denní odškrtnutí. Neodškrtnutý den se počítá jako nula.
+// Vitamins and supplements: the list and daily ticks. An unticked day counts as zero.
 let vits = [],
   vitlog = [],
   vitEd = null,
   vitCode = '';
-const IU = 40; // 1 µg vitaminu D je 40 IU
-// Horní hranice EFSA pro dospělé. Hořčík se týká jen doplňků, ostatní celého příjmu.
+const IU = 40; // 1 µg of vitamin D is 40 IU
+// EFSA upper levels for adults. Magnesium is for supplements only, the others for total intake.
 const VMAX = { ca: 2500, mg: 250, zn: 25, d: 100, fe: 40 };
 const vitDay = (k) => vitlog.find((x) => x.date === k)?.items || [],
-  // Dávka se do dne ukládá celá, takže pozdější úprava doplňku nezmění historii.
+  // The full dose is saved with the day, so later edits don't change history.
   vitSum = (k) =>
     Object.fromEntries(MK.map((n) => [n, vitDay(k).reduce((s, x) => s + num(x[n]) * (num(x.n) || 1), 0)]));
 const vitDose = (v) => {
@@ -23,7 +23,7 @@ function drawVits() {
   $('vitbox').hidden = !nt;
   if (!nt) return;
   const taken = vitDay(day),
-    // Smazaný doplněk zůstane vidět u dne, kdy ho vzala.
+    // A deleted supplement stays visible on days it was taken.
     rows = [...vits, ...taken.filter((x) => !vits.some((v) => v.id === x.id))];
   $('vits').innerHTML =
     rows
@@ -63,8 +63,8 @@ $('v_nut').innerHTML = M.map(([k, l, u]) =>
     ? `<label>${l}<span class="pair"><input id="v_d" type="number" min="0" step="any" inputmode="decimal"><select id="v_unit" aria-label="Jednotka vitaminu D"><option>µg</option><option>IU</option></select></span></label>`
     : `<label>${l}, ${u}<input id="v_${k}" type="number" min="0" step="any" inputmode="decimal"></label>`,
 ).join('');
-// Doplňky, u kterých je složení jedné tablety (u prášku odměrky) dohledané na stránkách prodejců.
-// Evropská a australská verze se liší, proto jsou zvlášť. Před uložením je uživatelka porovná s etiketou.
+// Supplements with composition per tablet (or scoop) found on sellers' pages. European and Australian versions
+// differ, so they are separate. The user compares them with the label before saving.
 const VITDB = [
   { name: 'Pillar Performance Ultra Omega, kapsle', other: 'omega-3 1500 mg (EPA 540 mg, DHA 360 mg)' },
   { name: 'Pillar Performance Triple Magnesium, tablety (EU)', mg: 125 },
@@ -78,7 +78,8 @@ const VITDB = [
   { name: 'Pillar Performance Ultra Immune C, prášek 5 g', zn: 15, d: 25, other: 'vitamin C 1000 mg' },
 ];
 let vHits = [];
-// Vlastní doplňky a známé výrobky se hledají při psaní, Open Food Facts až na klepnutí kvůli limitu dotazů.
+// Own supplements and known products are searched while typing, Open Food Facts only on tap because of its query
+// limit.
 function vitHits(far = []) {
   const q = $('v_name').value.trim(),
     w = fold(q)
@@ -119,7 +120,7 @@ $('v_far').onclick = async () => {
 $('v_hits').onclick = (ev) => {
   const x = vHits[ev.target.closest('[data-vh]')?.dataset.vh];
   if (!x) return;
-  // Co už má v seznamu, tomu stačí počet.
+  // Already in the list: only the count is needed.
   if (x.id) {
     $('vd').close();
     return askVit(x);
@@ -133,7 +134,7 @@ $('v_hits').onclick = (ev) => {
     $('v_per').value = 1;
     $('v_other').value = x.other || '';
   }
-  // Složení zůstane vidět v řádku, formulář se sám nerozbalí, aby bylo hned po ruce uložení.
+  // The composition stays visible in the row and the form stays collapsed, so Save is within reach.
   $('v_hits').innerHTML = full ? `<li><span><small>${vitDose({ n: 1, ...x })}</small></span></li>` : '';
   $('v_far').hidden = true;
   $('v_more').open = !full;
@@ -153,17 +154,17 @@ $('vf').onsubmit = async (ev) => {
       other: $('v_other').value.trim(),
     };
   if (vitCode) v.code = vitCode;
-  // Ukládá se složení jedné tablety.
+  // Composition is stored per tablet.
   for (const k of MK) {
     const x = num($('v_' + k).value) / per;
     if (x) v[k] = k === 'd' && $('v_unit').value === 'IU' ? x / IU : x;
   }
   if (!v.name || !(await put('vits', v.id, v))) return;
   $('vd').close();
-  // Nově zadaný doplněk se rovnou zapíše na otevřený den.
+  // A new supplement is logged for the open day at once.
   if (fresh) await vitTake(v, v.n);
 };
-// Zapíše doplněk na otevřený den s daným počtem tablet, místo dřívějšího zápisu téhož.
+// Logs a supplement for the open day with the given count, replacing an earlier entry of the same one.
 async function vitTake(v, n) {
   const d = day,
     was = vitDay(d);
@@ -184,7 +185,8 @@ $('vq').onsubmit = async (ev) => {
   $('vqd').close();
   await vitTake(vitQ, vitCount('vq_n'));
 };
-// Známý kód se zeptá jen na počet. U nového se zkusí dohledat značka a název, složení databáze spolehlivě nemá.
+// A known code only asks for the count. For a new one look up brand and name, the database has no reliable
+// composition.
 $('vitbar').onchange = async (ev) => {
   const f = ev.target.files[0];
   ev.target.value = '';
@@ -209,7 +211,7 @@ $('vitbar').onchange = async (ev) => {
       : 'Tenhle kód v databázi není. Napiš značku a název, příště už ho poznám.',
   );
 };
-// Složení z etikety. Co není jednoznačné, zůstane prázdné: víc různých čísel u jedné látky, chybějící jednotka.
+// Composition from the label. Anything ambiguous stays empty: several numbers for one substance, or a missing unit.
 const VITRE = {
   ca: /vapnik|calcium|kalcium/,
   fe: /zelez|\biron\b/,
@@ -230,7 +232,7 @@ function vitSheet(text) {
     for (const l of L) {
       const at = l.match(re);
       if (!at) continue;
-      // Jen po další látku na stejném řádku.
+      // Only up to the next substance on the line.
       let t = l.slice(at.index + at[0].length);
       for (const [o, r] of Object.entries(VITRE)) if (o !== k && r.test(t)) t = t.slice(0, t.search(r));
       const v = [...t.matchAll(/(\d{1,3}(?: \d{3})+|\d+(?:[.,]\d+)?)\s*(mg|g|mcg|[µupyh]g|iu|m\. ?j\.?)(?![a-z])/g)]
@@ -244,7 +246,7 @@ function vitSheet(text) {
         .filter((n) => n > 0);
       if (v.length) found.push({ v, pc: /%/.test(l) });
     }
-    // Tabulka s procenty doporučené dávky má přednost před názvem sloučeniny.
+    // A table with % of the reference intake wins over the compound's name.
     const use = found.some((f) => f.pc) ? found.filter((f) => f.pc) : found,
       all = use.flatMap((f) => f.v);
     if (all.length && all.every((n) => Math.abs(n - all[0]) <= all[0] * 0.02)) x[k] = +all[0].toFixed(3);
@@ -259,7 +261,7 @@ function vitSheet(text) {
   if (per.size === 1 && [...per][0] <= 10) x.per = [...per][0];
   return x;
 }
-// Kde se anglické a české čtení neshodnou, zůstane pole prázdné.
+// Where the English and Czech readings disagree, the field stays empty.
 const vitJoin = (a, b) =>
   Object.fromEntries(
     [...MK, 'per']

@@ -1,4 +1,4 @@
-name: Denní kontrola aplikace
+name: Live app check
 on:
   schedule:
     - cron: '23 5 * * *'
@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  kontrola:
+  check:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

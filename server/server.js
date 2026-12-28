@@ -1,4 +1,4 @@
-// Vlastní server aplikace: běží jen na tomto počítači, ukládá data i klíč ke Garminu do složky data/.
+// Local server: runs only on this computer, stores data and the Garmin key in data/.
 const http = require('http'),
   fs = require('fs'),
   path = require('path'),
@@ -18,7 +18,7 @@ const PORT = Number(process.env.PORT) || 4321,
 
 fs.mkdirSync(DATA, { recursive: true, mode: 0o700 });
 const read = (f) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : {});
-// Zápis přes dočasný soubor, aby výpadek uprostřed nepoškodil uložená data.
+// Writes through a temporary file, so a crash midway doesn't damage saved data.
 const write = (f, v) => {
   fs.writeFileSync(f + '.tmp', JSON.stringify(v), { mode: 0o600 });
   fs.renameSync(f + '.tmp', f);
@@ -39,7 +39,7 @@ async function sync() {
     token = null;
     throw e;
   });
-  // Cyklus z Garminu doplní jen začátky, které ještě nejsou zapsané.
+  // Garmin cycles only add starts that aren't recorded yet.
   const known = Object.keys(db)
     .filter((p) => p.startsWith(LISTS + 'cycle/'))
     .map((p) => db[p].date);
@@ -123,7 +123,7 @@ function page(url, r) {
   if ((!reader && !f.startsWith(APP + path.sep)) || !fs.existsSync(f) || !fs.statSync(f).isFile())
     return r.writeHead(404).end();
   let b = fs.readFileSync(f);
-  // Náhrada služeb, které jinak dává claude.ai. Musí se načíst před ostatními skripty.
+  // Stand-in for the services claude.ai provides. Must load before the other scripts.
   if (f.endsWith('index.html'))
     b = b
       .toString()
@@ -135,7 +135,7 @@ function page(url, r) {
 const server = http.createServer(async (q, r) => {
   const port = server.address().port,
     hosts = [`localhost:${port}`, `127.0.0.1:${port}`];
-  // Cizí stránka otevřená ve stejném prohlížeči nesmí číst data ani posílat příkazy.
+  // Another page open in the same browser must not read data or send commands.
   if (!hosts.includes(q.headers.host)) return r.writeHead(403).end();
   try {
     const url = new URL(q.url, 'http://' + q.headers.host);
@@ -151,4 +151,4 @@ const server = http.createServer(async (q, r) => {
     r.end(JSON.stringify({ code }));
   }
 });
-server.listen(PORT, '127.0.0.1', () => console.log(`Aplikace běží na http://localhost:${server.address().port}`));
+server.listen(PORT, '127.0.0.1', () => console.log(`App running at http://localhost:${server.address().port}`));

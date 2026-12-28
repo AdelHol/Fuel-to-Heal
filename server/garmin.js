@@ -1,4 +1,4 @@
-// Garmin Personal API: výměna klíče za token, stažení dat a převod na tvar, který čte aplikace.
+// Garmin Personal API: exchange the key for a token, download data and convert them for the app.
 const BASE = process.env.GARMIN_BASE || 'https://personal.connectapi.garmin.com';
 const DAYS = 30;
 
@@ -31,7 +31,7 @@ async function getToken(key) {
         'POST',
       )
     ).trim();
-    // Token chodí jako prostý text, pro jistotu se přečte i z JSON.
+    // The token comes as plain text, JSON is accepted just in case.
     if (!t.startsWith('{') && !t.startsWith('"')) return t;
     const j = JSON.parse(t);
     return typeof j === 'string' ? j : j.access_token || j.token;
@@ -44,7 +44,7 @@ const iso = (d) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const isDay = (v) => /^\d{4}-\d\d-\d\d/.test(v || '');
 
-// Všechny objekty v odpovědi, ať je zabalená jakkoli.
+// All objects in the reply, however nested.
 function* objects(v) {
   if (Array.isArray(v)) for (const x of v) yield* objects(x);
   else if (v && typeof v === 'object') {
@@ -52,7 +52,7 @@ function* objects(v) {
     for (const x of Object.values(v)) yield* objects(x);
   }
 }
-// První kladné číslo pod některým z názvů, i ve vnořených objektech.
+// First positive number under any of the names, also in nested objects.
 function pick(o, names) {
   for (const n of names) for (const x of objects(o)) if (typeof x[n] === 'number' && x[n] > 0) return x[n];
   return 0;
@@ -61,7 +61,7 @@ const dayRows = (v) => [...objects(v)].filter((o) => isDay(o.calendarDate));
 
 const whole = (v) => (typeof v === 'number' && Number.isFinite(v) && v >= 0 ? Math.round(v) : undefined),
   tenth = (v) => (typeof v === 'number' && Number.isFinite(v) && v > 0 ? Math.round(v * 10) / 10 : undefined);
-// Jen vyplněné hodnoty, aby se do databáze neukládaly prázdné.
+// Only filled values, so empty ones aren't saved.
 const tidy = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== null && v !== ''));
 
 function readActivities(v) {
@@ -90,8 +90,8 @@ function readActivities(v) {
 }
 
 const minutes = (sec) => (typeof sec === 'number' && sec > 0 ? Math.round(sec / 60) : undefined),
-  // Místní čas chodí jako počet milisekund, který už posun pásma obsahuje.
-  // nebo jako text s datem, ve kterém stačí přečíst hodiny.
+  // Local time comes as milliseconds with the time zone already included, or as text with a date where reading the
+  // hours is enough.
   clock = (v) =>
     typeof v === 'number' && v > 0
       ? new Date(v).toISOString().slice(11, 16)
@@ -171,7 +171,7 @@ const bodyRow = (o) => ({
   w: Math.round((o.weight > 1000 ? o.weight / 1000 : o.weight) * 10) / 10,
   bf: o.bodyFat >= 5 && o.bodyFat <= 60 ? Math.round(o.bodyFat * 10) / 10 : null,
 });
-// Poslední vážení. Garmin posílá váhu v gramech.
+// Last weigh-in. Garmin sends weight in grams.
 function readBody(v) {
   const l = [...objects(v)]
     .filter((o) => isDay(o.calendarDate) && typeof o.weight === 'number' && o.weight > 0)
@@ -181,7 +181,7 @@ function readBody(v) {
   return l[0] || null;
 }
 
-// Datum může být text, pole [rok, měsíc, den] nebo zabalené v objektu.
+// The date can be text, an array [year, month, day] or wrapped in an object.
 function dayOf(v) {
   if (isDay(v)) return v.slice(0, 10);
   if (Array.isArray(v) && v.length >= 3)
@@ -210,7 +210,7 @@ function readCycle(v, today) {
   return [...seen.values()];
 }
 
-// back: o kolik dní zpět končí stažené období. Celý rok se skládá z dvanácti takových kusů.
+// back: how many days ago the period ends. A whole year is made of twelve such pieces.
 async function sync(token, back = 0) {
   const h = { Accept: 'application/json', Authorization: `Bearer ${token}` },
     now = new Date(new Date().setDate(new Date().getDate() - back)),
@@ -218,7 +218,7 @@ async function sync(token, back = 0) {
     from = iso(new Date(now.getFullYear(), now.getMonth(), now.getDate() - DAYS));
   const missing = [],
     codes = {};
-  // Jedna nedostupná část nesmí shodit celé načtení, ale musí být vidět.
+  // One unavailable part must not fail the whole load, but must be visible.
   const part = async (name, path) => {
     try {
       const t = await call(path, h);
@@ -241,7 +241,7 @@ async function sync(token, back = 0) {
     o = await part('', `/metrics-service/metrics/maxmet/daily/${from}/${to}`),
     w = await part('váha', `/weight-service/weight/range/${from}/${to}?includeAll=true`);
   let sleep = s;
-  // Souhrn za období může být prázdný nebo odmítnutý. Pak se poslední noci stáhnou po jedné.
+  // The period summary can be empty or refused. Then recent nights are fetched one by one.
   if (!back && !Object.values(readWellness(s)).length) {
     codes.sleep = s == null ? codes['spánek'] || 'empty' : dayRows(s).length ? 'unread' : 'no_rows';
     const l = [];
@@ -258,7 +258,7 @@ async function sync(token, back = 0) {
     }
   } else {
     codes.sleep = 'ok';
-    // Poslední noc se v souhrnu může objevit později než v denním přehledu.
+    // The last night can appear in the summary later than in the daily view.
     if (!back && !readWellness(s)[to]?.slm) {
       const x = await part('', `/sleep-service/sleep/dailySleep?date=${to}`);
       if (x) sleep = [s, x];
@@ -275,15 +275,15 @@ async function sync(token, back = 0) {
   };
 }
 
-// Začátky, které Garmin jen odhadl a uživatelka je nepotvrdila. Do záznamů nepatří.
+// Starts that Garmin only estimated and the user hasn't confirmed. They don't belong in the records.
 const readGuess = (v, today) =>
   [...objects(v)]
     .filter((o) => (o.predictedCycle || o.predicted) && !o.pregnancyCycle)
     .map((o) => dayOf(o.startDate || o.cycleStartDate))
     .filter((d) => d && d <= today);
 
-// Začátky cyklů za rok zpátky: ptá se vždy na den před posledním známým začátkem, takže se žádný nepřeskočí.
-// Odhad ani prázdná odpověď hledání nekončí, za nimi můžou být další skutečné záznamy.
+// Cycle starts a year back: always ask for the day before the last known start, so none is skipped. An estimate or an
+// empty reply doesn't end the search, real records may follow.
 async function cycles(token, today) {
   const h = { Accept: 'application/json', Authorization: `Bearer ${token}` },
     out = [],

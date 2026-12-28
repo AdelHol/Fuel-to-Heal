@@ -1,4 +1,4 @@
-// Propojení s Garminem: sledování odmítnuté, povolení tlačítkem, uložená data po dalším otevření.
+// Garmin connection: watching refused, permission by button, saved data after reopening.
 const { chromium } = require('playwright-core'),
   assert = require('assert'),
   fs = require('fs'),

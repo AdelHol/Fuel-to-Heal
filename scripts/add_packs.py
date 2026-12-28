@@ -1,4 +1,4 @@
-"""Doplni do foods.json velikost baleni: python3 add_packs.py cz.tsv foods.json
+"""Add pack sizes to foods.json: python3 add_packs.py cz.tsv foods.json
 Ke kazdemu vyrobku prida [baleni v g] nebo [baleni v g, kus v g], kdyz je baleni slozene, napr. 5 x 20 g."""
 import csv, json, re, sys
 
@@ -31,12 +31,12 @@ a = json.load(open(sys.argv[2]))
 n = 0
 for x in a:
     del x[10:]
-    # Kdyz velikost chybi, byva v nazvu, tam ale jen s jednotkou a ne jako obsah zivin (napr. 20 g protein).
+    # A missing size is often in the name, but only with a unit and not as nutrient content (e.g. 20 g protein).
     p = pack(text.get(x[0], ''))
     if not p and not re.search(r'protein|b[íi]lkov|cukr|sugar', x[1], re.I):
         p = pack(x[1])
         p = p if p and p[0] >= 15 else None
-    # Porce vetsi nez cele baleni je chyba zapisu.
+    # A portion larger than the pack is a data error.
     if p and x[9] and x[9] > p[0] * 1.05:
         x[9] = None
     if p:

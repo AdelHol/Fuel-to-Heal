@@ -1,4 +1,4 @@
-const TABS = ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj'],
+const TABS = ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj', 'motivace'],
   OLD = { cyklus: 'telo', prehled: 'vyvoj' };
 function status() {
   const t = target(day),
@@ -18,14 +18,16 @@ function drawFrame() {
   for (const x of TABS) $(x).hidden = x !== tab;
   document.querySelectorAll('[data-t]').forEach((b) => b.setAttribute('aria-selected', b.dataset.t === tab));
   $('title').textContent =
-    tab === 'vyvoj'
-      ? 'Vývoj'
-      : tab === 'kalendar'
-        ? 'Kalendář'
-        : isNow
-          ? 'Dnes, ' + name
-          : name[0].toUpperCase() + name.slice(1);
-  $('daynav').hidden = ['vyvoj', 'kalendar'].includes(tab);
+    tab === 'motivace'
+      ? 'Motivace'
+      : tab === 'vyvoj'
+        ? 'Vývoj'
+        : tab === 'kalendar'
+          ? 'Kalendář'
+          : isNow
+            ? 'Dnes, ' + name
+            : name[0].toUpperCase() + name.slice(1);
+  $('daynav').hidden = ['vyvoj', 'kalendar', 'motivace'].includes(tab);
   document.body.classList.toggle('istoday', isNow);
   $('next').disabled = day >= shift(now(), 1);
   $('first').hidden = !!set || !setKnown;
@@ -67,7 +69,7 @@ const route = () => {
   draw();
 };
 addEventListener('hashchange', route);
-// Rozepsaný formulář se při překreslení nepřepíše uloženými údaji.
+// Redrawing must not overwrite a half-filled form with saved data.
 let setDirty = false;
 function fillSet() {
   if (set && !setDirty) for (const k of ['w', 'h', 'a', 's', 'bf', 'n', 'b', 'r']) $('s_' + k).value = set[k] || '';
@@ -78,7 +80,7 @@ function openSet() {
   show('telo');
   $('s_msg').previousElementSibling.scrollIntoView({ block: 'start' });
 }
-// Barvy se ukládají k ostatnímu vzhledu, takže jsou stejné na telefonu i na počítači.
+// Colours are saved with the rest of the look, so they match on all devices.
 function drawThemes() {
   $('themes').innerHTML = Object.entries(THEMES)
     .map(
@@ -88,7 +90,7 @@ function drawThemes() {
     .join('');
   document.querySelectorAll('[data-md]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.md === mode));
 }
-// Na telefonu jsou tlačítka z hlavičky v nabídce.
+// On phones the header buttons are in the menu.
 $('menu').onclick = () => {
   $('menulang').textContent = lang === 'en' ? 'Čeština' : 'English';
   $('menud').showModal();
@@ -115,7 +117,7 @@ $('lang').onclick = async () => {
   redraw();
   if (db) await put('settings', 'look', { av: 0, sc: null, ...look, lang });
 };
-// Po změně jazyka se překreslí i to, co se jinak kreslí jen jednou.
+// After a language change, also redraw what is normally drawn once.
 function redraw() {
   scene = -1;
   drawGarmin();

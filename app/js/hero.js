@@ -1,7 +1,8 @@
-// Obrázek dne: panáček postupuje k cíli podle přijaté energie. Málo energie = tábor na startu, víc než výdej = letí.
+// Picture of the day: the figure moves towards the goal with energy eaten. Too little = camp at the start, above
+// expenditure = flying.
 const DEMO = 2400;
 let scene = -1;
-// Lomená čára od začátku cesty po daný podíl, poslední bod je poloha panáčka.
+// Polyline from the start to the given share, the last point is the figure's position.
 function trailTo(share) {
   const { trail, legs, len } = SCENES[scene];
   let left = Math.min(1, share) * len;
@@ -14,16 +15,16 @@ function trailTo(share) {
   }
   return out;
 }
-// Kde panáček je. Dnešek začíná v táboře, u skončeného dne do tábora patří pokrytí pod 75 %.
+// Where the figure is. Today starts at the camp; a finished day belongs there when under 75 % covered.
 function heroMode(kcal, need, isNow) {
   if (!need) return 'camp';
   if (kcal > need + 100) return 'fly';
   return kcal / need < (isNow ? 0.15 : 0.75) ? 'camp' : 'climb';
 }
-// Úsek z jídla je žlutý, úsek z alkoholu fialový.
+// The food part is yellow, the alcohol part purple.
 const FOOD_C = '#ffd95a',
   ALK_C = '#b07be0';
-// Hora: panáček jde po klikaté cestě, celá je vidět najednou.
+// Mountain: the figure walks a winding path, all visible at once.
 function onMountain(mode, share, food, alk) {
   const line = trailTo(share),
     draw = (l, c) => `<polyline points="${l}" fill="none" stroke="${c}" stroke-width="7" stroke-linejoin="bevel"/>`;
@@ -31,7 +32,7 @@ function onMountain(mode, share, food, alk) {
     (alk && share > food ? draw(line, ALK_C) : '') + (food > 0 ? draw(trailTo(food), FOOD_C) : '');
   return mode === 'camp' ? [470, 406] : mode === 'fly' ? [735, 180] : line.at(-1);
 }
-// Závod: panáček je uprostřed a krajina ubíhá, vzdálenější vrstvy pomaleji.
+// Race: the figure stays centred and the landscape scrolls, distant layers slower.
 function onCourse(mode, share, food, alk) {
   const x = mode === 'camp' ? 0 : share * TRACK,
     bar = (a, b, y, h, c) => (b > a ? `<path d="M${a} ${y}H${b}V${y + h}H${a}z" fill="${c}"/>` : ''),
@@ -48,7 +49,7 @@ function onCourse(mode, share, food, alk) {
     `<path d="M758 402h4v24h-4zM762 402h14v10h-14z" fill="#f4f9fc"/><path d="M${mini(share) - 6} 406h12v16h-12z" fill="#ff6b81"/>`;
   return mode === 'fly' ? [745, 196] : [600, ROAD_Y + 6];
 }
-// only: z alkoholu je víc než třetina přijaté energie, na konci trasy místo cíle čeká rakev a smrtka.
+// only: over a third of the energy is from alcohol, so a coffin and the Grim Reaper replace the goal.
 function paintHero({ kcal, alk, need, isNow, only, first }) {
   const real = heroMode(kcal, need, isNow),
     mode = only && real === 'fly' ? 'climb' : real,
@@ -62,13 +63,13 @@ function paintHero({ kcal, alk, need, isNow, only, first }) {
     size = sc.trail ? 5 : 9,
     q = sc.trail ? 2 : 3,
     pose = mode === 'camp' ? 'stand' : mode === 'fly' ? 'fly' : goal ? 'cheer' : 'move';
-  // Zastávka na bazálním výdeji, na hoře u cesty, na trati jako vlajka u silnice a značka na malé mapě.
+  // Basal stop: beside the path on the mountain, a flag by the road and a mark on the mini map on tracks.
   const q1 = need && first < need ? first / need : 0;
   $('h_stop').style.display = q1 ? '' : 'none';
   if (q1) {
     const [a, b] = sc.trail ? trailTo(q1).at(-1) : [q1 * TRACK, ROAD_Y - 14];
     $('h_stop').setAttribute('transform', `translate(${a} ${b})`);
-    // Na hoře vlaje doleva, aby ji panáček nezakryl.
+    // On the mountain it flies left so the figure doesn't cover it.
     $('h_stopb').setAttribute('transform', sc.trail ? 'translate(-68 0)' : '');
     $('h_stopf').setAttribute('fill', kcal >= first ? '#ffd95a' : '#f4f9fc');
     if (!sc.trail) $('h_mini').innerHTML += `<path d="M${438 + 320 * q1} 404h4v18h-4z" fill="#f4f9fc"/>`;
@@ -81,11 +82,11 @@ function paintHero({ kcal, alk, need, isNow, only, first }) {
   $('h_camp').style.display = mode === 'camp' || !sc.trail ? '' : 'none';
   $('h_fig').dataset.mode = mode;
   $('h_fig').dataset.age = age;
-  // Nohy jsou ve 12. řádku a střed těla ve 3. sloupci sítě.
+  // Feet are in grid row 12, the body centre in column 3.
   const k = pose !== 'fly' || sc.trail ? 1 : sc.pose === 'bike' ? 0.5 : 0.62,
     av = look.av || 0;
   $('h_fig').setAttribute('transform', `translate(${x - 3.5 * size * k} ${y - 12 * size * k}) scale(${k})`);
-  // Stín na zemi, ve vzduchu žádný není.
+  // Ground shadow, none in the air.
   for (const [n, val] of Object.entries({ cx: x, cy: y, rx: size * (sc.pose === 'bike' && pose === 'move' ? 8 : 3.4) }))
     $('h_shadow').setAttribute(n, val);
   $('h_shadow').style.display = mode === 'fly' || (only && full) ? 'none' : '';
@@ -104,7 +105,7 @@ let figure = '',
   heroNow = null,
   heroRun = 0,
   sim = null;
-// Panáček dojde na nové místo plynule, pokud si uživatelka pohyb v systému nevypnula.
+// The figure moves smoothly unless the user turned motion off in the system.
 function moveHero(to, jump) {
   const from = heroNow,
     run = ++heroRun;
@@ -144,7 +145,7 @@ function drawHero(jump) {
     $('plate').innerHTML = scenery(at);
   }
   const sc = SCENES[scene];
-  // Bez vyplněných údajů běží simulace na ukázkovém cíli.
+  // Without settings the simulation uses a sample goal.
   const own = target(day),
     t = own || (sim ? { kcal: DEMO, rmr: 1400 } : null),
     isNow = day === now(),
@@ -185,7 +186,7 @@ function drawHero(jump) {
   $('km').textContent = sc.km
     ? `${(sc.km * (mode === 'camp' ? 0 : Math.min(1, need ? kcal / need : 0))).toLocaleString(loc(), { maximumFractionDigits: 1 })} z ${sc.km.toLocaleString(loc())} km`
     : '';
-  // V simulaci má řádek místo pořád, aby obrázek neposkočil.
+  // The line keeps its place in the simulation so the picture doesn't jump.
   $('alk').hidden = !(t && (alk > 0 || sim));
   $('alk').style.visibility = alk > 0 ? '' : 'hidden';
   $('alk').textContent = only
@@ -202,7 +203,7 @@ function drawHero(jump) {
   moveHero({ kcal, alk, need, isNow, only, first }, jump === true || heroDay !== day);
   heroDay = day;
 }
-// Simulace: posuvníky hýbou panáčkem, nic se nezapisuje.
+// Simulation: sliders move the figure, nothing is saved.
 $('simopen').onclick = () => {
   if (sim) sim = null;
   else {
@@ -210,7 +211,7 @@ $('simopen').onclick = () => {
       a = alcohol(day),
       top = Math.ceil(((target(day)?.kcal || DEMO) * 1.5) / 100) * 100;
     sim = { food: Math.max(0, e - a), alk: a, scene };
-    // Pivo a víno mají i cukry, ty se počítají k alkoholu.
+    // Beer and wine contain sugars too, counted as alcohol here.
     sim.mix = Math.max(0, drinks(day) - a);
     $('simfood').max = Math.max(top, sim.food);
     $('simalk').max = Math.max(top, a);

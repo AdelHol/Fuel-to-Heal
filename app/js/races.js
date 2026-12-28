@@ -1,18 +1,18 @@
-// Odměna za najezený týden: když každý den od pondělí do neděle vyjde aspoň na zvolenou mez, odemkne se prohlížení závodů.
-// Cíl dne se tím nemění. Bazál je jen nejnižší mez, proto karta vždycky ukazuje i dny s celým cílem.
+// Weekly reward: when every day from Monday to Sunday reaches the chosen limit, browsing races unlocks. The day's
+// goal doesn't change. Basal is only the lowest limit, so the card always shows days with the whole goal too.
 let races = {};
 const weekOf = (k) => {
   const mon = shift(k, -((dt(k).getDay() + 6) % 7));
   return [...Array(7)].map((_, i) => shift(mon, i));
 };
-// Energie z alkoholu se do odměny nepočítá.
+// Energy from alcohol doesn't count towards the reward.
 const fed = (k) => {
   const t = target(k),
     e = eaten(k).kcal - alcohol(k);
   return !t || !(e > 0) ? 0 : e >= t.kcal * 0.97 ? 2 : e >= t.rmr * 0.99 ? 1 : 0;
 };
 const weekDone = (w) => w.every((k) => fed(k) >= (races.goal === 'full' ? 2 : 1));
-// Splněný týden odemkne závody do konce toho dalšího. Vrací poslední odemčený den, nebo nic.
+// A complete week unlocks races until the end of the next one. Returns the last unlocked day, or nothing.
 function racesUntil() {
   const w = weekOf(now());
   if (weekDone(w)) return shift(w[6], 7);
@@ -20,6 +20,7 @@ function racesUntil() {
 }
 function drawWeek() {
   $('week').hidden = !set;
+  $('wkfirst').hidden = !!set || !setKnown;
   if (!set) return;
   const w = weekOf(now()),
     need = races.goal === 'full' ? 2 : 1,
@@ -66,6 +67,7 @@ function drawWeek() {
     .join('');
 }
 const raceSave = (v) => put('settings', 'races', { goal: 'min', list: [], ...races, ...v });
+$('wkset').onclick = () => openSet();
 $('wkgoal').onchange = () => raceSave({ goal: $('wkgoal').value });
 $('racef').onsubmit = async (ev) => {
   ev.preventDefault();

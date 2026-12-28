@@ -1,5 +1,5 @@
-// Kolik z aktivity se počítá, volí se v Moje údaje. Údaje uložené před touhle volbou ji nemají a platí pro ně 80 %,
-// nový účet začíná s celou aktivitou.
+// Share of activity that counts, set in Moje údaje. Settings saved before this option lack it and use 80 %, new
+// accounts start at 100 %.
 const actShare = () => (set?.ak === 1 ? 1 : 0.8);
 function train(k) {
   const w = set?.w || 0,
@@ -22,7 +22,7 @@ function train(k) {
     }));
   return { done, pl, all: [...done, ...pl.filter((p) => !p.hit && k >= now())] };
 }
-// Energie z alkoholu: u alkoholických nápojů to, co nevysvětlí sacharidy, bílkoviny a tuky.
+// Energy from alcohol: for alcoholic drinks, what carbs, protein and fat don't explain.
 const DRINK =
   /\b(piv[oa]|vin[oa]|sekt|prosecco|sampansk|cava|vodk|rum|tuzemak|whisk|bourbon|gin|liker|becherovk|fernet|slivovic|palenk|hruskovic|merunkovic|destilat|tvrdy alkohol|medovin|svarak|svaren|punc|grog|aperol|spritz|cider|mojito|koktejl|drink|martini|tequil|konak|brandy|radler|jagermeister|burcak|absint|vermut|cinzano|portsk|beers?\b|wine\b|spirits?\b|champagne|liqueur|schnapps|bourbon|port wine|mead\b)/;
 function alcoholOf(m) {
@@ -32,16 +32,16 @@ function alcoholOf(m) {
   return rest > Math.max(5, num(m.kcal) * 0.15) ? rest : 0;
 }
 const alcohol = (k) => meals.filter((m) => m.date === k).reduce((s, m) => s + alcoholOf(m), 0);
-// Energie z alkoholických nápojů i s jejich cukrem, a jestli je to víc než třetina všeho přijatého.
+// Energy from alcoholic drinks including their sugar, and whether it exceeds a third of the total.
 const drinks = (k) => meals.filter((m) => m.date === k && alcoholOf(m) > 0).reduce((s, m) => s + num(m.kcal), 0);
 const tooMuch = (drink, all) => drink > 0 && drink > all / 3 + 0.01;
-// Den jen z alkoholu: alkoholické nápoje a k nim nejvýš 50 kcal z čehokoli jiného.
+// Alcohol-only day: alcoholic drinks plus at most 50 kcal of anything else.
 const onlyAlcohol = (k) => {
   const ms = meals.filter((m) => m.date === k),
     rest = ms.filter((m) => !alcoholOf(m)).reduce((s, m) => s + num(m.kcal), 0);
   return alcohol(k) > 0 && rest < 50;
 };
-// Intenzita z průměrného tepu: podíl tepové rezervy, do 40 % lehká, do 60 % střední.
+// Intensity from average heart rate: share of heart rate reserve, up to 40 % light, up to 60 % moderate.
 function intensity(a) {
   if (!a.hr) return '';
   const rs = Object.values(well)
@@ -52,7 +52,7 @@ function intensity(a) {
     r = (a.hr - rest) / (top - rest);
   return r < 0.4 ? 'lehká' : r < 0.6 ? 'střední' : 'vysoká';
 }
-// Bilance dne: přijaté kalorie proti celému výdeji, stejnému jako na záložce Dnes.
+// Balance: calories eaten against the whole expenditure, the same as on Dnes.
 function balance(k) {
   const t = target(k),
     done = train(k).done,
@@ -78,7 +78,7 @@ function target(k) {
     eff = t.all.reduce((s, a) => s + a.min * (['ride', 'run', 'ski', 'swim'].includes(a.g) ? 1 : 0.5), 0);
   const ffm = set.bf ? set.w * (1 - set.bf / 100) : 0,
     calc = ffm ? 370 + 21.6 * ffm : 10 * set.w + 6.25 * set.h - 5 * set.a + (set.s === 'm' ? 5 : -161),
-    // Bazální výdej z InBody má přednost. Hodnota daleko od výpočtu je nejspíš překlep nebo chyba čtení.
+    // InBody basal rate wins. A value far from the formula is probably a typo or a misreading.
     ib = set.r >= calc * 0.85 && set.r <= calc * 1.25,
     rmr = ib ? set.r : calc;
   const base = set.b || rmr * set.n,
@@ -106,7 +106,7 @@ function target(k) {
     ea: ffm ? (kcal - exAll) / ffm : 0,
   };
 }
-// Průměrný celý výdej za 14 dní před dnem k. Bez načtených tréninků by vyšel nízko, proto pak 0.
+// Average whole expenditure over the 14 days before k. Without workouts loaded it would be too low, so 0.
 function meanNeed(k) {
   const days = [...Array(14)].map((_, i) => shift(k, -1 - i));
   if (!set || !acts.some((a) => a.date <= days[13]) || !acts.some((a) => days.includes(a.date))) return 0;

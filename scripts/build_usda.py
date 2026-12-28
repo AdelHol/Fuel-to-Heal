@@ -1,9 +1,9 @@
-"""Velky seznam potravin z USDA SR28 (anglicky): python3 build_usda.py <slozka s FOOD_DES.txt a NUT_DATA.txt> <WEIGHT.txt> <vystup usda.json>"""
+"""Large food list from USDA SR28 (English): python3 build_usda.py <folder with FOOD_DES.txt and NUT_DATA.txt> <WEIGHT.txt> <output usda.json>"""
 import json, re, sys
 
 D = sys.argv[1].rstrip('/') + '/'
 row = lambda l: [x.strip('~') for x in l.rstrip('\r\n').split('^')]
-# Bez kojenecke vyzivy, jidel americkych retezcu a tradicnich pokrmu puvodnich obyvatel.
+# Without baby food, US restaurant chains and traditional indigenous dishes.
 SKIP = {'0300', '2100', '3500', '3600'}
 food = {r[0]: r[2] for r in map(row, open(D + 'FOOD_DES.txt', encoding='latin-1')) if r[1] not in SKIP}
 N = {'208': 'kcal', '205': 'c', '203': 'p', '204': 'f', '301': 'ca', '303': 'fe', '291': 'fib', '304': 'mg', '309': 'zn', '328': 'd', '418': 'b12'}
@@ -12,7 +12,7 @@ for l in open(D + 'NUT_DATA.txt', encoding='latin-1'):
     r = row(l)
     if r[1] in N and r[0] in food:
         nut.setdefault(r[0], {})[N[r[1]]] = float(r[2])
-# Porce z domacnosti: nejvys 4 na potravinu, bez unci a galonu.
+# Household portions: at most 4 per food, no ounces or gallons.
 size = {}
 for l in open(sys.argv[2], encoding='latin-1'):
     r = row(l)

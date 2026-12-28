@@ -1,10 +1,10 @@
-// Živé dohledání výrobku podle čárového kódu v Open Food Facts.
+// Live product lookup by barcode in Open Food Facts.
 const BASE = process.env.OFF_BASE || 'https://world.openfoodfacts.org',
   FIELDS = 'code,product_name,product_name_cs,brands,nutriments';
 const n = (v, max) => (v === '' || v == null || !(Number(v) >= 0 && Number(v) <= max) ? null : Number(v));
 const round = (v) => (v == null ? null : Math.round(v * 100) / 100);
 
-// Záznamy píšou dobrovolníci, zjevně chybné hodnoty se zahodí.
+// Records are written by volunteers, obviously wrong values are dropped.
 function clean(p) {
   const x = p?.nutriments || {},
     kcal = n(x['energy-kcal_100g'], 900),
@@ -15,7 +15,7 @@ function clean(p) {
   if (!name || [kcal, c, pr, f].includes(null) || c + pr + f > 105) return null;
   if (kcal && kcal === c && c === pr && pr === f) return null;
   if (Math.abs(4 * c + 4 * pr + 9 * f - kcal) > Math.max(30, kcal * 0.3)) return null;
-  // Minerály a vitaminy jsou v gramech.
+  // Minerals and vitamins are in grams.
   const mg = (k, max) => (n(x[k + '_100g'], 1) == null ? null : n(x[k + '_100g'] * 1e3, max)),
     ug = (k, max) => (n(x[k + '_100g'], 1) == null ? null : n(x[k + '_100g'] * 1e6, max));
   const v = {
@@ -37,9 +37,9 @@ function clean(p) {
     ...v,
   };
 }
-// Prohlížeč vlastní user-agent poslat nemá, dotaz by kvůli němu mohl odmítnout.
+// A browser can't send its own user agent, the request could be refused.
 const headers = typeof window === 'undefined' ? { 'user-agent': 'FoodDiary/1.0' } : {};
-// Hledání podle názvu mezi všemi výrobky na světě, jen na vyžádání kvůli limitu 10 dotazů za minutu.
+// Search by name among all products worldwide, only on request because of the limit of 10 queries a minute.
 const SEARCH = process.env.OFF_SEARCH || 'https://search.openfoodfacts.org';
 async function find(q) {
   const u = `${SEARCH}/search?` + new URLSearchParams({ q, langs: 'cs,en', page_size: 40, fields: FIELDS });
@@ -50,12 +50,12 @@ async function find(q) {
     ((await r.json()).hits || [])
       .map((p) => ({ ...clean(p), code: /^\d{8,14}$/.test(p.code) ? p.code : '' }))
       .filter((x) => x.name && !seen.has(x.name) && seen.add(x.name))
-      // Kód od 859 znamená registraci v Česku, takové výrobky jdou dopředu.
+      // Codes starting with 859 are registered in Czechia, those come first.
       .sort((a, b) => b.code.startsWith('859') - a.code.startsWith('859'))
       .slice(0, 10)
   );
 }
-// Jen značka a název. U doplňků bývají živiny v databázi chybně nebo vůbec.
+// Brand and name only. For supplements, nutrients in the database are often wrong or missing.
 const label = async (code) => titled(await load(code));
 function titled(p) {
   const name = String(p?.product_name_cs || p?.product_name || '').trim(),
@@ -77,7 +77,7 @@ async function load(code) {
   if (!r.ok) throw new Error('off ' + r.status);
   return (await r.json()).product;
 }
-// Doplňky podle názvu: energie u nich většinou chybí, proto jen značka, název a kód.
+// Supplements by name: energy is mostly missing, so only brand, name and code.
 async function labels(q) {
   const u = `${SEARCH}/search?` + new URLSearchParams({ q, langs: 'cs,en', page_size: 20, fields: FIELDS }),
     r = await fetch(u, { headers, signal: AbortSignal.timeout(12000) });

@@ -1,4 +1,4 @@
-// Vlastní server s napodobeným Garminem: vložení klíče, načtení dat, ochrana dat a uložení po restartu.
+// Local server with a fake Garmin: key entry, data load, data protection and persistence after restart.
 const { chromium } = require('playwright-core'),
   assert = require('assert'),
   fs = require('fs'),
@@ -54,12 +54,12 @@ const fake = http.createServer((q, r) => {
       ],
     },
   }[u.pathname];
-  // HRV schválně chybí, aplikace to má přiznat.
+  // HRV is missing on purpose, the app should say so.
   v ? r.end(JSON.stringify(v)) : r.writeHead(404).end();
 });
 const meteo = http.createServer((q, r) => {
   if (q.url.includes('/api/v2/product/')) {
-    // První výrobek je v pořádku, druhý má u všeho jedničku a aplikace ho má odmítnout.
+    // The first product is fine, the second has 1 everywhere and must be refused.
     const ok = q.url.includes('8590000000015'),
       v = (a) => (ok ? a : 1);
     const nutriments = {
@@ -72,7 +72,7 @@ const meteo = http.createServer((q, r) => {
     return r.end(JSON.stringify({ product: { product_name: 'Nový výrobek', brands: 'Značka,Jiná', nutriments } }));
   }
   if (q.url.startsWith('/search?')) {
-    // Hledání podle názvu: druhý výrobek nemá energii a nesmí projít.
+    // Search by name: the second product has no energy and must not pass.
     assert.match(q.url, /q=ovesn/);
     const n = { 'energy-kcal_100g': 60, carbohydrates_100g: 7, proteins_100g: 1, fat_100g: 3 };
     const hit = (code, product_name, nutriments) => ({ code, product_name, brands: ['xx:Oatly'], nutriments });
@@ -96,7 +96,7 @@ const meteo = http.createServer((q, r) => {
   };
   r.end(JSON.stringify({ daily }));
 });
-// Napodobený Claude Code: ověří zadání a vrátí jídelníček, u fotky jednu potravinu.
+// Fake Claude Code: checks the prompt and returns a menu, or one food for a photo.
 const FAKE_CLAUDE = `#!${process.execPath}
 let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{
 const c=JSON.parse(s).message.content,a=process.argv,t=c.at(-1).text;
@@ -146,7 +146,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     const p = await b.newPage({ viewport: { width: 390, height: 844 } });
     p.on('pageerror', (e) => assert.fail(e));
     p.setDefaultTimeout(5000);
-    // Čtečka, která nikdy neodpoví, nesmí zápis zaseknout.
+    // A reader that never answers must not block logging.
     await p.addInitScript(
       () =>
         (window.BarcodeDetector = class {
@@ -182,7 +182,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.waitForFunction(() => /^Rohlík/.test(document.querySelector('#res li').textContent));
     assert.match(await p.textContent('#res li'), /Rohlík, bílé pečivo\d+ kcal, 1 kus \(43 g\)/);
     await p.click('#res li');
-    // Dva kusy k obědu ve 12:30, pak stejné množství v gramech.
+    // Two pieces for lunch at 12:30, then the same amount in grams.
     await p.fill('#p_n', '2');
     await p.fill('#p_time', '12:30');
     assert.equal(await p.inputValue('#p_meal'), 'l');
@@ -195,14 +195,14 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     );
     await p.waitForFunction(() => /Rohlík/.test(document.querySelector('#logged').textContent));
 
-    // Zápis s desetinnými čísly jde upravit, změní se jen čas a chod.
+    // An entry with decimals can be edited, only time and meal change.
     await p.click('#res li');
     await p.selectOption('#p_unit', 'g');
     await p.fill('#p_n', '64.5');
     await p.fill('#p_time', '02:00');
     assert.equal(await p.inputValue('#p_meal'), 's3');
     await p.click('#pf .main');
-    // Hláška s „Vrátit zpět“ chvíli překrývá spodek stránky, řádek je proto potřeba posunout doprostřed.
+    // The undo toast covers the bottom of the page for a while, so scroll the row to the middle.
     const late = p.locator('#logged li', { hasText: '02:00' }).locator('[data-e]');
     await late.evaluate((e) => e.scrollIntoView({ block: 'center' }));
     await late.click();
@@ -215,7 +215,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#pf .main');
     assert.match(await p.textContent('#p_per'), /nejvýš 5 000 g/);
     await p.click('#pd [data-x]');
-    // Každá základní potravina a jídlo má pojmenovanou porci s rozumnou hmotností a porce mají anglický název.
+    // Every basic food and dish has a named portion with a sensible weight and an English name.
     const poor = await p.evaluate(
       () =>
         [...BASIC, ...DISHES].filter((x) => {
@@ -231,13 +231,13 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       }),
       [],
     );
-    // Výrobek: malé balení celé, u většího obvyklá míra a balení jako další volba.
+    // Product: small pack whole, larger one offers the usual measure with the pack as an option.
     const of = (x) => p.evaluate((v) => portions(v).map((u) => u.join(' ').trim()), x);
     assert.deepEqual(await of({ name: 'Krém', kcal: 540, s: 350, pack: [350] }), ['100', 'porce 350']);
     assert.deepEqual(await of({ name: 'Tyčinka', pack: [45] }), ['balení 45', '100']);
     assert.deepEqual(await of({ name: 'Bílý jogurt selský', pack: [400] }), ['kelímek 150', '100', 'balení 400']);
     assert.deepEqual(await of({ name: 'Něco', s: 30, pack: [100, 20] }), ['kus 20', 'porce 30', 'balení 100', '100']);
-    // Uložené jídlo se zapíše celé jedním klepnutím a zápis jde vrátit.
+    // A saved meal is logged with one tap and can be undone.
     const n = await p.locator('#logged li:not(.chod)').count();
     await p.click('#logged [data-ss]');
     await p.fill('#sd_name', 'Moje rychlovka');
@@ -250,7 +250,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#toast button');
     await total(n);
     await p.click('[data-hs=last]');
-    // Velké databáze: nález se zapíše, uloží mezi vlastní potraviny a příště se najde rovnou.
+    // Large databases: a find is logged, saved to own foods and found directly next time.
     assert.match(await p.textContent('#res'), /Rohlík/);
     await p.fill('#q', 'ovesny napoj zkusebni');
     await p.click('#more');
@@ -285,7 +285,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.waitForFunction(() => /v seznamu není/.test(document.querySelector('#n_msg').textContent));
     assert.equal(await p.inputValue('#n_kcal'), '');
     await p.click('#nd [data-x]');
-    // InBody z fotky předvyplní formulář, uloží se až po potvrzení.
+    // InBody from a photo prefills the form, saved only after confirmation.
     const print = await b.newPage();
     await print.setContent('<h1>InBody</h1><p>Weight 61.5 kg</p>');
     const pdf = { name: 'vysledek.pdf', mimeType: 'application/pdf', buffer: await print.pdf() };
@@ -296,7 +296,8 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('[data-b=inbody]');
     await p.setInputFiles('#ibshot', { name: 'x.docx', mimeType: 'application/msword', buffer: Buffer.from('x') });
     await ibSays('neumím');
-    // JPG bez typu, dlouhý list se pošle ve dvou částech; nečitelný obrázek a nepřihlášený Claude mají vlastní hlášku.
+    // JPG without a type, a long sheet is sent in two parts; an unreadable image and a signed-out Claude have their
+    // own messages.
     const jpg = await p.evaluate(async () => {
       const c = document.createElement('canvas');
       c.width = 1640;
@@ -340,10 +341,10 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('[data-b=hand]');
     assert.equal(await p.inputValue('#s_w'), '61.5');
     assert.equal(await p.inputValue('#s_h'), '171');
-    // Bazální výdej z InBody je základ cíle, nesmyslná hodnota se nepoužije.
+    // InBody basal rate is the base of the goal, a nonsense value isn't used.
     assert.equal(await p.inputValue('#s_r'), '1433');
     const parts = await p.evaluate(() => {
-      // Údaje bez volby aktivity (uložené dřív) počítají 80 %.
+      // Settings without the activity option (saved earlier) use 80 %.
       delete set.ak;
       draw();
       const t = target(now()),
@@ -351,7 +352,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       set.r = 700;
       const odd = target(now());
       set.r = keep;
-      // Aktivita se počítá z 80 %, celá jen po přepnutí. Běžný pohyb přes den v cíli zůstává vždy.
+      // Activity counts at 80 %, fully only after switching. Daily movement always stays in the goal.
       set.ak = 1;
       const all = target(now());
       delete set.ak;
@@ -372,7 +373,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('.tabs [data-t=dnes]');
     await p.locator('#calc').screenshot({ path: path.join(os.tmpdir(), 'v-calc.png') });
     await p.click('.tabs [data-t=telo]');
-    // Starší měření jde jen do historie.
+    // An older measurement goes only to history.
     await p.click('[data-b=inbody]');
     await p.fill('#i_date', '2025-12-01');
     await p.dispatchEvent('#i_date', 'change');
@@ -382,14 +383,14 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await ibSays('nezměnil');
     assert.equal(await p.locator('#iblist li').count(), 2);
     assert.equal(await p.inputValue('#s_w'), '61.5');
-    // Váha z Garminu se použije až po klepnutí.
+    // Garmin weight is used only after a tap.
     await p.click('[data-b=garmin]');
     assert.match(await p.textContent('#gbody'), /60,4 kg/);
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-garmin.png'), fullPage: true });
     await p.click('#guse');
     await p.waitForFunction(() => document.querySelector('#s_w').value === '60.4');
 
-    // Kalendář: naplánovat, připomenout na Dnes, dokončit s dalším termínem.
+    // Calendar: plan, remind on Dnes, complete with a next date.
     await p.click('.tabs [data-t=kalendar]');
     await p.selectOption('#ck_t', 'blood');
     await p.selectOption('#ck_r', '3');
@@ -397,7 +398,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#ckf button');
     await p.waitForFunction(() => /Krevní odběr: feritin.*dnes/s.test(document.querySelector('#cknext').textContent));
     assert.equal(await p.locator('#calgrid .sel .plan').count(), 1);
-    // Bilance: dnes je zapsané jídlo, včera jen trénink.
+    // Balance: food logged today, only a workout yesterday.
     const bt = (await p.textContent('#calbal')).replace(/\s/g, ' ');
     assert.match(bt, /Bilance zatím−[\d ]+ kcal.*Přijaté.*Celkové.*Aktivní kalorie \(Garmin\)910 kcal/);
     const [inn, all, bal] = await p.evaluate(() => {
@@ -412,7 +413,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.evaluate(() => document.documentElement.scrollWidth), 390);
     await p.click('.tabs [data-t=dnes]');
     assert.match(await p.textContent('#due'), /Krevní odběr: feritin, dnes/);
-    // Simulace na hoře: tábor, stoupání, vrchol, let a mlha z alkoholu, nic se nezapíše.
+    // Simulation on the mountain: camp, climb, summit, flight and alcohol haze, nothing is saved.
     await p.emulateMedia({ reducedMotion: 'reduce' });
     const before = await p.textContent('#of'),
       mode = () => p.getAttribute('#h_fig', 'data-mode'),
@@ -439,7 +440,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     }
     assert.match(await p.textContent('#sub'), /letíš/);
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-den.png') });
-    // Bez výběru se motivy střídají po dnech.
+    // Without a choice, themes alternate by day.
     const order = await p.evaluate(() => [0, 1, 2, 3].map((n) => sceneOf(shift(now(), n))));
     assert.equal(new Set(order.slice(0, 3)).size, 3);
     assert.equal(order[0], order[3]);
@@ -472,7 +473,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
           assert(feet <= tabs + 2, `${i} ${width} ${share}: záložky zakrývají panáčka`);
         }
       }
-      // Alkohol: panáček stárne po stupních, bez alkoholu je zase mladý.
+      // Alcohol: the figure ages in steps and is young again without it.
       await slide('simfood', need * 0.4);
       for (const [alk, age] of [
         [100, '1'],
@@ -491,7 +492,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-hora-alk.png') });
     await p.click('#simclose');
     assert.equal(await p.textContent('#of'), before);
-    // Výběr avatara a motivu v Tělo se uloží a platí na Dnes i v simulaci.
+    // The avatar and theme chosen in Tělo are saved and used on Dnes and in the simulation.
     await p.click('.tabs [data-t=telo]');
     await p.click('[data-b=hand]');
     const ms = await p.evaluate(() => {
@@ -503,7 +504,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     });
     assert(ms < 400, `překreslení trvá ${ms} ms`);
     if (process.env.TIMES) console.log('draw', Math.round(ms), 'ms');
-    // Každý avatar jde nakreslit ve všech pózách i věku, a výběr má překlad pro každého.
+    // Every avatar can be drawn in all poses and ages, and has a translated name.
     assert.deepEqual(
       await p.evaluate(() => {
         const bad = [];
@@ -524,7 +525,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.evaluate(() => (document.querySelector('#toast').hidden = true));
     await p.screenshot({ path: path.join(os.tmpdir(), 'v-look.png'), fullPage: true });
     assert.deepEqual(await p.evaluate(() => [sceneOf(now()), sceneOf(shift(now(), 1)), look.av]), [2, 2, 2]);
-    // Bez vyplněných údajů jede simulace na ukázkovém cíli.
+    // Without settings the simulation uses a sample goal.
     await p.evaluate(() => {
       window.keep = set;
       set = null;
@@ -563,7 +564,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.waitForFunction(() => /hotovo: v normě/.test(document.querySelector('#callist').textContent));
     assert.equal(await p.locator('#cknext li').count(), 1);
     assert(await p.isHidden('#due'));
-    // Kontrola splněná před termínem se zapíše na dnešek.
+    // A check-up done early is recorded for today.
     await p.evaluate(() =>
       put('checks', 'early', { date: shift(now(), 1), type: 'dxa', note: '', rep: 0, done: false }),
     );
@@ -571,7 +572,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.inputValue('#cd_date'), await p.evaluate(() => now()));
     await p.click('#cdf [type=submit]');
     await p.waitForFunction(() => checks.find((c) => c.id === 'early').date === now());
-    // Plán počítaný do celku je vidět i v kalendáři a smazání jde vrátit.
+    // A plan counted in the total also shows in the calendar, deleting it can be undone.
     await p.evaluate(() => put('plans', 'pl', { date: now(), g: 'run', min: 45 }));
     for (const id of ['#callist', '#ballist'])
       await p.waitForFunction((q) => /45 min, v plánu, asi/.test(document.querySelector(q).textContent), id);
@@ -581,7 +582,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     await p.click('#toast button');
     await p.waitForFunction(() => plans.length === 1);
     await p.evaluate(() => del('plans', 'pl'));
-    // Hledání: jiné tvary slov, synonyma, česká jídla a složené jídlo po částech.
+    // Search: other word forms, synonyms, Czech dishes and a combined dish by parts.
     await p.evaluate(() => shop());
     const top = (q) => p.evaluate((t) => search(t).map((x) => x.name), q);
     for (const [q, want] of [
@@ -603,7 +604,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       }),
       'svařák se počítá jako alkohol',
     );
-    // Víc než třetina energie z alkoholu: na konci čeká rakev a smrtka, dost jídla je zruší.
+    // Over a third of energy from alcohol: coffin and Grim Reaper at the end, enough food removes them.
     const only = await p.evaluate(() => {
       const keep = meals,
         d = day,
@@ -625,12 +626,12 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       out.push(look().slice(1));
       meals = [m('Guláš', 9000, 20)];
       out.push(look().slice(1));
-      // Hranice je třetina přijaté energie: přesně třetina ještě ne, kousek nad ní ano.
+      // The limit is a third of energy eaten: exactly a third not yet, just above it yes.
       meals = [m('Vodka', 3000, 0), m('Guláš', 6000, 20)];
       out.push(look().slice(1));
       meals = [m('Vodka', 3100, 0), m('Guláš', 6000, 20)];
       out.push(look().slice(1));
-      // Pivo se počítá celé i s cukrem, džus a mléko ne.
+      // Beer counts whole with its sugar, juice and milk don't.
       meals = [m('Pivo', 200, 20), m('Guláš', 350, 20)];
       out.push(look().slice(1));
       meals = [m('Džus', 500, 120), m('Mléko', 500, 40), m('Rohlík', 200, 40)];
@@ -650,7 +651,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
       ['', ''],
       ['none', ''],
     ]);
-    // Vlastní potravina: nemožné živiny neprojdou, nesedící kalorie chtějí potvrdit.
+    // Own food: impossible nutrients are refused, mismatched calories need confirmation.
     await p.evaluate(() => openNew(''));
     for (const [k, v] of Object.entries({ name: 'Zkouška', kcal: 100, c: 90, p: 90, f: 90 }))
       await p.fill('#n_' + k, String(v));
@@ -692,7 +693,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert(!(await (await fetch(root + '/api/garmin', { headers: { 'x-app': '1' } })).text()).includes(KEY));
     assert.equal(fs.statSync(path.join(dir, 'keys.json')).mode & 0o777, 0o600);
 
-    // Angličtina: na žádné záložce nezůstane český text, volba přežije obnovení a uložená data se nemění.
+    // English: no Czech text left on any tab, the choice survives a reload and saved data don't change.
     const stored = await p.evaluate(() => JSON.stringify(meals)),
       leftovers = () =>
         p.evaluate(() => {
@@ -709,7 +710,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
           return out.filter((t) => CZECH.test(t) && !own.test(t));
         });
     await p.evaluate(() => $('lang').click());
-    for (const t of ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj']) {
+    for (const t of ['dnes', 'jidlo', 'trenink', 'telo', 'kalendar', 'vyvoj', 'motivace']) {
       await p.click(`.tabs [data-t=${t}]`);
       await p.waitForTimeout(60);
       {
@@ -717,7 +718,7 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
         assert.equal(l.length, 0, 'nepřeložené na ' + t + ': ' + l.join(' | '));
       }
     }
-    assert.match(await p.textContent('.tabs'), /Today.*Food.*Activity.*Body.*Calendar.*Progress/);
+    assert.match(await p.textContent('.tabs'), /Today.*Food.*Activity.*Body.*Calendar.*Progress.*Rewards/);
     assert.equal((await top('egg'))[0], 'Vejce');
     assert.equal((await top('beer'))[0], 'Pivo');
     assert.equal(await p.evaluate(() => alcoholOf({ name: 'Beer', kcal: 215, c: 17, p: 2, f: 0 }) > 100), true);
@@ -732,10 +733,10 @@ out({is_error:false,result:'\`\`\`json '+JSON.stringify(img?[{...m('Testovací m
     assert.equal(await p.evaluate(() => JSON.stringify(meals)), stored);
     await p.evaluate(() => $('lang').click());
     await p.waitForFunction(() => look.lang === 'cs');
-    assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj/);
+    assert.match(await p.textContent('.tabs'), /Dnes.*Jídlo.*Aktivita.*Tělo.*Kalendář.*Vývoj.*Motivace/);
     assert.match(await p.textContent('#calc'), /Cíl dne/);
 
-    // Historie: starší záznamy se načtou, až když je potřeba, a úprava nezaokrouhlí, co se nezměnilo.
+    // History: older records load on demand, and an edit doesn't round what wasn't changed.
     await p.evaluate(async () => {
       for (const [i, n] of [75, 200, 300].entries())
         await put('meals', 'old' + i, {

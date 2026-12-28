@@ -1,4 +1,4 @@
-// Sestaví verzi s vlastním přihlášením do dist/: společná aplikace + cloud/ + nastavení Firebase.
+// Builds the version with its own sign-in into dist/: shared app + cloud/ + Firebase settings.
 const fs = require('fs'),
   path = require('path'),
   crypto = require('crypto'),
@@ -10,11 +10,11 @@ fs.cpSync(at('app'), dist, { recursive: true });
 fs.rmSync(path.join(dist, 'js/local.js'));
 for (const f of ['manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png'])
   fs.copyFileSync(at('cloud', f), path.join(dist, f));
-// Písmo i čtečka kódů jsou součástí aplikace, takže se nic nestahuje od třetích stran a funguje to i bez signálu.
+// Font and barcode reader are bundled, so nothing loads from third parties and it works offline.
 fs.rmSync(path.join(dist, 'vendor'), { recursive: true });
 fs.mkdirSync(path.join(dist, 'vendor'));
 fs.copyFileSync(at('node_modules/@zxing/library/umd/index.min.js'), path.join(dist, 'vendor/zxing.js'));
-// Čtení InBody v telefonu: PDF a rozpoznávání písma. Stáhne se, až když je potřeba.
+// InBody reading on the phone: PDF and OCR. Downloaded only when needed.
 for (const f of ['pdf.min.js', 'pdf.worker.min.js', 'pdfjs-LICENSE.txt'])
   fs.copyFileSync(at('app/vendor', f), path.join(dist, 'vendor', f));
 fs.mkdirSync(path.join(dist, 'vendor/ocr'));
@@ -45,7 +45,7 @@ require('esbuild').buildSync({
   outfile: path.join(dist, 'js/cloud.js'),
   define: {
     'process.env': '{}',
-    // Čas posledního zápisu do repozitáře, v aplikaci je vidět v Propojení jako verze.
+    // Time of the last commit, shown in Propojení as the version.
     BUILT: JSON.stringify(
       require('child_process').execFileSync('git', ['log', '-1', '--format=%cI'], { cwd: root }).toString().trim(),
     ),
@@ -62,9 +62,9 @@ html = put(
   '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">\n',
   '',
 );
-// Pomocný skript pro claude.ai tu nemá co dělat a zakázal by ho seznam povolených zdrojů.
+// The claude.ai helper script has no use here and the allowed sources would block it.
 html = html.replace(/<script type="module">[\s\S]*?<\/script>\n?/, '');
-// Prohlížeč pustí jen skripty z aplikace a dotazy na vyjmenované servery, i kdyby se do stránky dostal cizí kód.
+// The browser allows only the app's scripts and listed servers, even if foreign code got into the page.
 const local = process.env.FB_CONFIG ? ' http://127.0.0.1:9099 http://127.0.0.1:8080' : '',
   csp = [
     "default-src 'none'",
@@ -119,4 +119,4 @@ fs.writeFileSync(
     .replace('__VERSION__', version)
     .replace('__FILES__', JSON.stringify(['./', ...files.filter((f) => !/^vendor\/(ocr|pdf)/.test(f))])),
 );
-console.log('dist: ' + files.length + ' souborů');
+console.log('dist: ' + files.length + ' files');

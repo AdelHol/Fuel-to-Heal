@@ -1,4 +1,4 @@
-/* Barevné motivy: tři barvy, každá tmavá a světlá. Obrázek nahoře a krátká zpráva dole jsou vždy tmavé. */
+/* Three colours, each dark and light. The picture on top and the toast are always dark. */
 :root,
 :root :is(.hero, #toast) {
   color-scheme: dark;
@@ -232,7 +232,7 @@ p {
 #lang {
   border-color: var(--teal);
 }
-/* Obrázek stojí nad záložkami, aby byl vidět i začátek trasy. */
+/* The picture sits above the tabs so the start of the route is visible. */
 .hero:not(.small) {
   background:
     linear-gradient(#234a2d, #234a2d) bottom / 100% 48px no-repeat,
@@ -711,7 +711,7 @@ em.per {
   margin-bottom: 20px;
   border-color: var(--c);
 }
-/* Oznámení nesmí blokovat tlačítka pod sebou, klepnout jde jen na jeho vlastní. */
+/* The toast must not block buttons below it, only its own is tappable. */
 #toast {
   pointer-events: none;
 }
@@ -763,7 +763,7 @@ em.per {
   margin: 0;
   color: var(--soft);
 }
-/* Čtyři snímky pohybu, bez animací stojí první. */
+/* Four motion frames, without animation the first one stays. */
 .fr1,
 .fr2,
 .fr3 {
@@ -972,7 +972,7 @@ li.chod button {
     visibility: hidden;
   }
 }
-/* Verze do telefonu nemá Clauda ani Garmin, jejich ovládání se schová. */
+/* The phone version hides controls for Claude and Garmin. */
 .phone [data-ai],
 .phone [data-garmin],
 .phone:not(.garmin) [data-g] {
@@ -1037,7 +1037,7 @@ li.chod button {
   margin-top: 10px;
 }
 
-/* Výběr barev */
+/* Colour picker */
 #themes button {
   flex-direction: column;
   gap: 6px;
@@ -1068,7 +1068,7 @@ li.chod button {
 #newver[hidden] {
   display: none;
 }
-/* Značka na čáře živin: vlevo bazál, vpravo pohyb a aktivita. */
+/* Mark on the nutrient bar: basal on the left, movement and activity on the right. */
 .bar {
   position: relative;
 }
@@ -1110,7 +1110,7 @@ li.chod button {
   display: grid;
   gap: 8px;
 }
-/* Telefon: záložky dole pod palcem, nízká hlavička, okna vyjíždějí zdola, seznamy s malými tlačítky. */
+/* Phone: tabs at the bottom, low header, bottom sheets, lists with small buttons. */
 @media (max-width: 600px) {
   body {
     padding-bottom: calc(64px + env(safe-area-inset-bottom));
@@ -1202,7 +1202,7 @@ li.chod button {
     position: fixed;
     inset: auto 0 0;
     display: grid;
-    grid-template-columns: repeat(6, 1fr);
+    grid-template-columns: repeat(7, 1fr);
     gap: 0;
     margin: 0;
     padding-bottom: env(safe-area-inset-bottom);
@@ -1217,8 +1217,8 @@ li.chod button {
     border: 0;
     background: none;
     color: var(--soft);
-    font-size: 12px;
-    letter-spacing: -0.3px;
+    font-size: 11px;
+    letter-spacing: -0.6px;
     text-transform: none;
   }
   .tabs svg {
@@ -1303,7 +1303,7 @@ li.chod button {
     content: '✕';
     font-size: 17px;
   }
-  /* Regenerace jako dlaždice po dvou: hodnota dne velká, vlastní průměr pod ní. */
+  /* Recovery as tiles in two columns: large value of the day, own average below. */
   .rec,
   .rec tbody {
     display: block;
@@ -1354,13 +1354,13 @@ li.chod button {
   html {
     scroll-padding: 70px 0 90px;
   }
-  /* Pod 16 px by iPhone při psaní stránku přiblížil. */
+  /* iPhones zoom in on fields under 16 px. */
   input,
   textarea,
   select {
     font-size: 16px !important;
   }
-  /* Panáčci v jedné řadě, posouvá se prstem do strany. */
+  /* Avatars in one row, swiped sideways. */
   #avs {
     grid-template-columns: none;
     grid-auto-flow: column;
@@ -1368,7 +1368,7 @@ li.chod button {
     overflow-x: auto;
     padding-bottom: 8px;
   }
-  /* Poslední řádek jde odrolovat i nad hlášku. */
+  /* The last row can be scrolled above the toast. */
   body:has(#toast:not([hidden])) {
     padding-bottom: calc(170px + env(safe-area-inset-bottom));
   }
@@ -1386,7 +1386,7 @@ li.chod button {
   }
 }
 
-/* Týden k závodům */
+/* Week towards races */
 .vh {
   position: absolute;
   width: 1px;

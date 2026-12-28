@@ -1,4 +1,5 @@
-// Čtení InBody v telefonu na vymyšleném listu: fotka, PDF s textem a CSV. Bez Claude a bez cizích serverů.
+// InBody reading on the phone with an invented sheet: photo, PDF with text and CSV. No Claude, no third-party
+// servers.
 const { chromium } = require('playwright-core'),
   { execFileSync } = require('child_process'),
   assert = require('assert'),
@@ -14,7 +15,7 @@ const srv = http.createServer((q, r) => {
   if (!f.startsWith(dist) || !fs.existsSync(f)) return r.writeHead(404).end();
   r.writeHead(200, { 'content-type': TYPE[f.split('.').pop()] || 'application/octet-stream' }).end(fs.readFileSync(f));
 });
-// Vymyšlená osoba: 61,2 kg, tuk 13,5 kg, bazální výdej podle 47,7 kg beztukové hmoty 1400 kcal.
+// Invented person: 61.2 kg, fat 13.5 kg, basal rate for 47.7 kg fat-free mass 1400 kcal.
 const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
   SHEET = `<body style="font:26px Arial;margin:50px;width:1300px;color:#111;background:#fff"><h1>InBody</h1>
 <p>ID 0001 &nbsp; Výška 168cm &nbsp; Věk 29 &nbsp; Pohlaví Žena &nbsp; Datum 2026.10.05. 08:15</p>
@@ -41,7 +42,7 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
     const s = await b.newPage({ viewport: { width: 1400, height: 1000 } });
     await s.setContent(SHEET);
     const pdf = await s.pdf({ width: '1400px', height: '1100px', printBackground: true });
-    // Fotka: mírně natočená, se stínem a menším kontrastem.
+    // Photo: slightly rotated, shaded, lower contrast.
     await s.evaluate(() => {
       document.documentElement.style.background = '#777';
       document.body.style.cssText += ';transform:rotate(1.2deg);filter:contrast(.8) blur(.4px)';
@@ -58,7 +59,7 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
     await Promise.all(
       [
         ['list.jpg', 'image/jpeg', jpg],
-        // Bez přípony a typu, jak ho někdy pošle telefon.
+        // No extension or type, as phones sometimes send it.
         ['InBody', '', jpg],
         ['list.pdf', 'application/pdf', pdf],
         ['list.csv', 'text/csv', Buffer.from(csv)],
@@ -85,7 +86,7 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
           Object.keys(WANT),
         );
         assert.deepEqual(got, WANT, name + ' ' + (await p.textContent('#ib_msg')));
-        // Poškozený nebo neznámý obrázek a cizí formát řeknou, co s tím.
+        // A damaged or unknown image and a foreign format say what to do.
         if (name === 'list.pdf')
           for (const [bytes, say] of [
             ['\0\0\0\x18ftypheic0000', /ulož ho jako JPG/i],
@@ -97,7 +98,7 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
               say.source,
             );
           }
-        // Cizí text nesmí nic vyplnit.
+        // Unrelated text must not fill anything.
         if (name === 'list.csv') {
           await p.evaluate(() => document.querySelector('#ibf').reset());
           await p.setInputFiles('#ibshot', { name: 'x.csv', mimeType, buffer: Buffer.from('a,b\n1,2\n') });
@@ -107,7 +108,7 @@ const row = (...c) => '<tr>' + c.map((x) => `<td>${x}</td>`).join('') + '</tr>',
       }),
     );
     assert.deepEqual(errors, []);
-    // Soubor nikam neodchází: všechno se čte z aplikace.
+    // The file goes nowhere: everything loads from the app.
     assert.deepEqual([...hosts], [new URL(url).host]);
     console.log('InBody OK');
   } catch (e) {

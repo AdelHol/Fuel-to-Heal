@@ -1,4 +1,5 @@
-// Fotky a texty čte Claude Code přihlášený na tomto počítači. Běží bez nástrojů, takže jen odpoví textem.
+// Photos and texts are read by Claude Code signed in on this computer. It runs without tools, so it only answers with
+// text.
 const { spawn } = require('child_process'),
   fs = require('fs'),
   os = require('os'),
@@ -15,7 +16,7 @@ const ARGS = [
   ...['--tools', '', '--safe-mode', '--strict-mcp-config', '--no-session-persistence', '--model', 'sonnet'],
   ...['--system-prompt', 'Odpovídej přesně v požadovaném tvaru, bez úvodu a bez komentáře.'],
 ];
-// Pořadí: vlastní nastavení, PATH, obvyklá místa instalace.
+// Order: own setting, PATH, usual install locations.
 function find() {
   if (process.env.CLAUDE_BIN) return fs.existsSync(process.env.CLAUDE_BIN) ? process.env.CLAUDE_BIN : null;
   const home = os.homedir(),

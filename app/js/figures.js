@@ -1,4 +1,4 @@
-// Panáček: tvary v síti čtverečků, které se samy dostínují a obtáhnou. K tomu avataři, pózy a stárnutí.
+// The figure: shapes on a pixel grid with automatic shading and outline, plus avatars, poses and ageing.
 const AVATARS = [
   {
     name: 'Původní',
@@ -30,7 +30,7 @@ const AVATARS = [
   { name: 'Zrzavé vlasy', shirt: '#6bb8e0', pack: '#ff6b81', skin: '#f6d5b5', hair: '#d9622b', cut: 'long' },
   { name: 'Tmavé kudrny', shirt: '#19cfa9', pack: '#ff6b81', skin: '#a8714a', hair: '#3d2a22', cut: 'curly' },
   { name: 'Krátké vlasy', shirt: '#b88be6', pack: '#ffd95a', skin: '#e0ac7e', hair: '#5a3826', cut: 'short' },
-  // Pořadí se ukládá, nové postavy proto patří na konec.
+  // The index is stored, so add new avatars at the end.
   {
     name: 'Dva copánky',
     girl: true,
@@ -134,7 +134,7 @@ const NAVY = '#27406b',
   LINE = '#0d1a2e',
   WOOD = '#a06a3f';
 const px = (x, y, w, h, c) => `<rect x="${x * 4}" y="${y * 4}" width="${w * 4}" height="${h * 4}" fill="${c}"/>`;
-// Odstín barvy: k > 0 světlejší, k < 0 tmavší.
+// Colour shade: k > 0 lighter, k < 0 darker.
 const shade = (hex, k) =>
   '#' +
   [1, 3, 5]
@@ -145,7 +145,7 @@ const shade = (hex, k) =>
         .padStart(2, '0');
     })
     .join('');
-// Tvary v jednotkách panáčka: obdélník, elipsa, úsečka s tloušťkou a kruh kola.
+// Shapes in figure units: rectangle, ellipse, thick line and wheel.
 const box = (c, x, y, w, h) => ({ c, b: [x, y, x + w, y + h], in: () => true });
 const oval = (c, x, y, rx, ry = rx) => ({
   c,
@@ -167,9 +167,9 @@ const bar = (c, r, x1, y1, x2, y2) => ({
     return Math.hypot(a - x1 - t * dx, b - y1 - t * dy) <= r;
   },
 });
-// Bez stínu a obrysu, pro oči, špice kol a podobné drobnosti.
+// No shading or outline, for eyes, spokes and other details.
 const flat = (s) => ({ ...s, flat: true });
-// Nakreslí tvary do sítě: q čtverečků na jednotku, strana čtverečku je size / q.
+// Draws shapes on the grid: q pixels per unit, pixel size is size / q.
 function pixels(shapes, size, q) {
   const cells = new Map(),
     s = size / q,
@@ -211,12 +211,12 @@ function pixels(shapes, size, q) {
     })
     .join('');
 }
-// Konec úsečky: úhel 0 míří dolů, kladný dopředu.
+// End of a line: angle 0 points down, positive forward.
 const swing = (x, y, len, deg) => [
   x + len * Math.sin((deg * Math.PI) / 180),
   y + len * Math.cos((deg * Math.PI) / 180),
 ];
-// Noha: stehno, lýtko a bota. Vzdálenější noha je tmavší.
+// Leg: thigh, calf and shoe. The far leg is darker.
 function leg(v, x, y, a, b, o = {}) {
   const k = swing(x, y, 1.75, a),
     f = swing(...k, 1.75, b),
@@ -234,9 +234,9 @@ function arm(v, x, y, a, b, far) {
     d = far ? -0.28 : 0;
   return [bar(shade(v.skin, d), 0.46, ...e, ...h), bar(shade(v.shirt, d), 0.6, x, y, ...swing(x, y, 1, a))];
 }
-// Alkohol panáčka zestaří: 1 prošedivělé vlasy, 2 bílé vlasy a drdol, 3 stařena v šátku, ohnutá a o holi.
+// Alcohol ages the figure: 1 greying hair, 2 white hair in a bun, 3 old woman with a headscarf and a cane.
 const ageOf = (alk) => (alk <= 0 ? 0 : alk < 150 ? 1 : alk < 350 ? 2 : 3);
-// Hlava se středem v x, y. Vlasy vlají podle snímku.
+// Head centred at x, y. Hair moves with the frame.
 function headOf(v, age, x, y, wave) {
   const hair = ['', '#a9a29c', '#eef0f3', '#eef0f3'][age] || v.hair,
     man = set?.s === 'm',
@@ -299,7 +299,7 @@ function headOf(v, age, x, y, wave) {
   ];
 }
 const torsoOf = (v, x1, y1, x2, y2) => [bar(v.shirt, 1.55, x1, y1, x2, y2)];
-// Sukně přes stehna, na kole ji nahrazují kraťasy.
+// Skirt over the thighs, shorts on the bike.
 const skirtOf = (v) =>
   v.skirt ? [box(v.skirt, 1.6, 7.1, 2.9, 0.7), box(v.skirt, 1.2, 7.8, 3.7, 0.7), box(v.skirt, 0.9, 8.5, 4.3, 0.6)] : [];
 const packOf = (v, x, y) => [
@@ -321,7 +321,7 @@ const WALK = [
     [-6, -96, 18, -6],
   ];
 const BIKE_LEN = 1.95;
-// Koleno z polohy kyčle a šlapky.
+// Knee from the hip and pedal positions.
 function knee(h, f) {
   const dx = f[0] - h[0],
     dy = f[1] - h[1],
@@ -373,7 +373,7 @@ function bike(v, age, i) {
     bar(v.shirt, 0.6, 4.3, 3.7, 5.2, 4.7),
   ];
 }
-// Konec trasy, když je celý den jen z alkoholu: rakev a smrtka s kosou. Zem je ve 12. řádku, střed v nule.
+// End of the route on an alcohol-only day: coffin and Grim Reaper. Ground is row 12, centre is 0.
 const coffin = (c, x, y, h, w) => ({
   c,
   b: [x - w, y, x + w, y + h],
@@ -408,7 +408,7 @@ const theEnd = (size, q) => {
     q,
   );
 };
-// Pózy: stand, cheer, walk, run, bike. Vrátí snímky, které se střídají v CSS, bez animací zůstane první.
+// Poses: stand, cheer, walk, run, bike. Returns frames that CSS alternates; without animation the first one stays.
 function person(av, age, pose, size, q = 2) {
   const v = AVATARS[av] || AVATARS[0],
     bent = age === 3,

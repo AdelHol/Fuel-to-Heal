@@ -1,4 +1,4 @@
-name: Garmin do telefonu
+name: Garmin sync
 on:
   schedule:
     - cron: '17,47 3-22 * * *'

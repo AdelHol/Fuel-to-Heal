@@ -1,4 +1,4 @@
-// Měření InBody: z fotky nebo ručně. Klíč, popis, jednotka, nejmenší a největší přijatá hodnota.
+// InBody measurement from a photo or by hand. Key, label, unit, lowest and highest accepted value.
 const IB = [
   ['smm', 'Kosterní svaly (SMM)', 'kg', 5, 80],
   ['fat', 'Tuk', 'kg', 1, 120],
@@ -23,7 +23,7 @@ const cz = (v) => v.toLocaleString(loc(), { maximumFractionDigits: 1 }),
     return n >= a && n <= b ? n : null;
   };
 let ibRun = 0;
-// PDF se převede na obrázky přímo v prohlížeči, stačí první čtyři strany.
+// PDF is turned into images in the browser, the first four pages are enough.
 async function pdfLib() {
   if (window.pdfjsLib) return;
   await script('vendor/pdf.worker.min.js');
@@ -46,7 +46,7 @@ async function pdfPages(f) {
   d.destroy();
   return out;
 }
-// Rozdělí soubory na obrázky a text. Vyhodí 'type' u jiného formátu.
+// Splits files into images and text. Throws 'type' for other formats.
 async function ibParts(fs) {
   const images = [];
   let text = '';
@@ -59,10 +59,10 @@ async function ibParts(fs) {
   }
   return { images: images.slice(0, 4), text: text.slice(0, 30000) };
 }
-// Výška, věk a pohlaví přečtené ze souboru, formulář měření je neukazuje.
+// Height, age and sex read from the file, not shown in the form.
 let ibMore = {};
 $('i_date').max = now();
-// Starší měření, než je poslední uložené, výpočet cíle samo nezmění.
+// A measurement older than the latest one doesn't change the goal by itself.
 $('i_date').onchange = () => ($('ibuse').checked = !bodies.some((b) => b.date > $('i_date').value));
 $('ibf').onsubmit = async (ev) => {
   ev.preventDefault();
@@ -128,7 +128,7 @@ $('ibshot').onchange = async (ev) => {
       $(id).value = v;
       n++;
     };
-    // Zbytky po předchozím souboru se nesmí smíchat s novým měřením.
+    // Leftovers from the previous file must not mix with the new measurement.
     for (const [k] of IBALL) $('i_' + k).value = '';
     for (const [k, , , a, b] of IBALL) fill('i_' + k, within(x?.[k], a, b));
     if (!n) return m('Hodnoty jsem v souboru nenašla. Zkus ostřejší fotku nebo PDF, nebo hodnoty opiš níže.');

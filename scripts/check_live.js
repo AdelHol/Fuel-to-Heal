@@ -1,4 +1,4 @@
-// Denní kontrola živé aplikace: jen čte, nic nezapisuje a nepotřebuje žádné heslo.
+// Daily check of the live app: read-only, needs no password.
 const fs = require('fs'),
   path = require('path');
 const URL_ = 'https://adelhol.github.io/Fuel-to-Heal/',
@@ -13,7 +13,7 @@ const get = async (u, o = {}) => {
     try {
       const r = await fetch(u, { ...o, signal: AbortSignal.timeout(20000) });
       if (r.status < 500) return r;
-      last = Error('stav ' + r.status);
+      last = Error('status ' + r.status);
     } catch (e) {
       last = e;
     }
@@ -25,47 +25,47 @@ const must = (ok, text) => {
   if (!ok) throw Error(text);
 };
 const CHECKS = {
-  'Aplikace se načte': async () => {
+  'App loads': async () => {
     const r = await get(URL_),
       t = await r.text();
-    must(r.ok && t.includes('Doplnit výdej'), 'stav ' + r.status);
-    must(t.includes('Content-Security-Policy'), 'chybí seznam povolených serverů');
+    must(r.ok && t.includes('Doplnit výdej'), 'status ' + r.status);
+    must(t.includes('Content-Security-Policy'), 'content security policy missing');
   },
-  'Soubory aplikace jsou celé': async () => {
+  'All app files are served': async () => {
     const sw = await (await get(URL_ + 'sw.js')).text(),
       files = JSON.parse(sw.match(/FILES = (\[.*?\]);/s)[1]);
     files.push('vendor/pdf.min.js', 'vendor/ocr/worker.min.js', 'vendor/ocr/ces.traineddata.gz');
-    for (const f of files) must((await get(URL_ + f, { method: 'HEAD' })).ok, 'chybí ' + f);
+    for (const f of files) must((await get(URL_ + f, { method: 'HEAD' })).ok, 'missing ' + f);
   },
-  'Data nejdou přečíst bez přihlášení': async () => {
+  'Data unreadable without sign-in': async () => {
     for (const p of ['data/users/x/lists/meals', 'data', 'test']) {
       const r = await get(
         `https://firestore.googleapis.com/v1/projects/${project}/databases/(default)/documents/${p}?key=${key}`,
       );
-      must(r.status === 403, `${p}: stav ${r.status}`);
+      must(r.status === 403, `${p}: status ${r.status}`);
     }
   },
-  'Přihlašování odpovídá': async () => {
+  'Sign-in responds': async () => {
     const r = await get('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + key, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: '{}',
     });
-    must(/MISSING_|INVALID_/.test(await r.text()), 'stav ' + r.status);
+    must(/MISSING_|INVALID_/.test(await r.text()), 'status ' + r.status);
   },
-  'Hledání potravin': async () => {
+  'Food search': async () => {
     const r = await get('https://search.openfoodfacts.org/search?q=tvaroh&page_size=2', UA);
-    must((await r.json()).hits?.length, 'žádný výsledek');
+    must((await r.json()).hits?.length, 'no result');
   },
-  'Čárový kód': async () => {
+  Barcode: async () => {
     const r = await get('https://world.openfoodfacts.org/api/v2/product/3017620422003.json?fields=product_name', UA);
-    must((await r.json()).product?.product_name, 'výrobek nenalezen');
+    must((await r.json()).product?.product_name, 'product not found');
   },
-  Počasí: async () => {
+  Weather: async () => {
     const r = await get(
       'https://api.open-meteo.com/v1/forecast?latitude=50&longitude=14&daily=temperature_2m_max&timezone=auto',
     );
-    must((await r.json()).daily?.time?.length, 'žádná předpověď');
+    must((await r.json()).daily?.time?.length, 'no forecast');
   },
 };
 (async () => {
@@ -73,7 +73,7 @@ const CHECKS = {
   for (const [name, f] of Object.entries(CHECKS))
     await f().then(
       () => console.log('OK     ' + name),
-      (e) => (bad++, console.log('CHYBA  ' + name + ': ' + e.message)),
+      (e) => (bad++, console.log('FAIL   ' + name + ': ' + e.message)),
     );
   process.exit(bad ? 1 : 0);
 })();

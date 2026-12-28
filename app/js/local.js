@@ -1,5 +1,5 @@
-// Načítá se jen z vlastního serveru (npm start). Nabízí stejné služby jako claude.ai,
-// takže zbytek aplikace je pro obě verze společný.
+// Loaded only from the local server (npm start). Offers the same services as claude.ai, so the rest of the app is
+// shared.
 window.claude = (() => {
   const api = async (method, url, body) => {
     const r = await fetch(url, {
@@ -57,7 +57,7 @@ window.claude = (() => {
       return o;
     },
   };
-  // Aktivity i regenerace přijdou jedním načtením, druhé volání použije stejný výsledek.
+  // Activities and recovery come in one load, the second call reuses the result.
   let last = null;
   const garmin = async (tool) => {
     if (tool === 'list_activities' || !last) {
@@ -79,7 +79,7 @@ window.claude = (() => {
       if (o?.refetchInterval) setInterval(run, o.refetchInterval);
     },
   };
-  // Fotky a texty čte Claude Code přihlášený na tomto počítači.
+  // Photos and texts are read by Claude Code signed in on this computer.
   const b64 = (f) =>
     new Promise((ok, no) => {
       const r = new FileReader();

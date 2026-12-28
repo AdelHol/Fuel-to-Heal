@@ -138,8 +138,8 @@ const REC = [
   ['Čočka s vejcem a chlebem', 'Čočka vařená', 300, 'Vejce', 110, 'Chléb žitný', 60, 'Olivový olej', 10],
   ['Sardinky s chlebem a rajčetem', 'Sardinky v oleji', 90, 'Chléb žitný', 120, 'Rajče', 100],
 ];
-// Běžná česká jídla z domácích receptů, hodnoty se počítají ze surovin v basic.json. Číslo za názvem je porce v g,
-// další je hotová hmotnost (voda se vyvaří nebo přidá), pak suroviny v g.
+// Common Czech dishes from home recipes, computed from ingredients in basic.json. After the name: portion in g,
+// cooked weight (water lost or added), then ingredients in g.
 const DISH = [
   ['Míchaná vejce', 150, 160, 'Vejce', 165, 'Máslo', 10],
   ['Vaječná omeleta se sýrem', 180, 185, 'Vejce', 165, 'Sýr eidam', 30, 'Máslo', 8],
@@ -362,7 +362,7 @@ const dishes = () =>
     return o;
   }).filter(Boolean));
 
-// Hledání snese jiný tvar slova: spojky přeskočí, běžná synonyma převede a koncovku zkrátí.
+// Search tolerates other word forms: skips conjunctions, maps synonyms and trims endings.
 const SYN = {
   vajicka: 'vejce',
   vajicko: 'vejce',
@@ -396,7 +396,7 @@ const alike = (x, ws) => {
   const k = ' ' + x.k.replace(/[^a-z0-9%]+/g, ' ');
   return ws.every((w) => k.includes(' ' + stem(w)));
 };
-// Nejdřív přesná shoda, pak stejné slovo v jiném tvaru.
+// Exact match first, then the same word in another form.
 const points = (k, ws) => {
   const exact = ws.every((w) => k.includes(w));
   if (!exact && !alike({ k }, ws)) return null;
@@ -405,7 +405,7 @@ const points = (k, ws) => {
     place = k.startsWith(at) ? (exact && !/^[a-z]/.test(rest) ? -8 : 0) : k.includes(' ' + at) ? 20 : 60;
   return place + k.length / 4 + (exact ? 0 : 12);
 };
-// Základní potraviny a jídla jde hledat česky i anglicky, bere se lepší shoda.
+// Basic foods and dishes can be searched in Czech or English, the better match wins.
 const rate = (list, ws, bonus) =>
   list.flatMap((x) => {
     const all = [points(x.k, ws), points(x.k2 || '', ws)].filter((v) => v != null);
@@ -417,7 +417,7 @@ const best = (rated, n) =>
     .slice(0, n)
     .map((x) => x[1]);
 const rank = (list, ws, n) => (ws.length ? best(rate(list, ws, 0), n) : []);
-// Vlastní potraviny a základní seznam mají přednost před obchodem.
+// Own and basic foods come before shop products.
 const search = (raw, n = 8) => {
   const ws = words(raw);
   if (!ws.length) return [];
@@ -425,7 +425,7 @@ const search = (raw, n = 8) => {
     [...rate(mine, ws, -60), ...rate(BASIC, ws, -40), ...rate(DISHES, ws, -40), ...rate(SHOP || [], ws, 0)],
     n,
   );
-  // Složené jídlo, které v seznamu není: nabídne jeho části zvlášť.
+  // A combined dish missing from the list: offer its parts separately.
   return hit.length || ws.length < 2 ? hit : [...new Set(ws.flatMap((w) => search(w, 3)))].slice(0, n);
 };
 let F = [];

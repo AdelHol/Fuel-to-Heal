@@ -1,4 +1,4 @@
-// Předpověď z Open-Meteo: zdarma pro nekomerční použití, bez účtu a klíče.
+// Forecast from Open-Meteo: free for non-commercial use, no account or key.
 const GEO = process.env.GEO_BASE || 'https://geocoding-api.open-meteo.com',
   API = process.env.METEO_BASE || 'https://api.open-meteo.com';
 const SKY = [
@@ -19,7 +19,7 @@ const get = async (u) => {
   if (!r.ok) throw new Error('weather ' + r.status);
   return r.json();
 };
-// Neznámé místo vrátí { miss: 'place' }, den bez předpovědi null.
+// Unknown place returns { miss: 'place' }, a day without a forecast null.
 async function forecast(place, date) {
   const g = (await get(`${GEO}/v1/search?count=1&language=cs&name=${encodeURIComponent(place)}`)).results?.[0];
   if (!g) return { miss: 'place' };

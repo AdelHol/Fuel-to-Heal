@@ -1,4 +1,4 @@
-// Vývoj: 14 dní po dnech, 3 měsíce po týdnech, rok po měsících. Delší období jsou průměry zapsaných dní.
+// Trends: 14 days by day, 3 months by week, a year by month. Longer views average the logged days.
 let span = 14;
 const covered = (k) => {
   const a = target(k),

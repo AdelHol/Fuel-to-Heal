@@ -1,5 +1,4 @@
-// Převzetí jídelníčku z Kalorických tabulek. Veřejné API ani export nemají,
-// čísla se proto berou ze zkopírovaného textu nebo ze snímku obrazovky.
+// Import from Kalorické tabulky. They have no public API or export, so numbers come from copied text or a screenshot.
 const KT_SHAPE = () =>
   'Vypiš každou snědenou potravinu jednou, i když se opakuje kvůli překryvu. Čísla opiš přesně a součty jídel ani dne neuváděj jako položku. Chybějící sacharidy, bílkoviny, tuky a ostatní nutrienty odhadni podle potraviny a množství. kJ převeď na kcal. ' +
   'Vrať pouze JSON {"total":number|null,"items":[{"name":string,"g":number|null,"kcal":number,"c":number,"p":number,"f":number,"ca":number,"fe":number,"mg":number,"zn":number,"d":number,"b12":number}]}. ' +
@@ -7,7 +6,7 @@ const KT_SHAPE = () =>
   inLang() +
   ' s množstvím, g je snědené množství v gramech nebo mililitrech. Sacharidy, bílkoviny a tuky v g, vápník (ca), železo (fe), hořčík (mg) a zinek (zn) v mg, vitamin D (d) a B12 (b12) v µg.';
 
-// Porovná součet zapsaných položek s denním součtem z Kalorických tabulek.
+// Compares the sum of the entries with the daily total from Kalorické tabulky.
 function ktCheck(items, total) {
   const sum = items.reduce((s, x) => s + num(x.kcal), 0),
     all = num(total);

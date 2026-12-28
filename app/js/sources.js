@@ -1,5 +1,4 @@
-// Uložená data uživatelky z databáze aplikace.
-// Denní záznamy se načtou za posledních 60 dní, starší až když je uživatelka otevře.
+// The user's saved data. Daily records load for the last 60 days, older ones on demand.
 let since = shift(now(), -60),
   off = [],
   listen = () => {};
@@ -8,9 +7,9 @@ function loadSince(k) {
   since = k;
   listen();
 }
-// Bez Garminu je ručně zapsaný trénink do dneška odcvičený, počítá se tedy i zpětně. Pozdější je plán.
+// Without Garmin, a hand-entered workout up to today counts as done, later ones are plans.
 function splitHand() {
-  // Záznam z Garminu nahradí jeden ruční zápis stejného sportu v tentýž den, aby se nepočítal dvakrát.
+  // A Garmin record replaces one manual entry of the same sport on the same day, so it isn't counted twice.
   const free = [...gActs],
     twin = (p) => {
       const i = free.findIndex((a) => a.date === p.date && a.g === p.g);
@@ -23,7 +22,7 @@ function splitHand() {
 (async () => {
   sample = await claude.use('sample');
   if (!claude.local) return;
-  // Vlastní verze má počasí z Open-Meteo a Clauda z tohoto počítače.
+  // The self-hosted version has weather from Open-Meteo and Claude from this computer.
   $('wxsrc').innerHTML =
     'Předpověď na 16 dní z <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, bez účtu.';
   $('weather').insertAdjacentHTML(
@@ -31,7 +30,7 @@ function splitHand() {
     '<p class="note" id="wxom" hidden>Data: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, CC BY 4.0</p>',
   );
   draw();
-  // Verze s vlastním přihlášením Clauda nemá, jídlo se v ní hledá, skenuje nebo píše ručně.
+  // The version with its own sign-in has no Claude, food is searched, scanned or typed.
   if (claude.local.phone) {
     document.documentElement.classList.add('phone');
     $('planask').innerHTML =

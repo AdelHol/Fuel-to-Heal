@@ -1,4 +1,4 @@
-// Motivy dne: jeden den, jeden sport, výběr je v záložce Tělo. Hora je vidět celá, ostatní tratě ubíhají ze strany.
+// Themes: one day, one sport, chosen in Tělo. The mountain is visible whole, other tracks scroll sideways.
 const TRACK = 2400,
   ROAD_Y = 346;
 const WING =
@@ -18,12 +18,12 @@ const WING =
     px(1, -2, 2, 5, '#ffd95a') +
     px(1.5, 1, 1, 2, '#fff6cf') +
     '</g>';
-// Stálá náhoda, aby krajina vypadala po každém překreslení stejně.
+// Fixed randomness, so the landscape looks the same after every redraw.
 const noise = (i, seed = 0) => {
   const v = Math.sin(i * 127.1 + seed * 311.7) * 43758.5453;
   return v - Math.floor(v);
 };
-// Hora po řádcích čtverečků: levá strana na slunci, pravá ve stínu, členitý hřeben a zubatá hranice sněhu.
+// Mountain by pixel rows: sunny left side, shaded right side, rugged ridge and jagged snow line.
 function peak(x, y, w, h, c, snow, seed = 1, step = 4) {
   const out = { sun: '', dark: '', snow: '', cold: '', spot: '', deep: '' },
     fingers = [...Array(9)].map((_, i) => 0.17 + noise(i, seed) * 0.17),
@@ -48,7 +48,7 @@ function peak(x, y, w, h, c, snow, seed = 1, step = 4) {
         row('snow', p, Math.min(q, mid), yy);
         row('cold', Math.max(p, mid), q, yy);
       });
-    // Skalní pruhy a výchozy.
+    // Rock bands and outcrops.
     if (i % 3 === 0 && t > 0.3)
       for (let j = 0; j < 3; j++) {
         const len = 6 + noise(i + j, seed + 3) * w * 0.09,
@@ -65,12 +65,12 @@ const cloud = (x, y, o, c = '#e8eef6') =>
     `<g transform="translate(${x} ${y})" opacity="${o}"><path d="M32 0h36v6h20v8h24v8h22v8h12v8H0v-8h10v-8h14V8h8z" fill="${c}"/><path d="M0 30h146v8H0zM54 22h36v8H54z" fill="${shade(c, -0.14)}"/></g>`,
   tree = (x, y, z = 1) =>
     `<g transform="translate(${x} ${y}) scale(${z})"><ellipse cx="2" cy="1" rx="17" ry="3.5" fill="#0d1a2e" opacity=".28"/><path d="M-3 -9h6v9h-6z" fill="#6b4630"/><path d="M1 -9h2v9h-2z" fill="#4a2f22"/><path d="M0 -50l9 14h-5l9 14h-5l8 13h-32l8-13h-5l9-14h-5z" fill="#1f5236"/><path d="M0 -50l9 14h-5l9 14h-5l8 13H2l3-13H1l2-14H0z" fill="#143524"/><path d="M-3 -40h4v3h-6zM-7 -26h7v3h-9zM-10 -13h8v3h-10z" fill="#357a4e"/></g>`,
-  // Listnatý strom pro louky a park.
+  // Broadleaf tree for meadows and the park.
   oak = (x, y, z = 1) =>
     `<g transform="translate(${x} ${y}) scale(${z})" shape-rendering="crispEdges"><ellipse cx="2" cy="1" rx="19" ry="3.5" fill="#0d1a2e" opacity=".28"/><path d="M-3 -18h7v18h-7z" fill="#6b4630"/><path d="M1 -18h3v18h-3z" fill="#4a2f22"/><path d="M-10 -50h20v4h6v6h5v14h-5v6h-7v4h-18v-4h-7v-6h-5v-14h5v-6h6z" fill="#3b7d46"/><path d="M10 -46h6v6h5v14h-5v6h-7v4h-14v-6h12v-8h6z" fill="#28603a"/><path d="M-8 -46h10v4h-10zM-15 -36h7v4h-7zM-2 -33h7v4h-7z" fill="#5ea65a"/></g>`,
   bird = (x, y) => `<path d="M${x} ${y}h4v3h4v3h4v-3h4v-3h4v3h-4v3h-4v3h-4v-3h-4v-3h-4z" fill="#c9d8e6" opacity=".8"/>`,
   SKY = `<g shape-rendering="crispEdges">${[...Array(34)].map((_, i) => `<path d="M${Math.round(noise(i, 2) * 1196)} ${Math.round(noise(i, 3) * 90)}h${i % 5 ? 2 : 4}v${i % 5 ? 2 : 4}h-${i % 5 ? 2 : 4}z" fill="#fff" opacity="${(0.25 + noise(i, 4) * 0.5).toFixed(2)}"/>`).join('')}<path d="M868 16h40v8h24v8h12v12h8v48h-8v12h-12v8h-24v8h-40v-8h-24v-8h-12v-12h-8v-48h8v-12h12v-8h24z" fill="#ffe9a3" opacity=".16"/><path d="M872 36h32v4h12v12h4v32h-4v12h-12v4h-32v-4h-12v-12h-4v-32h4v-12h12z" fill="#ffe08a"/><path d="M876 44h24v4h8v8h4v24h-4v8h-8v4h-24v-4h-8v-8h-4v-24h4v-8h8z" fill="#fff6cf"/>${cloud(140, 60, 0.8)}${cloud(985, 90, 0.65)}${cloud(330, 20, 0.5)}${cloud(690, 8, 0.35)}${bird(486, 62)}${bird(512, 74)}${bird(742, 96)}</g>`;
-// Trsy trávy a kvítky v pruhu mezi y a y + h.
+// Grass tufts and flowers between y and y + h.
 const grass = (from, to, step, y, h, c = '#5a9a52') =>
   `<g shape-rendering="crispEdges">${[...Array(Math.floor((to - from) / step))]
     .map((_, i) => {
@@ -82,7 +82,7 @@ const grass = (from, to, step, y, h, c = '#5a9a52') =>
     })
     .join('')}</g>`;
 const GROUND = `<path d="M0 388L190 356L390 380L560 368L760 384L950 354L1200 376V430H0z" fill="#3f6f43"/><path d="M0 388L190 356L390 380L560 368L760 384L950 354L1200 376v7L950 361L760 391L560 375L390 387L190 363L0 395z" fill="#5a8f56"/><path d="M0 412L420 398L800 410L1200 394V430H0z" fill="#234a2d"/>${grass(0, 1200, 26, 384, 16)}${grass(0, 1200, 34, 412, 14, '#3a6b40')}${[60, 96, 150, 352, 388, 846, 890, 1080, 1124].map((x, i) => (i % 4 === 2 ? oak : tree)(x, 392 + (i % 3) * 8, 0.95 + (i % 3) * 0.12)).join('')}`;
-// Pravidelně rozmístěné kulisy, malý posun dělá řadu méně strojovou.
+// Evenly spaced scenery, a small shift makes it look less mechanical.
 const every = (from, to, step, f) =>
   [...Array(Math.ceil((to - from) / step))]
     .map((_, i) => f(from + i * step + ((i * 37) % 5) * step * 0.07, i))
@@ -91,9 +91,9 @@ const band = (y, h, c) => `<path d="M-700 ${y}H3200V${y + h}H-700z" fill="${c}"/
 const label = (x, y, t, c = '#13233f', s = 20) =>
   `<text x="${x}" y="${y}" text-anchor="middle" font-family="Courier Prime,Courier New,monospace" font-weight="700" font-size="${s}" fill="${c}">${t}</text>`;
 const START = `<path d="M127 ${ROAD_Y - 92}h6v96h-6z" fill="#f4f9fc"/><path d="M90 ${ROAD_Y - 96}h80v30h-80z" fill="#ffd95a"/>${label(130, ROAD_Y - 75, 'START')}`;
-// Cílová brána, pruh zezelená po doplnění celého výdeje.
+// Finish gate, the banner turns green once the whole expenditure is covered.
 const GATE = `<path d="M${TRACK - 92} ${ROAD_Y - 186}h10v190h-10zM${TRACK + 82} ${ROAD_Y - 186}h10v190h-10z" fill="#f4f9fc"/><path id="h_flag" d="M${TRACK - 92} ${ROAD_Y - 192}h184v34h-184z"/>${label(TRACK, ROAD_Y - 167, 'CÍL', '#13233f', 28)}${[...Array(46)].map((_, i) => `<path d="M${TRACK - 92 + (i % 23) * 8} ${ROAD_Y - 158 + (i > 22 ? 8 : 0)}h8v8h-8z" fill="${i % 2 ? '#f4f9fc' : '#13233f'}"/>`).join('')}`;
-// Cedule s ujetou vzdáleností, obvykle po čtvrtinách trati, nad hlavou panáčka.
+// Distance signs, usually at quarters of the track, above the figure's head.
 const posts = (km, at) =>
   at
     .map((q) => {
@@ -127,7 +127,7 @@ const house = (x, i) => {
     '</g>'
   );
 };
-// Pouliční lampa se světlem.
+// Street lamp with light.
 const lamp = (x) =>
   `<g shape-rendering="crispEdges"><ellipse cx="${x + 16}" cy="${ROAD_Y - 104}" rx="26" ry="20" fill="#ffe9a3" opacity=".22"/><path d="M${x} ${ROAD_Y - 112}h4v96h-4zM${x} ${ROAD_Y - 114}h20v4h-20z" fill="#22364d"/><path d="M${x + 10} ${ROAD_Y - 110}h12v7h-12z" fill="#fff2b8"/></g>`;
 const fan = (x, i) => {
@@ -137,10 +137,10 @@ const fan = (x, i) => {
     arm = i % 2 ? -8 : 15;
   return `<g transform="translate(${x} ${ROAD_Y - 58})" shape-rendering="crispEdges"><path d="M0 36h5v13h-5zM8 36h5v13h-5z" fill="#27406b"/><path d="M-3 12h19v25h-19z" fill="${c}"/><path d="M10 14h6v23h-6z" fill="${shade(c, -0.2)}"/><path d="M${arm} -4h5v20h-5z" fill="${shade(c, -0.1)}"/><path d="M${arm} -9h5v6h-5z" fill="${skin}"/><path d="M0 0h13v12h-13z" fill="${skin}"/><path d="M-1 -3h15v5h-15zM-1 0h3v8h-3z" fill="${hair}"/><path d="M4 5h2v3h-2zM9 5h2v3h-2z" fill="#0d1a2e"/><path d="M5 9h5v2h-5z" fill="#b5524e"/></g>`;
 };
-// Statek mezi kopci.
+// Farm between the hills.
 const barn = (x, y) =>
   `<g transform="translate(${x} ${y})" shape-rendering="crispEdges"><path d="M0 -22h40v22h-40z" fill="#e8dcc4"/><path d="M30 -22h10v22h-10z" fill="#c4b594"/><path d="M-4 -22l24 -18 24 18z" fill="#c9576b"/><path d="M20 -40l24 18h-16z" fill="#a34a60"/><path d="M14 -13h10v13h-10z" fill="#6b4630"/><path d="M4 -16h6v6h-6z" fill="#27406b"/></g>`;
-// Diváci nestojí před cedulemi maratonu.
+// Spectators don't stand in front of the marathon signs.
 const clearOfPosts = (x) => [10, 20, 30, 40].every((k) => Math.abs((k / 42.2) * TRACK - x) >= 60);
 const SCENES = [
   {
@@ -240,12 +240,12 @@ for (const s of SCENES) {
   s.legs = s.trail.slice(1).map((q, i) => Math.hypot(q[0] - s.trail[i][0], q[1] - s.trail[i][1]));
   s.len = s.legs.reduce((a, b) => a + b);
 }
-// Vybraný motiv platí každý den. Bez výběru se střídají podle data, při návratu na stejný den zůstane stejný.
+// A chosen theme applies every day. Without one they alternate by date, always the same for a given day.
 const sceneOf = (k) =>
   SCENES[look.sc] ? look.sc : ((gapd('2026-12-23', k) % SCENES.length) + SCENES.length) % SCENES.length;
 const FIG =
   '<ellipse id="h_shadow" ry="4" fill="#0d1a2e" opacity=".32"/><g id="h_fig" shape-rendering="crispEdges"><g id="h_move"></g></g>';
-// První cíl na trase: bazální výdej. Je to jen zastávka, cíl dne je až na konci.
+// First goal on the route: basal expenditure. Only a stop, the day's goal is at the end.
 const STOP = `<g id="h_stop" shape-rendering="crispEdges"><path d="M-2 -50h4v50h-4z" fill="#f4f9fc"/><g id="h_stopb"><path id="h_stopf" d="M2 -50h64v22h-64z"/>${label(34, -34, '1. cíl', '#13233f', 15)}</g></g>`;
 function mountain(s) {
   return `<g class="mt">${SKY}

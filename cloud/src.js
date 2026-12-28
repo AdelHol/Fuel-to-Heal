@@ -1,5 +1,5 @@
-// Verze s vlastním přihlášením: data jsou ve Firestore a kopie v telefonu, takže zápis funguje i bez signálu.
-// Nabízí stejné služby jako claude.ai, zbytek aplikace je společný.
+// Version with its own sign-in: data in Firestore with a copy on the device, so logging works offline. Offers the
+// same services as claude.ai, the rest of the app is shared.
 import { initializeApp } from 'firebase/app';
 import {
   initializeAuth,
@@ -37,13 +37,13 @@ const cfg = window.FIREBASE,
   $ = (i) => document.getElementById(i);
 let auth, store, signedIn;
 const ready = new Promise((ok) => (signedIn = ok));
-// Záznam se ukládá jako text, protože Firestore neumí pole v poli. Datum zůstává zvlášť kvůli výběru období.
+// Records are stored as text because Firestore has no nested arrays. The date is separate for range queries.
 const pack = (v) => ({ j: JSON.stringify(v), ...(v.date ? { date: v.date } : {}) }),
   unpack = (s) => JSON.parse(s.data().j);
-// Bez signálu se zápis potvrdí hned z kopie v telefonu, server ho dostane později. Odmítnutí se ohlásí.
+// Offline, a write is confirmed from the local copy and sent later. A rejection is reported.
 const send = async (p, ref) => {
   p.catch(() => window.toast?.('Server zápis odmítl. Přihlas se prosím znovu.'));
-  // Čtení z kopie počká, až je zápis opravdu v telefonu, takže ho neztratí ani hned zavřená aplikace.
+  // Reads wait until the write is really on the device, so closing the app at once doesn't lose it.
   await getDocFromCache(ref).catch(() => {});
 };
 const db = {
@@ -67,13 +67,13 @@ const db = {
     return o;
   },
 };
-// Garmin potřebuje klíč na serveru, do stránky nepatří. V téhle verzi zatím není.
+// Garmin needs a key on a server, it doesn't belong in the page.
 const later = { code: 'later' },
   mcp = {
     callTool: () => Promise.reject(later),
     watchTool: (_, __, ___, h) => void setTimeout(() => h({ type: 'error', error: later })),
   };
-// Open Food Facts dovolí 10 hledání za minutu. Prvních deset jde hned, další počká, až se místo uvolní.
+// Open Food Facts allows 10 searches a minute. The first ten go at once, the next waits for a free slot.
 const sent = [];
 const spaced = async (q, search = find) => {
   while (sent.length && sent[0] <= Date.now() - 61000) sent.shift();
@@ -187,7 +187,7 @@ function accountRow() {
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   };
   $('logout').onclick = async () => {
-    // Odhlášení smaže kopii v telefonu, proto musí být nejdřív všechno odeslané.
+    // Signing out deletes the local copy, so everything must be sent first.
     const sent = await Promise.race([
       waitForPendingWrites(store).then(() => true),
       new Promise((ok) => setTimeout(ok, 4000, false)),
@@ -199,8 +199,8 @@ function accountRow() {
     location.reload();
   };
 }
-// Nová verze se načte sama. Když už je na stránce něco rozepsané, počká na klepnutí, aby se text neztratil.
-// Uložené zápisy čekají v telefonu, takže je nové načtení neohrozí.
+// A new version loads by itself. If something is being typed, it waits for a tap. Saved entries are kept on the
+// device.
 function updates() {
   const w = navigator.serviceWorker;
   if (!w) return;
@@ -209,7 +209,7 @@ function updates() {
   w.addEventListener('message', (e) => {
     if (!e.data?.version) return;
     e.ports[0]?.postMessage('ok');
-    // Stránka už může být z nové verze.
+    // The page may already be from the new version.
     if (e.data.version === document.querySelector('meta[name=version]')?.content) return;
     if (!touched && !document.querySelector('dialog[open]:not(#login)')) return location.reload();
     $('newver').hidden = false;
@@ -219,7 +219,7 @@ function updates() {
   w.register('sw.js', { updateViaCache: 'none' })
     .then((reg) => {
       const look = () => document.visibilityState === 'visible' && reg.update().catch(() => {});
-      // Aplikace na ploše zůstává otevřená i dny, proto se ptá i při návratu do ní.
+      // A home screen app stays open for days, so also check when the user returns to it.
       document.addEventListener('visibilitychange', look);
       setInterval(look, 30 * 60000);
     })
@@ -233,7 +233,7 @@ addEventListener('DOMContentLoaded', () => {
     return $('login').showModal();
   }
   const app = initializeApp(cfg);
-  // Bez podpory přihlašovacích oken, která by stahovala skripty z Googlu.
+  // Without sign-in pop-ups, which would load scripts from Google.
   auth = initializeAuth(app, { persistence: [indexedDBLocalPersistence, browserLocalPersistence] });
   store = initializeFirestore(app, {
     localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),

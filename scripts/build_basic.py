@@ -1,4 +1,4 @@
-"""Zakladni potraviny z USDA SR28: python3 build_basic.py <slozka s FOOD_DES.txt a NUT_DATA.txt> <vystup basic.json>"""
+"""Basic foods from USDA SR28: python3 build_basic.py <folder with FOOD_DES.txt and NUT_DATA.txt> <output basic.json>"""
 import json,sys
 D=sys.argv[1].rstrip('/')+'/'
 sp=lambda l:[x.strip('~') for x in l.rstrip('\r\n').split('^')]
@@ -161,7 +161,7 @@ Destilát (vodka, rum, gin, whisky)|Alcoholic beverage, distilled, all (gin, rum
 Káva černá|Beverages, coffee, brewed, prepared with tap water|200
 Pizza se sýrem|Pizza, cheese topping, regular crust, frozen, cooked|300
 Hovězí vývar|Soup, beef broth or bouillon canned, ready-to-serve|300'''
-# Dalsi potraviny: cesky nazev|anglicky nazev|polozka USDA|porce v g
+# More foods: Czech name|English name|USDA item|portions in g
 import os
 more=[x.split('|') for x in open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'basic_more.txt'),encoding='utf-8').read().splitlines()]
 L+=''.join('\n%s|%s|%s'%(a,u,g) for a,_,u,g in more)
@@ -173,7 +173,7 @@ for l in L.split('\n'):
         t=[x.strip(',') for x in q.split()][:3];miss.append((a[0],q,[v for v in food.values() if all(x in v.lower() for x in t)][:7]));continue
     k=c[0];n=nut[k];o=dict(n);o['c']=max(0,o.get('c',0)-o.get('fib',0))
     if len(a)>3:o['fe'],o['ca']=nut[flour]['fe']*.65,nut[flour]['ca']*.65
-    # V USA se do mleka pridava vitamin D a do peciva a cerealii zelezo, v Cesku ne.
+    # The US adds vitamin D to milk and iron to bread and cereals, Czechia doesn't.
     low=food[k].lower()
     if 'added vitamin d' in low:o['d']=0.1
     if len(a)<4 and ('enriched' in low.replace('unenriched','') or 'ready-to-eat, kellogg' in low):o['fe']=None

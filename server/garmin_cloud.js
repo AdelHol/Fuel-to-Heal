@@ -1,5 +1,5 @@
-// Garmin do telefonu: běží každou hodinu v GitHub Actions, stáhne data z Garminu a uloží je do účtu v aplikaci.
-// Výpis běhu je veřejný, proto se do něj nikdy nepíšou data, e-mail ani obsah odpovědí, jen kód výsledku.
+// Garmin to phone: runs in GitHub Actions, downloads Garmin data and saves them to the app account. The run log is
+// public, so never print data, the e-mail or replies, only the result code.
 const fs = require('fs'),
   path = require('path'),
   garmin = require('./garmin');
@@ -52,13 +52,13 @@ async function open(email, password) {
       ),
   };
 }
-// Garmin posílá posledních 30 dní. Starší dny zůstávají, nejvýš rok, a prázdná odpověď nic nepřepíše.
+// Garmin sends the last 30 days. Older days stay, up to a year, and an empty reply overwrites nothing.
 function merge(old, r, now = Date.now()) {
   const from = new Date(now - 30 * DAY).toISOString().slice(0, 10),
     year = new Date(now - 366 * DAY).toISOString().slice(0, 10),
     ok = r.acts.length > 0,
     well = { ...(old?.well || {}) };
-  // Nula u HRV a klidového tepu znamená, že údaj chybí, a dřívější hodnotu nesmí smazat.
+  // Zero HRV or resting heart rate means missing and must not erase an earlier value.
   for (const [k, v] of Object.entries(r.well))
     well[k] = {
       ...well[k],
@@ -87,7 +87,7 @@ async function run(env) {
     token = await garmin.getToken(key);
     r = await garmin.sync(token);
   } catch (e) {
-    // Aplikace musí ukázat, že Garmin chybí, jinak by výdej bez tréninku vypadal jako celý.
+    // The app must show that Garmin is missing, or expenditure without workouts would look complete.
     await store.set('garmin/last', { acts: [], well: {}, at: 0, ...old, err: e.code || 'error' });
     throw e;
   }
@@ -99,7 +99,7 @@ async function run(env) {
     seen: old?.seen || [],
   };
   await store.set('garmin/last', next);
-  // Napoprvé se stáhne i rok zpátky, po měsících. Když se to nedokončí, zkusí se to při dalším běhu znovu.
+  // The first run also loads a year back, month by month. If it doesn't finish, the next run tries again.
   if (!next.full) {
     let past = { acts: [], well: {}, cycle: [] };
     try {
@@ -121,21 +121,22 @@ async function run(env) {
       r.cycle.push(...past.cycle);
       await store.set('garmin/last', next);
     } catch (e) {
-      // Posledních 30 dní už je uložených, starší počkají.
+      // The last 30 days are already saved, older ones can wait.
     }
   }
   const known = (await store.list('cycle')).map((c) => c.date);
-  // Jednou denně se projdou začátky cyklů za celý rok: měsíční kroky je mohly přeskočit a v Garminu jdou doplnit i zpětně.
+  // Once a day walk through all cycle starts of the year: monthly steps could skip some, and Garmin allows adding
+  // them later.
   if ((r.cycle.length || known.length) && Date.now() - next.cycAt > (env.CYCLE_EVERY || 20 * 36e5)) {
     try {
       const x = await garmin.cycles(token, new Date().toISOString().slice(0, 10));
       r.cycle.push(...x.list);
       next = { ...next, cycAt: Date.now(), guess: x.guess };
     } catch (e) {
-      // Zkusí se to při dalším běhu.
+      // The next run tries again.
     }
   }
-  // Co už se jednou uložilo a v aplikaci bylo smazané, to se nevrací.
+  // Records once saved and then deleted in the app don't come back.
   const seen = new Set(next.seen);
   for (const c of r.cycle) {
     if (!seen.has(c.date) && !known.some((d) => Math.abs(new Date(d) - new Date(c.date)) < 4 * DAY)) {
@@ -150,10 +151,10 @@ async function run(env) {
 module.exports = { run, merge };
 if (require.main === module)
   run(process.env).then(
-    (code) => console.log('Výsledek: ' + code),
+    (code) => console.log('Result: ' + code),
     (e) => {
-      console.log('Výsledek: ' + (/^[a-z_]+$/.test(e.code || '') ? e.code : 'error'));
-      // GitHub posílá e-mail o každém neúspěchu. Hodinový běh proto selže nahlas jen jednou denně, ruční vždycky.
+      console.log('Result: ' + (/^[a-z_]+$/.test(e.code || '') ? e.code : 'error'));
+      // GitHub e-mails about every failure, so scheduled runs fail loudly only once a day, manual runs always.
       if (process.env.GITHUB_EVENT_NAME !== 'schedule' || new Date().getUTCHours() === 6) process.exitCode = 1;
     },
   );

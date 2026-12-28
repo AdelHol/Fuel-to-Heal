@@ -1,7 +1,7 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Každý účet čte a zapisuje jen vlastní data, všechno ostatní je zakázané.
+    // Each account reads and writes only its own data, everything else is denied.
     match /data/users/{uid}/{rest=**} {
       allow read, write: if request.auth != null && request.auth.uid == uid;
     }

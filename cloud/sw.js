@@ -1,5 +1,5 @@
-// Aplikace se otevře i bez signálu. Nová verze se stáhne na pozadí a stránka se pak načte znovu sama (cloud/src.js).
-// Server dovoluje prohlížeči držet soubory 10 minut. Bez ?v= a no-store by se do nové verze uložily ty staré.
+// The app opens offline. A new version downloads in the background, then the page reloads (cloud/src.js). The server
+// lets browsers cache files for 10 minutes; without ?v= and no-store, old files would be saved as the new version.
 const fresh = async (c, f) => {
   const r = await fetch(`${f}?v=${CACHE}`, { cache: 'no-store' });
   if (!r.ok) throw Error(f);
@@ -15,8 +15,8 @@ self.addEventListener('install', (e) =>
       .then(() => self.skipWaiting()),
   ),
 );
-// Stránka z doby před touhle úpravou se sama načíst neumí a neodpoví, tu načte znovu worker.
-// Adresa lišící se jen částí za # by se znovu nenačetla, proto se přidá ?v=.
+// Pages from before this change can't reload themselves and don't answer, so the worker reloads them. A URL that
+// differs only after # wouldn't reload, hence ?v=.
 const again = (url) => {
   const u = new URL(url);
   u.search = '?v=' + CACHE;
@@ -36,7 +36,7 @@ self.addEventListener('activate', (e) =>
       .then((k) => Promise.all(k.filter((x) => x !== CACHE).map((x) => caches.delete(x))))
       .then(() => self.clients.claim())
       .then(() => self.clients.matchAll({ type: 'window' }))
-      // Na načtení se nečeká: stránka se otevře, až aktivace skončí.
+      // Don't wait for the load: the page opens only after activation ends.
       .then((l) => void l.forEach(renew)),
   ),
 );

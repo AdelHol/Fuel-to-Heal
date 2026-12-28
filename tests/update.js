@@ -1,5 +1,5 @@
-// Přechod na novou verzi: server drží soubory 10 minut v paměti prohlížeče jako GitHub Pages.
-// OLD=složka spustí přechod z jiného sestavení, jinak se přechází mezi dvěma kopiemi dist/.
+// Update to a new version: the server lets browsers cache files for 10 minutes like GitHub Pages. OLD=folder starts
+// from another build, otherwise two copies of dist/ are used.
 const { chromium } = require('playwright'),
   assert = require('assert'),
   fs = require('fs'),
@@ -8,7 +8,7 @@ const { chromium } = require('playwright'),
   http = require('http'),
   dist = path.join(__dirname, '../dist'),
   TYPES = { html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json' };
-// Kopie sestavení s jiným názvem v titulku a jiným číslem verze.
+// Copy of the build with another title and version number.
 function copy(name) {
   const d = fs.mkdtempSync(path.join(os.tmpdir(), 'verze-')),
     edit = (f, a, b) => fs.writeFileSync(path.join(d, f), fs.readFileSync(path.join(d, f), 'utf8').replace(a, b));
@@ -40,17 +40,17 @@ srv.listen(0, async () => {
     await p.evaluate(() => navigator.serviceWorker.ready);
     await p.close();
     root = copy('b');
-    // Jedno otevření stačí: stará stránka se sama vymění a nic v ní není ze staré paměti.
+    // One opening is enough: the old page replaces itself and nothing comes from the old cache.
     p = await c.newPage();
     await p.goto(url);
     await at(p, 'b');
-    // Rozepsaný text se neztratí, nová verze počká na klepnutí.
+    // Text being typed isn't lost, the new version waits for a tap.
     root = copy('c');
     await p.evaluate(() => {
       document.querySelectorAll('dialog[open]').forEach((d) => d.close());
       show('trenink');
     });
-    // Okno přihlášení se otevírá se zpožděním a psaní by si vzalo, proto se text vloží přímo.
+    // The sign-in dialog opens with a delay and would take the typing, so insert the text directly.
     await p.evaluate(() => {
       document.querySelector('#city').value = 'Rozepsáno';
       document.querySelector('#city').dispatchEvent(new Event('input', { bubbles: true }));
@@ -61,7 +61,7 @@ srv.listen(0, async () => {
     assert.equal(await p.evaluate(() => VER), 'b');
     await p.evaluate(() => document.querySelector('#newver').click());
     await at(p, 'c');
-    // Bez signálu se otevře poslední verze.
+    // Offline, the last version opens.
     srv.closeAllConnections();
     await c.setOffline(true);
     await p.reload();

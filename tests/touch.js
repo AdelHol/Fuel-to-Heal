@@ -1,4 +1,4 @@
-// Celý den na telefonu jen dotykem: nový účet, každá záložka, každé okno, skutečné uložení do emulátoru Firebase.
+// A whole day on the phone by touch only: new account, every tab, every dialog, real saving to the Firebase emulator.
 const { chromium } = require('playwright-core'),
   { execFileSync } = require('child_process'),
   assert = require('assert'),
@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => {
   p.setDefaultTimeout(6000);
   p.on('pageerror', (e) => errors.push(step + ': ' + e.message));
   p.on('dialog', (d) => d.accept());
-  // Hledání a počasí mají v testu vymyšlené odpovědi, ven se nic neposílá.
+  // Search and weather have invented replies, nothing is sent out.
   await c.route(/open-meteo|openfoodfacts/, (r) => {
     const u = r.request().url();
     if (/geocoding/.test(u))
@@ -47,7 +47,7 @@ const srv = http.createServer((q, r) => {
     if (/product/.test(u)) return r.fulfill({ json: { product: { product_name: 'Železo forte', brands: 'Značka' } } });
     return r.fulfill({ status: 503, body: '' });
   });
-  // Vymyšlená etiketa doplňku.
+  // Invented supplement label.
   const e = await b.newPage({ viewport: { width: 900, height: 520 }, deviceScaleFactor: 2 });
   await e.setContent(
     `<body style="font:30px Arial;margin:40px"><p>Obsah účinných látek v denní dávce (2 tablety):</p><table cellpadding="10">
@@ -82,7 +82,7 @@ const srv = http.createServer((q, r) => {
     await tap('#l_new');
     await p.waitForFunction(() => db && !document.querySelector('#login').open);
 
-    // Moje údaje a panáček
+    // Settings and avatar
     await tap('#firstset');
     for (const [k, v] of Object.entries({ w: 60, h: 170, a: 30 })) await p.fill('#s_' + k, String(v));
     await p.selectOption('#s_s', 'f');
@@ -98,8 +98,8 @@ const srv = http.createServer((q, r) => {
     await tap('#painf button');
     await p.waitForFunction(() => pains.length === 1);
 
-    // Týden k závodům: zamčené, po splněném minulém týdnu odemčené, přísnější mez a alkohol je zase zamknou
-    await tab('dnes');
+    // Week towards races: locked, unlocked after a full last week, locked again by the stricter limit and by alcohol
+    await tab('motivace');
     await text('#wksay', /Tenhle týden 0 ze 7 dní/);
     assert.equal(await p.locator('#races').isVisible(), false);
     const fill = (kcal, name = 'Zkušební jídlo') =>
@@ -135,8 +135,10 @@ const srv = http.createServer((q, r) => {
     await p.waitForSelector('#races', { state: 'hidden' });
     await p.evaluate(() => Promise.all(meals.map((m) => del('meals', m.id))));
     await p.waitForFunction(() => meals.length === 0);
+    await tab('dnes');
+    assert.equal(await p.locator('#week').isVisible(), false);
 
-    // Jídlo: hledání, porce, úprava, smazání a vrácení
+    // Food: search, portion, edit, delete and undo
     await tab('jidlo');
     await p.fill('#q', 'rohlík');
     await text('#res li', /[Rr]ohlík/);
@@ -154,7 +156,7 @@ const srv = http.createServer((q, r) => {
     await p.waitForFunction(() => meals.length === 0);
     await tap('#toast button');
     await p.waitForFunction(() => meals.length === 1);
-    // Alkohol v decilitrech a mililitrech, uloží se tak, jak byl zadaný
+    // Alcohol in dl and ml is saved as entered
     await p.fill('#q', 'víno červené');
     await text('#res li', /Víno červené/);
     await tap('#res li');
@@ -175,7 +177,7 @@ const srv = http.createServer((q, r) => {
     assert.equal(await p.inputValue('#p_n'), '0.04');
     await tap('#pd [data-x]');
     await p.waitForFunction(() => meals.length === 1);
-    // Vlastní potravina, historie, moje jídla
+    // Own food, history, saved meals
     await p.fill('#q', '');
     await tap('#newfood');
     await open('#nd');
@@ -190,15 +192,15 @@ const srv = http.createServer((q, r) => {
     await tap('[data-hs=sets]');
     await tap('[data-hs=last]');
     await text('#res li', /[Rr]ohlík/);
-    // Čárový kód z obrázku
+    // Barcode from an image
     await p.setInputFiles('#bar', path.join(__dirname, 'ean.png'));
     await p.waitForSelector('#pd[open], #nd[open]', { timeout: 15000 });
     await tap((await p.locator('#pd[open]').count()) ? '#pd [data-x]' : '#nd [data-x]');
 
-    // Dnes: záložky živin, doplňky, simulace
+    // Dnes: nutrient tabs, supplements, simulation
     await tab('dnes');
     await tap('[data-n="1"]');
-    // Doplněk jen značkou a počtem, bez složení
+    // Supplement by brand and count only, no composition
     await tap('#vitnew');
     await open('#vd');
     await p.fill('#v_name', 'Zkušební hořčík');
@@ -207,7 +209,7 @@ const srv = http.createServer((q, r) => {
     await shut('#vd');
     await text('#vits', /Zkušební hořčík2× · složení chybí/);
     await p.waitForFunction(() => vitDay(now())[0]?.n === 2);
-    // Hledání podle značky: známý výrobek i se složením, další z Open Food Facts jen názvem
+    // Search by brand: a known product with composition, others from Open Food Facts by name only
     await tap('#vitnew');
     await p.fill('#v_name', 'pillar omega');
     await text('#v_hits', /Ultra Omega.*EPA 540 mg/);
@@ -225,7 +227,8 @@ const srv = http.createServer((q, r) => {
     await tap('#v_hits li');
     await open('#vqd');
     await tap('#vqd [data-x]');
-    // Naskenovaný kód: poprvé se doplní název, složení se přečte z fotky, podruhé stačí počet tablet.
+    // Scanned code: first time the name is filled in and the composition read from a photo, next time only the count
+    // is needed.
     await p.setInputFiles('#vitbar', path.join(__dirname, 'ean.png'));
     await open('#vd');
     await p.waitForFunction(() => document.querySelector('#v_name').value === 'Značka Železo forte');
@@ -248,7 +251,7 @@ const srv = http.createServer((q, r) => {
     await p.fill('#vq_n', '3');
     await tap('#vq .main');
     await p.waitForFunction(() => vitSum(now()).fe === 21);
-    // Počet jde změnit i klepnutím na název
+    // Tapping the name also changes the count
     await tap('#vits [data-vq]');
     await open('#vqd');
     await tap('#vqd [data-x]');
@@ -266,14 +269,14 @@ const srv = http.createServer((q, r) => {
     await p.waitForFunction(() => meals.length === 2 || document.querySelector('dialog[open]'));
     if (await p.locator('#pd[open]').count()) await tap('#pd [data-x]');
 
-    // Listování dny
+    // Moving between days
     await p.evaluate(() => scrollTo(0, 0));
     await tap('#prev');
     await p.waitForFunction(() => day !== now());
     await tap('#today');
     await p.waitForFunction(() => day === now());
 
-    // Aktivita a počasí
+    // Activity and weather
     await tab('trenink');
     await p.fill('#pmin', '45');
     await tap('#addplan');
@@ -282,7 +285,7 @@ const srv = http.createServer((q, r) => {
     await tap('#wxb');
     await p.waitForFunction(() => document.querySelector('#weather').textContent.trim());
 
-    // Tělo: InBody ručně a cyklus
+    // Tělo: InBody by hand and cycle
     await tab('telo');
     await tap('[data-b=inbody]');
     await p.waitForSelector('#b_inbody:not([hidden])');
@@ -295,7 +298,7 @@ const srv = http.createServer((q, r) => {
     await tap('#cymore summary');
     await p.waitForSelector('#cyl li');
 
-    // Kalendář a vývoj
+    // Calendar and trends
     await tab('kalendar');
     await tap('#calprev');
     await tap('#calnext');
@@ -309,9 +312,9 @@ const srv = http.createServer((q, r) => {
     await tab('vyvoj');
     for (const n of [90, 365, 14]) await tap(`[data-tr="${n}"]`);
 
-    // Nabídka: údaje, propojení se zálohou, barvy, jazyk
+    // Menu: settings, connections with backup, colours, language
     await menu('openset');
-    // Formulář je hned vidět, není schovaný pod panáčky.
+    // The form is visible at once, not hidden under the avatars.
     await p.waitForFunction(() => tab === 'telo' && document.querySelector('#s_w').getBoundingClientRect().top < 400);
     await menu('openlinks');
     await open('#links');
@@ -328,20 +331,20 @@ const srv = http.createServer((q, r) => {
     await menu('lang');
     await text('.tabs', /Dnes/);
 
-    // Menší písmo v poli by iPhone při psaní přiblížil a stránka by zůstala rozjetá.
+    // iPhones zoom in on smaller text in fields and the page would stay zoomed.
     const small = await p.evaluate(() =>
       [...document.querySelectorAll('input, select, textarea')]
         .filter((e) => !['file', 'checkbox', 'range'].includes(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16)
         .map((e) => e.id),
     );
     assert.deepEqual(small, []);
-    // Po novém otevření je všechno zpátky.
+    // Everything is back after reopening.
     await p.reload({ waitUntil: 'domcontentloaded' });
     await p.waitForFunction(() => db && set?.w === 60 && meals.length === 2 && checks.length && cyc.length);
     assert.deepEqual(errors, []);
-    console.log('Dotyk OK');
+    console.log('Touch OK');
   } catch (e) {
-    console.log('Krok: ' + step, errors);
+    console.log('Step: ' + step, errors);
     await p.screenshot({ path: path.join(os.tmpdir(), 'touch.png') }).catch(() => {});
     throw e;
   } finally {
